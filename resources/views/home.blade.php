@@ -1,6 +1,37 @@
 @extends('layouts.app')
 
 @section('content')
+    @php $wa = preg_replace('/\D/','',(string) setting('whatsapp_number','201033808633')); @endphp
+    <div class="mx-auto max-w-7xl px-4 pt-5 md:px-6">
+        <section class="hero-wow px-6 py-10 md:px-14 md:py-16">
+            <span class="hero-blob -bottom-16 end-10 h-56 w-56 bg-white"></span>
+            <span class="hero-blob top-10 end-1/3 h-24 w-24 bg-orange-300" style="animation-delay:-3s"></span>
+            <div class="relative grid items-center gap-8 md:grid-cols-2">
+                <div class="hero-in">
+                    <span class="inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-1.5 text-sm font-bold shadow-sm">
+                        <x-icons.zap :size="18" class="text-primary-600" /> كل احتياجاتك الكهربائية في مكان واحد
+                    </span>
+                    <h1 class="mt-4 text-4xl font-extrabold leading-[1.25] md:text-6xl">محل المتحدة<br><span class="text-[#b45309]">للأدوات الكهربائية</span></h1>
+                    <p class="mt-4 max-w-lg text-lg leading-8 text-ink/80">أسلاك، لمبات، قواطع، أدوات وعدد، بأسعار حلوة وضمان أكيد. اطلب أونلاين واستلم لحد باب بيتك.</p>
+                    <div class="mt-6 flex flex-wrap gap-3">
+                        <a href="{{ url('/search') }}" wire:navigate class="btn-sheen relative inline-flex min-h-12 items-center gap-2 overflow-hidden rounded-xl bg-ink px-7 text-lg font-bold text-white shadow-lg transition-transform hover:-translate-y-1">تسوق دلوقتي</a>
+                        @if($wa)<a href="https://wa.me/{{ $wa }}" class="inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-7 text-lg font-bold text-ink shadow-lg transition-transform hover:-translate-y-1">اطلب على واتساب</a>@endif
+                    </div>
+                </div>
+                <div class="relative mx-auto hidden h-72 w-full max-w-md md:block" aria-hidden="true">
+                    <div class="float-a absolute start-4 top-2 grid h-28 w-28 place-items-center rounded-3xl bg-white shadow-xl"><x-icons.lightbulb :size="60" class="text-primary-600" /></div>
+                    <div class="float-b absolute end-2 top-16 grid h-36 w-36 place-items-center rounded-full bg-ink shadow-2xl"><x-icons.zap :size="80" class="bolt-glow text-primary" /></div>
+                    <div class="float-c absolute bottom-0 start-16 grid h-24 w-24 place-items-center rounded-3xl bg-white shadow-xl"><x-icons.plug-zap :size="52" class="text-ink" /></div>
+                    <div class="float-a absolute bottom-6 end-12 grid h-20 w-20 place-items-center rounded-2xl bg-white/90 shadow-lg"><x-icons.cable :size="44" class="text-primary-600" /></div>
+                </div>
+            </div>
+        </section>
+        <div class="relative z-10 -mt-8 grid grid-cols-2 gap-3 px-3 md:grid-cols-4 md:px-10" x-reveal.stagger>
+            @foreach([['+5000','منتج متاح',''],['+12','سنة خبرة',''],['100','% منتجات أصلية',''],['48','ساعة توصيل سريع','']] as [$n,$l])
+                <div class="stat-card"><div class="text-3xl font-extrabold text-ink" dir="ltr"><span data-count="{{ preg_replace('/\D/','',$n) }}" data-prefix="{{ str_starts_with($n,'+') ? '+' : '' }}">0</span></div><div class="mt-1 text-sm font-semibold text-muted">{{ $l }}</div></div>
+            @endforeach
+        </div>
+    </div>
     {{-- Homepage (spec §6.5/§10.6). Sections appear in the fixed order
          and hide automatically when their data is empty. --}}
 
@@ -9,8 +40,8 @@
          control. On mobile the controls sit at the top corner so they
          never overlap the slide caption. --}}
     @if($heroBanners->isNotEmpty())
-        <section data-hero class="bg-ink" wire:ignore>
-            <div class="relative mx-auto max-w-7xl">
+        <section data-hero class="mx-auto mt-10 max-w-7xl px-4 md:px-6" wire:ignore>
+            <div class="relative mx-auto max-w-7xl overflow-hidden rounded-3xl bg-ink shadow-xl">
                 {{-- M21 (Phase 9B): decorative circuit overlay, desktop
                      only, fades in after window load (home.js), purely
                      decorative and hidden from assistive tech. --}}
@@ -79,9 +110,9 @@
                 <div class="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6" x-reveal.stagger>
                     @foreach($categories as $category)
                         <a href="{{ route('categories.show', $category->slug) }}" wire:navigate
-                           class="group flex flex-col items-center gap-2 rounded-xl bg-surface p-4 text-center shadow-sm motion-any:transition-transform motion-any:duration-200 hover:-translate-y-1">
+                           class="cat-tile group flex flex-col items-center gap-3 p-4 text-center">
                             @if($category->effectiveIcon())
-                                <x-electric.tool-icon :name="$category->effectiveIcon()" animate="hover" :size="44" class="text-primary-600" />
+                                <span class="cat-badge"><x-electric.tool-icon :name="$category->effectiveIcon()" animate="hover" :size="34" /></span>
                             @endif
                             <span class="text-sm font-bold text-ink">{{ $category->name }}</span>
                         </a>
@@ -148,6 +179,15 @@
 
         {{-- Why us (settings-driven blocks) + wholesale banner (M27/M28). --}}
         <x-trust-block />
+
+        <section class="band px-6 py-14 md:px-14 md:py-20" aria-label="عروض">
+            <img src="{{ asset('img/bulbs.jpg') }}" alt="" class="band-img" data-parallax>
+            <div class="max-w-xl" data-reveal>
+                <h2 class="text-3xl font-extrabold md:text-5xl">إضاءة تفرّق في بيتك</h2>
+                <p class="mt-3 text-lg leading-8 text-white/85">لمبات LED موفرة، أباجورات وإنارة ديكور بأحسن الأسعار، مع ضمان وتوصيل لحد الباب.</p>
+                <a href="{{ url('/search') }}" wire:navigate class="btn-sheen relative mt-6 inline-flex min-h-12 items-center overflow-hidden rounded-xl bg-primary px-7 text-lg font-bold text-ink transition-transform hover:-translate-y-1">شوف العروض</a>
+            </div>
+        </section>
 
         <section class="relative overflow-hidden rounded-xl bg-ink p-6 text-white md:p-10" aria-label="{{ __('store.wholesale_title') }}">
             <x-electric.circuit variant="banner" :pulses="3" class="absolute inset-0 opacity-70" />

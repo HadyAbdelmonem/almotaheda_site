@@ -26,3 +26,6 @@ Homestead.yaml
 Thumbs.db
 /database/*.sqlite
 /hidden_files/
+/public/css/filament
+/public/js/filament
+/storage/debugbar

@@ -29,13 +29,13 @@ if (! function_exists('store_logo_url')) {
     /**
      * Store logo URL: the owner-configured `logo` setting (URL or public
      * path) when set, otherwise the designed default mark shipped in
-     * public/branding/logo.webp (yellow bolt+plug on ink, §10.2 tokens).
+     * public/branding/logo.svg (yellow bolt+plug on ink, §10.2 tokens).
      */
     function store_logo_url(): string
     {
         $logo = trim((string) setting('logo', ''));
         if ($logo === '') {
-            return asset('branding/logo.webp');
+            return asset('branding/logo.svg');
         }
 
         return str_starts_with($logo, 'http://') || str_starts_with($logo, 'https://')

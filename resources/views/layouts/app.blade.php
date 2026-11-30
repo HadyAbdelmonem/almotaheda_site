@@ -40,11 +40,9 @@
     {{-- Cairo font: self-hosted subset is wired in the storefront phases;
          font-display: swap keeps text visible while it loads (spec §10.3). --}}
     <style>
-        @font-face {
-            font-family: 'Cairo';
-            font-display: swap;
-            src: local('Cairo');
-        }
+        @font-face{font-family:'Cairo';font-weight:400;font-display:swap;src:url('/fonts/cairo-400.ttf') format('truetype')}
+        @font-face{font-family:'Cairo';font-weight:500 700;font-display:swap;src:url('/fonts/cairo-700.ttf') format('truetype')}
+        @font-face{font-family:'Cairo';font-weight:800 900;font-display:swap;src:url('/fonts/cairo-800.ttf') format('truetype')}
     </style>
     {{-- Motion level downgrade only (spec §11.3): the browser may lower the
          owner's level for reduced-motion / Save-Data / weak devices, never raise it. --}}
@@ -57,6 +55,7 @@
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
+    <link rel="preload" href="/fonts/cairo-700.ttf" as="font" type="font/ttf" crossorigin>
 </head>
 <body class="flex min-h-dvh flex-col bg-canvas text-body font-sans antialiased">
     <header>

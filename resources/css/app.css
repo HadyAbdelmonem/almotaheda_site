@@ -11,11 +11,11 @@
     /* Design tokens (spec §10.2 "Industrial Spark") */
     --color-primary: #ffc107;
     --color-primary-600: #e0a800;
-    --color-ink: #111827;
-    --color-body: #1f2937;
+    --color-ink: #0b2545;
+    --color-body: #1e293b;
     --color-muted: #6b7280;
     --color-surface: #ffffff;
-    --color-canvas: #f5f6f8;
+    --color-canvas: #f6f9fd;
     --color-success: #16a34a;
     --color-danger: #dc2626;
     --color-link: #1d4ed8;
@@ -362,3 +362,38 @@ html[data-motion="off"] .totals-flash::after { animation: none; }
     background-color: var(--color-primary);
 }
 
+
+
+/* ================= Almotaheda visual refresh ================= */
+.hero-wow{position:relative;overflow:hidden;border-radius:1.75rem;background:linear-gradient(135deg,#fff3c4 0%,#ffe27a 45%,#ffc107 100%);color:#0b2545}
+.hero-wow::before{content:"";position:absolute;inset-inline-start:-6rem;top:-6rem;width:22rem;height:22rem;border-radius:9999px;background:radial-gradient(circle,#fff 0%,rgba(255,255,255,0) 70%);opacity:.8}
+.hero-blob{position:absolute;border-radius:9999px;filter:blur(2px);opacity:.5;animation:blob 9s ease-in-out infinite}
+@keyframes blob{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(18px,-22px) scale(1.08)}}
+.float-a{animation:floaty 5s ease-in-out infinite}.float-b{animation:floaty 6.5s ease-in-out -2s infinite}.float-c{animation:floaty 7.5s ease-in-out -4s infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(3deg)}}
+.bolt-glow{animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 0 rgba(255,255,255,0))}50%{filter:drop-shadow(0 0 18px rgba(255,255,255,.95))}}
+.hero-in>*{opacity:0;transform:translateY(22px);animation:heroin .8s var(--ease-out-soft) forwards}
+.hero-in>*:nth-child(2){animation-delay:.12s}.hero-in>*:nth-child(3){animation-delay:.24s}.hero-in>*:nth-child(4){animation-delay:.36s}
+@keyframes heroin{to{opacity:1;transform:none}}
+.wave-div{display:block;width:100%;height:48px;color:#f6f9fd}
+.stat-card{background:#fff;border-radius:1.25rem;padding:1.1rem;text-align:center;box-shadow:0 10px 30px -12px rgba(11,37,69,.25);transition:transform .25s var(--ease-out-soft),box-shadow .25s}
+.stat-card:hover{transform:translateY(-6px);box-shadow:0 18px 36px -12px rgba(11,37,69,.3)}
+.cat-tile{background:#fff;border-radius:1.25rem;box-shadow:0 6px 20px -10px rgba(11,37,69,.25);transition:transform .25s var(--ease-out-soft),box-shadow .25s,background .25s;position:relative;overflow:hidden}
+.cat-tile::after{content:"";position:absolute;inset:auto 0 0 0;height:4px;background:var(--color-primary);transform:scaleX(0);transition:transform .3s var(--ease-out-soft)}
+.cat-tile:hover{transform:translateY(-6px);background:#fffbea}.cat-tile:hover::after{transform:scaleX(1)}
+.cat-badge{display:grid;place-items:center;width:3.5rem;height:3.5rem;border-radius:1rem;background:#fff3c4;color:#0b2545;transition:transform .3s var(--ease-snap),background .3s}
+.cat-tile:hover .cat-badge{transform:rotate(-8deg) scale(1.12);background:#ffc107}
+.sec-title{display:flex;align-items:center;gap:.6rem}
+.sec-title::before{content:"";width:.5rem;height:1.8rem;border-radius:9999px;background:linear-gradient(#ffc107,#ff9800)}
+.band{position:relative;border-radius:1.75rem;overflow:hidden;color:#fff;isolation:isolate}
+.band-img{position:absolute;inset:-12% 0;width:100%;height:124%;object-fit:cover;z-index:-2;will-change:transform}
+.band::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,rgba(11,37,69,.88),rgba(11,37,69,.25))}
+.mq{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.mq-track{display:flex;gap:1rem;width:max-content;animation:mq 30s linear infinite}.mq:hover .mq-track{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(50%)}}
+.mq-item{display:grid;place-items:center;min-width:9rem;height:4rem;border-radius:1rem;background:#fff;box-shadow:0 4px 14px -8px rgba(11,37,69,.3);font-weight:800;color:#0b2545;padding:0 1.2rem}
+header.sticky,header[class*="sticky"]{backdrop-filter:saturate(1.4) blur(10px)}
+.product-card,[class*="product-card"]{transition:transform .25s var(--ease-out-soft),box-shadow .25s}
+a:has(> .pc-img):hover{transform:translateY(-4px)}
+@media (prefers-reduced-motion:reduce){.hero-blob,.float-a,.float-b,.float-c,.bolt-glow,.mq-track{animation:none}.hero-in>*{opacity:1;transform:none;animation:none}}

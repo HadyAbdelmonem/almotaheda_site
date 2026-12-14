@@ -1,4 +1,4 @@
-# الصفا إلكتريك (Al-Safa Electric)
+# الصفا للتوريدات الكهربائية (Al Safa Electric)
 
 Arabic (RTL) online store. Laravel + Livewire + Filament admin + Tailwind v4.
 

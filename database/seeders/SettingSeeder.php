@@ -34,7 +34,9 @@ class SettingSeeder extends Seeder
                 ['icon' => 'shield-check', 'title' => 'ضمان', 'text' => 'الضمان حسب المنتج والماركة'],
                 ['icon' => 'receipt', 'title' => 'فاتورة رسمية', 'text' => 'فاتورة شراء مع كل طلب'],
             ],
-            'store_name' => 'الصفا إلكتريك',
+            // Brand: the only place the shop name lives. Views read it from settings.
+            'store_name' => 'الصفا للتوريدات الكهربائية',
+            'store_name_en' => 'Al Safa Electric',
             'store_short_name' => 'الصفا',
             'store_tagline' => 'للأدوات الكهربائية',
             'logo' => '',

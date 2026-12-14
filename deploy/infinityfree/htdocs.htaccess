@@ -1,0 +1,17 @@
+# .htaccess for the htdocs folder on InfinityFree (NOT public/.htaccess)
+#
+# InfinityFree always serves htdocs/ and there is no way to change the document
+# root, so every request is rewritten into public/. Upload this file as
+# htdocs/.htaccess exactly as it is.
+#
+# The storage rule must come first: InfinityFree has no symlinks, so
+# `php artisan storage:link` cannot run there. This maps /storage/x.jpg to the
+# real file in storage/app/public/x.jpg (product images live there).
+
+RewriteEngine On
+
+# Product/media files from the public disk (no symlink support on this host).
+RewriteRule ^storage/(.*)$ /storage/app/public/$1 [END]
+
+# Everything else is served through Laravel's public folder.
+RewriteRule (.*) /public/$1 [L]

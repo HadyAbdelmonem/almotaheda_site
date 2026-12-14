@@ -62,6 +62,6 @@ class LoginPage extends Component
 
     public function render(): View
     {
-        return view('livewire.auth.login')->layout('layouts.app', ['title' => __('store.login'), 'robots' => 'noindex,follow']);
+        return view('livewire.auth.login')->layout('layouts.app', ['title' => __('store.login'), 'titleSuffix' => ' — '.setting('store_short_name', 'محل المتحدة'), 'robots' => 'noindex,follow']);
     }
 }

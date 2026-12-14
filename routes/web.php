@@ -49,7 +49,9 @@ Route::get('/search', ListingPage::class)->defaults('mode', 'search')->name('sea
 Route::get('/pages/{slug}', [PageController::class, 'show'])->name('pages.show');
 
 Route::view('/contact', 'contact')->name('contact');
-Route::view('/wholesale', 'wholesale')->name('wholesale');
+Route::get('/wholesale', fn () => view('wholesale', [
+    'title' => __('store.wholesale_title').' — '.setting('store_short_name', 'محل المتحدة'),
+]))->name('wholesale');
 
 // Customer auth (Phase 7): one identifier (phone or email). Password
 // reset stays with Laravel's default email flow when mail is configured.

@@ -202,10 +202,17 @@
     @endif
 
     {{-- 12. Description + why-us --}}
-    @if($product->description)
+    @php
+        // Descriptions come from the admin rich-text editor as HTML. Keep a
+        // small formatting allow-list, drop everything else, and treat an
+        // empty <p></p> (editor default) as no description at all.
+        $safeDescription = trim(strip_tags((string) $product->description, '<p><br><strong><b><em><i><u><ul><ol><li><h2><h3><h4><blockquote>'));
+        $safeDescription = trim(preg_replace('#<p>(\s|&nbsp;|<br\s*/?>)*</p>#u', '', $safeDescription));
+    @endphp
+    @if($safeDescription !== '')
         <section class="mt-8 rounded-xl bg-surface p-5 shadow-sm">
             <x-section-title :title="__('store.description')" />
-            <div class="leading-[1.7] text-body">{!! nl2br(e($product->description)) !!}</div>
+            <div class="prose-store leading-[1.7] text-body">{!! $safeDescription !!}</div>
         </section>
     @endif
 

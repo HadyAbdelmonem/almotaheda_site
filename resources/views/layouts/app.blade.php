@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @isset($robots)<meta name="robots" content="{{ $robots }}">@endisset
     @isset($canonical)<link rel="canonical" href="{{ $canonical }}">@endisset
-    <title>{{ $title ?? setting('store_name', __('store.name')) }}</title>
+    <title>{{ ($title ?? null) ? $title.($titleSuffix ?? '') : setting('store_name', __('store.name')) }}</title>
     {{-- SEO (spec §9): per-page meta description with a store fallback,
          Open Graph / Twitter cards, and owner-configured verification
          + analytics tags (rendered only when the settings are set). --}}

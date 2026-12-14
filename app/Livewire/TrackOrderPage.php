@@ -49,6 +49,6 @@ class TrackOrderPage extends Component
 
     public function render(): View
     {
-        return view('livewire.track-order')->layout('layouts.app', ['title' => __('store.track_order'), 'robots' => 'noindex,follow']);
+        return view('livewire.track-order')->layout('layouts.app', ['title' => __('store.track_order'), 'titleSuffix' => ' — '.setting('store_short_name', 'محل المتحدة'), 'robots' => 'noindex,follow']);
     }
 }

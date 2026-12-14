@@ -12,7 +12,7 @@
                         <x-icons.zap :size="18" class="text-primary-600" /> كل احتياجاتك الكهربائية في مكان واحد
                     </span>
                     <h1 class="mt-4 text-4xl font-extrabold leading-[1.25] md:text-6xl">محل المتحدة<br><span class="text-[#b45309]">للأدوات الكهربائية</span></h1>
-                    <p class="mt-4 max-w-lg text-lg leading-8 text-ink/80">أسلاك، لمبات، قواطع، أدوات وعدد، بأسعار حلوة وضمان أكيد. اطلب أونلاين واستلم لحد باب بيتك.</p>
+                    <p class="mt-4 max-w-lg text-lg leading-8 text-ink">أسلاك، لمبات، قواطع، أدوات وعدد، بأسعار حلوة وماركات معروفة. اطلب أونلاين واستلم لحد باب بيتك.</p>
                     <div class="mt-6 flex flex-wrap gap-3">
                         <a href="{{ url('/search') }}" wire:navigate class="btn-sheen relative inline-flex min-h-12 items-center gap-2 overflow-hidden rounded-xl bg-ink px-7 text-lg font-bold text-white shadow-lg transition-transform hover:-translate-y-1">تسوق دلوقتي</a>
                         @if($wa)<a href="https://wa.me/{{ $wa }}" class="inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-7 text-lg font-bold text-ink shadow-lg transition-transform hover:-translate-y-1">اطلب على واتساب</a>@endif
@@ -26,9 +26,19 @@
                 </div>
             </div>
         </section>
-        <div class="relative z-10 -mt-8 grid grid-cols-2 gap-3 px-3 md:grid-cols-4 md:px-10" x-reveal.stagger>
-            @foreach([['+5000','منتج متاح',''],['+12','سنة خبرة',''],['100','% منتجات أصلية',''],['48','ساعة توصيل سريع','']] as [$n,$l])
-                <div class="stat-card"><div class="text-3xl font-extrabold text-ink" dir="ltr"><span data-count="{{ preg_replace('/\D/','',$n) }}" data-prefix="{{ str_starts_with($n,'+') ? '+' : '' }}">0</span></div><div class="mt-1 text-sm font-semibold text-muted">{{ $l }}</div></div>
+        {{-- Trust strip: real selling points, no invented numbers. --}}
+        <div class="relative z-10 -mt-8 grid grid-cols-2 gap-3 px-3 md:grid-cols-4 md:px-10" data-reveal>
+            @foreach([
+                ['shield-check', 'ماركات معروفة', 'شنايدر · ABB · بوش · MK'],
+                ['badge-check', 'منتجات أصلية', 'بضمان حسب المنتج'],
+                ['truck', 'توصيل لكل المحافظات', 'التكلفة بتتأكد قبل الشحن'],
+                ['receipt', 'دفع عند الاستلام', 'أو تحويل بنكي'],
+            ] as [$cardIcon, $cardTitle, $cardText])
+                <div class="stat-card flex flex-col items-center gap-2 text-center">
+                    <span class="stat-ico"><x-dynamic-component :component="'icons.'.$cardIcon" :size="22" /></span>
+                    <div class="text-base font-extrabold leading-tight text-ink">{{ $cardTitle }}</div>
+                    <div class="text-xs font-semibold leading-tight text-muted">{{ $cardText }}</div>
+                </div>
             @endforeach
         </div>
     </div>
@@ -184,7 +194,7 @@
             <img src="{{ asset('img/bulbs.jpg') }}" alt="" class="band-img" data-parallax>
             <div class="max-w-xl" data-reveal>
                 <h2 class="text-3xl font-extrabold md:text-5xl">إضاءة تفرّق في بيتك</h2>
-                <p class="mt-3 text-lg leading-8 text-white/85">لمبات LED موفرة، أباجورات وإنارة ديكور بأحسن الأسعار، مع ضمان وتوصيل لحد الباب.</p>
+                <p class="mt-3 text-lg leading-8 text-white/85">لمبات LED موفرة، أباجورات وإنارة ديكور بأحسن الأسعار، مع توصيل لحد الباب.</p>
                 <a href="{{ url('/search') }}" wire:navigate class="btn-sheen relative mt-6 inline-flex min-h-12 items-center overflow-hidden rounded-xl bg-primary px-7 text-lg font-bold text-ink transition-transform hover:-translate-y-1">شوف العروض</a>
             </div>
         </section>

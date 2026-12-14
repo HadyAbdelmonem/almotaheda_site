@@ -1,5 +1,6 @@
 <div class="mx-auto max-w-md px-4 py-10">
     <h1 class="text-2xl font-extrabold text-ink">{{ __('store.login') }}</h1>
+    <p class="mt-2 text-muted">ادخل على حسابك لمتابعة طلباتك وحفظ عناوينك</p>
     <form wire:submit="login" class="mt-6 grid gap-4 rounded-xl bg-surface p-5 shadow-sm">
         <div>
             <label for="identifier" class="mb-1 block font-semibold text-ink">{{ __('store.identifier') }}</label>
@@ -19,4 +20,7 @@
             <a href="{{ route('register') }}" wire:navigate class="font-bold text-link">{{ __('store.register') }}</a>
         </p>
     </form>
+    <p class="mt-4 text-center text-sm text-muted">أو اطلب من غير حساب على واتساب:
+        <a href="https://wa.me/{{ setting('whatsapp_number', '201033808633') }}" class="font-bold text-link" dir="ltr">{{ setting('phones', ['01033808633'])[0] ?? '' }}</a>
+    </p>
 </div>

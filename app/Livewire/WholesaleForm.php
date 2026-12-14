@@ -22,6 +22,8 @@ class WholesaleForm extends Component
 
     public string $monthlyVolume = '';
 
+    public string $governorate = '';
+
     public string $message = '';
 
     /** Honeypot: real users never fill this hidden field. */
@@ -50,6 +52,7 @@ class WholesaleForm extends Component
             'phone' => ['required', 'string', 'max:32'],
             'company' => ['nullable', 'string', 'max:255'],
             'monthlyVolume' => ['nullable', 'string', 'max:255'],
+            'governorate' => ['nullable', 'string', 'max:255'],
             'message' => ['nullable', 'string', 'max:5000'],
         ]);
 
@@ -64,11 +67,12 @@ class WholesaleForm extends Component
             'phone' => Phone::normalize($this->phone),
             'company' => $this->company !== '' ? $this->company : null,
             'monthly_volume' => $this->monthlyVolume !== '' ? $this->monthlyVolume : null,
+            'governorate' => $this->governorate !== '' ? $this->governorate : null,
             'message' => $this->message !== '' ? $this->message : null,
             'status' => 'new',
         ]);
 
-        $this->reset(['name', 'phone', 'company', 'monthlyVolume', 'message']);
+        $this->reset(['name', 'phone', 'company', 'monthlyVolume', 'governorate', 'message']);
         $this->sent = true;
     }
 

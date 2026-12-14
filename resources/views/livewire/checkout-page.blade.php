@@ -136,7 +136,7 @@
             </div>
 
             <div class="mt-5">
-                <x-free-shipping-bar :progress="$progress" :remaining="$remainingFormatted" :threshold="$threshold" />
+                <x-free-shipping-strip />
             </div>
 
             {{-- M60: confirm button with bolt-loader state. --}}

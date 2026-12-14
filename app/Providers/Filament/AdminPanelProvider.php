@@ -28,6 +28,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->passwordReset()
             ->brandName(fn () => (string) setting('store_name', 'متجر الأدوات الكهربائية'))
             ->colors([
                 'primary' => Color::Amber,

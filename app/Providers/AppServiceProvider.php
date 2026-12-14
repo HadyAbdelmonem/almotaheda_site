@@ -18,7 +18,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // The admin panel's password reset email, in the shop's own Arabic
+        // wording instead of Laravel's English default. Filament resolves this
+        // class from the container, so the flow itself is untouched.
+        $this->app->bind(
+            \Filament\Auth\Notifications\ResetPassword::class,
+            \App\Notifications\FilamentResetPassword::class,
+        );
     }
 
     /**

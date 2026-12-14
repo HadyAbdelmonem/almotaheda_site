@@ -1,6 +1,9 @@
 <div class="mx-auto max-w-md px-4 py-10">
     <h1 class="text-2xl font-extrabold text-ink">{{ __('store.login') }}</h1>
     <p class="mt-2 text-muted">ادخل على حسابك لمتابعة طلباتك وحفظ عناوينك</p>
+    @if (session('status'))
+        <div class="mt-6 rounded-xl border border-success/40 bg-success/10 p-4 text-body" role="status">{{ session('status') }}</div>
+    @endif
     <form wire:submit="login" class="mt-6 grid gap-4 rounded-xl bg-surface p-5 shadow-sm">
         <div>
             <label for="identifier" class="mb-1 block font-semibold text-ink">{{ __('store.identifier') }}</label>
@@ -11,6 +14,9 @@
             <label for="password" class="mb-1 block font-semibold text-ink">{{ __('store.password') }}</label>
             <input id="password" type="password" wire:model="password" class="min-h-11 w-full rounded-lg border border-wire bg-white px-3" autocomplete="current-password">
             @error('password') <p class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
+            <p class="mt-2 text-sm">
+                <a href="{{ route('password.request') }}" wire:navigate class="font-bold text-link">{{ __('store.forgot_password') }}</a>
+            </p>
         </div>
         <label class="flex items-center gap-2 text-sm text-body">
             <input type="checkbox" wire:model="remember"> {{ __('store.remember_me') }}

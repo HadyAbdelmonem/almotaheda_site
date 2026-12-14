@@ -8,7 +8,9 @@ use App\Livewire\Account\AccountAddresses;
 use App\Livewire\Account\AccountOrders;
 use App\Livewire\Account\AccountProfile;
 use App\Livewire\Account\AccountWishlist;
+use App\Livewire\Auth\ForgotPasswordPage;
 use App\Livewire\Auth\LoginPage;
+use App\Livewire\Auth\ResetPasswordPage;
 use App\Livewire\Auth\RegisterPage;
 use App\Livewire\CartPage;
 use App\Livewire\CheckoutPage;
@@ -53,11 +55,13 @@ Route::get('/wholesale', fn () => view('wholesale', [
     'title' => __('store.wholesale_title').' — '.setting('store_short_name', 'الصفا'),
 ]))->name('wholesale');
 
-// Customer auth (Phase 7): one identifier (phone or email). Password
-// reset stays with Laravel's default email flow when mail is configured.
+// Customer auth (Phase 7): one identifier (phone or email). Password reset
+// uses Laravel's password broker with the shop's own Arabic email.
 Route::middleware('guest')->group(function () {
     Route::get('/login', LoginPage::class)->name('login');
     Route::get('/register', RegisterPage::class)->name('register');
+    Route::get('/forgot-password', ForgotPasswordPage::class)->name('password.request');
+    Route::get('/reset-password/{token}', ResetPasswordPage::class)->name('password.reset');
 });
 Route::post('/logout', function () {
     Auth::logout();

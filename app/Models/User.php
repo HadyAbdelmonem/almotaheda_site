@@ -34,6 +34,18 @@ class User extends Authenticatable implements FilamentUser
         return (bool) $this->is_admin;
     }
 
+    /**
+     * Customer password reset goes out as the shop's own Arabic email
+     * instead of Laravel's English default. The admin panel sends its own
+     * notification through Filament, so this only affects the storefront.
+     */
+    public function sendPasswordResetNotification(#[\SensitiveParameter] mixed $token): void
+    {
+        $this->notify(new \App\Notifications\ResetPasswordNotification(
+            url: route('password.reset', ['token' => $token, 'email' => $this->email]),
+        ));
+    }
+
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);

@@ -10,6 +10,7 @@
  *
  * Actions (all require the key):
  *   (no action)      shows whether the app boots and what is in the database
+ *   &action=fresh    drops every table and runs the migrations from scratch
  *   &action=migrate  runs `php artisan migrate --force`
  *   &action=seed     runs ProductionSeeder (settings, shipping, categories,
  *                    brands, static pages - no demo products)
@@ -57,6 +58,12 @@ $out[] = '';
 
 try {
     switch ($action) {
+        case 'fresh':
+            \Illuminate\Support\Facades\Artisan::call('migrate:fresh', ['--force' => true]);
+            $out[] = trim(\Illuminate\Support\Facades\Artisan::output());
+            $out[] = 'migrate:fresh: done (every table dropped and recreated)';
+            break;
+
         case 'migrate':
             \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
             $out[] = trim(\Illuminate\Support\Facades\Artisan::output());

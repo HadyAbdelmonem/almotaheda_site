@@ -36,12 +36,27 @@ if (! is_file($classmap)) {
 }
 
 // --- 1. split the classmap -------------------------------------------------
+// Composer writes its own classmap with $vendorDir / $baseDir so the tree works
+// wherever it is uploaded. The split parts have to keep that property: baking
+// this machine's absolute paths into them breaks the site on the host
+// (open_basedir refuses the old paths).
 $map = require $classmap;
+$vendorPrefix = $root.'/vendor/';
+$rootPrefix = $root.'/';
+$renderPath = static function (string $path) use ($vendorPrefix, $rootPrefix): string {
+    if (str_starts_with($path, $vendorPrefix)) {
+        return '$vendorDir . '.var_export('/'.substr($path, strlen($vendorPrefix)), true);
+    }
+    if (str_starts_with($path, $rootPrefix)) {
+        return '$baseDir . '.var_export('/'.substr($path, strlen($rootPrefix)), true);
+    }
+    return var_export($path, true);
+};
 $parts = [];
 $current = [];
 $currentSize = 0;
 foreach ($map as $class => $path) {
-    $entry = var_export((string) $class, true).' => '.var_export((string) $path, true).",\n";
+    $entry = var_export((string) $class, true).' => '.$renderPath((string) $path).",\n";
     if ($currentSize + strlen($entry) > $limit && $current !== []) {
         $parts[] = $current;
         $current = [];
@@ -61,7 +76,16 @@ foreach (glob($composerDir.'/autoload_classmap_part*.php') ?: [] as $old) {
 $requires = [];
 foreach ($parts as $i => $part) {
     $file = $composerDir.'/autoload_classmap_part'.($i + 1).'.php';
-    file_put_contents($file, "<?php\n\n// part ".($i + 1)." of the split Composer classmap (1 MB upload limit)\n\nreturn ".var_export($part, true).";\n");
+    $body = '';
+    foreach ($part as $class => $path) {
+        $body .= '  '.var_export((string) $class, true).' => '.$renderPath((string) $path).",\n";
+    }
+    file_put_contents(
+        $file,
+        "<?php\n\n// part ".($i + 1)." of the split Composer classmap (1 MB upload limit)\n\n"
+        ."\$vendorDir = dirname(__DIR__);\n\$baseDir = dirname(\$vendorDir);\n\n"
+        ."return array (\n".$body.");\n"
+    );
     $requires[] = "require __DIR__.'/".basename($file)."';";
     printf("wrote %s (%d classes, %.1f KB)\n", basename($file), count($part), filesize($file) / 1024);
 }

@@ -36,7 +36,9 @@ return new class extends Migration
             $table->timestamps();
             $table->unique(['product_id', 'category_attribute_id']);
             $table->index(['category_attribute_id', 'value_text']);
-            $table->index(['category_attribute_id', 'value_number']);
+            // MySQL caps index names at 64 chars; the generated name for this
+            // composite index is 65, so it is named explicitly.
+            $table->index(['category_attribute_id', 'value_number'], 'pav_attr_number_idx');
         });
     }
 

@@ -67,9 +67,9 @@ foreach ($parts as $i => $part) {
 }
 
 $stub = "<?php\n\n// Merged Composer classmap, split into parts because the host rejects PHP\n// files larger than 1 MB. Regenerate with deploy/infinityfree/patch-autoloader.php.\n\n";
-$stub .= '$map = [];'."\n";
-foreach ($requires as $req) {
-    $stub .= '$map += '.str_replace(['require ', ';'], '', $req).';'."\n";
+$stub .= "\$map = [];\n";
+foreach (array_keys($parts) as $i) {
+    $stub .= "\$map += require __DIR__.'/autoload_classmap_part".($i + 1).".php';\n";
 }
 $stub .= "\nreturn \$map;\n";
 file_put_contents($classmap, $stub);

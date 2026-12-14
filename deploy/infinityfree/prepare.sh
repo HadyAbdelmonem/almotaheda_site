@@ -34,7 +34,10 @@ echo "==> removing laravel/tinker (no shell on the host)"
 "$PHP_BIN" "$COMPOSER_BIN" remove laravel/tinker --no-interaction --update-no-dev
 
 echo "==> composer dump-autoload (unoptimized: the host rejects PHP files >1 MB)"
-"$PHP_BIN" "$COMPOSER_BIN" dump-autoload --no-dev --optimize=false
+# composer.json enables autoloader optimization; on this host the optimized
+# classmap is a single PHP file over 1 MB and gets silently dropped on upload.
+"$PHP_BIN" "$COMPOSER_BIN" config optimize-autoloader false
+"$PHP_BIN" "$COMPOSER_BIN" dump-autoload --no-dev
 
 echo "==> patching the autoloader for the 1 MB limit"
 "$PHP_BIN" deploy/infinityfree/patch-autoloader.php "$OUT"

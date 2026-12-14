@@ -191,7 +191,11 @@
         <x-trust-block />
 
         <section class="band px-6 py-14 md:px-14 md:py-20" aria-label="عروض">
-            <img src="{{ asset('img/bulbs.jpg') }}" alt="" class="band-img" data-parallax>
+            <picture>
+                <source srcset="{{ asset('img/bulbs.avif') }}" type="image/avif">
+                <source srcset="{{ asset('img/bulbs.webp') }}" type="image/webp">
+                <img src="{{ asset('img/bulbs.jpg') }}" alt="" class="band-img" data-parallax>
+            </picture>
             <div class="max-w-xl" data-reveal>
                 <h2 class="text-3xl font-extrabold md:text-5xl">إضاءة تفرّق في بيتك</h2>
                 <p class="mt-3 text-lg leading-8 text-white/85">لمبات LED موفرة، أباجورات وإنارة ديكور بأحسن الأسعار، مع توصيل لحد الباب.</p>

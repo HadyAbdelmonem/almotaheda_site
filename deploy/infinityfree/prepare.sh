@@ -64,6 +64,11 @@ cp deploy/infinityfree/install.php public/install.php
 cp deploy/infinityfree/htdocs.htaccess "$OUT/.htaccess"
 cp deploy/infinityfree/env.infinityfree "$OUT/.env.example"
 
+echo "==> generating a production APP_KEY into .env.ready"
+APP_KEY_VALUE=$("$PHP_BIN" artisan key:generate --show)
+sed "s|^APP_KEY=.*|APP_KEY=${APP_KEY_VALUE}|" deploy/infinityfree/env.infinityfree > "$OUT/.env.ready"
+echo "    .env.ready holds the key; fill in DB_* and INSTALL_KEY, then rename it to .env"
+
 echo
 echo "==> result"
 du -sh "$OUT"

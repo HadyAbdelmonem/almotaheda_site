@@ -13,7 +13,8 @@ test('seeded settings contain the owner store identity (Facebook page)', functio
         ->and(setting('address'))->toBe('التجمع الخامس، القاهرة')
         ->and(setting('whatsapp_number'))->toBe('201033808633')
         ->and(setting('phones'))->toBe(['01033808633'])
-        ->and(setting('email'))->toBe('hadyabdelmonem10@gmail.com')
+        // Approved design: no public email until the owner supplies a real one.
+        ->and(setting('email'))->toBe('')
         ->and(setting('bank_transfer_details'))->toBe('التحويل عبر InstaPay أو فودافون كاش على الرقم 01033808633')
         ->and(setting('social_links')['facebook'] ?? null)->toContain('facebook.com/people/')
         // Owner kept the spec defaults for these:

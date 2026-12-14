@@ -169,22 +169,19 @@ test('coupon below min_order is rejected with an arabic error', function () {
         ->assertSet('couponError', __('store.coupon_min_order_not_met'));
 });
 
-test('free shipping boundary uses subtotal minus discount', function () {
+test('cart states that shipping cost and timing are confirmed on whatsapp', function () {
+    // Approved design: the store makes no free-shipping promise anywhere, so
+    // the cart shows the WhatsApp note instead of a threshold progress bar.
     Setting::updateOrCreate(['key' => 'free_shipping_threshold'], ['value' => 1000]);
     Cache::forget('setting.free_shipping_threshold');
     $product = cartProduct(['price' => 1100]);
-    makeCoupon(); // 10% percent, no cap: discount 110 -> goods 990 < 1000
     $cart = app(CartService::class);
     $cart->addItem($product->id, null, '1');
-    $cart->setCouponCode('SAVE10');
 
     Livewire::test(CartPage::class)
-        ->assertSee(__('store.free_shipping_remaining', ['amount' => '10 ج.م']));
-
-    $cart->remove($product->id, null);
-    $big = cartProduct(['price' => 1200]);
-    $cart->addItem($big->id, null, '1'); // discount 120 -> goods 1080 >= 1000
-    Livewire::test(CartPage::class)->assertSee(__('store.free_shipping_active'));
+        ->assertSee('التكلفة والمدة بتتأكد معاك على واتساب قبل الشحن')
+        ->assertDontSee(__('store.free_shipping_active'))
+        ->assertDontSee('على الشحن المجاني');
 });
 
 test('product page add to cart dispatches cart-added only after server success', function () {

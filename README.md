@@ -1,4 +1,4 @@
-# محل المتحدة للأدوات الكهربائية (Al-Motaheda Electrical Shop)
+# الصفا إلكتريك (Al-Safa Electric)
 
 Arabic (RTL) online store. Laravel + Livewire + Filament admin + Tailwind v4.
 

@@ -11,7 +11,7 @@
                     <span class="inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-1.5 text-sm font-bold shadow-sm">
                         <x-icons.zap :size="18" class="text-primary-600" /> كل احتياجاتك الكهربائية في مكان واحد
                     </span>
-                    <h1 class="mt-4 text-4xl font-extrabold leading-[1.25] md:text-6xl">محل المتحدة<br><span class="text-[#b45309]">للأدوات الكهربائية</span></h1>
+                    <h1 class="mt-4 text-4xl font-extrabold leading-[1.25] md:text-6xl">{{ setting('store_name', __('store.name')) }}<br><span class="text-[#b45309]">{{ setting('store_tagline', 'للأدوات الكهربائية') }}</span></h1>
                     <p class="mt-4 max-w-lg text-lg leading-8 text-ink">أسلاك، لمبات، قواطع، أدوات وعدد، بأسعار حلوة وماركات معروفة. اطلب أونلاين واستلم لحد باب بيتك.</p>
                     <div class="mt-6 flex flex-wrap gap-3">
                         <a href="{{ url('/search') }}" wire:navigate class="btn-sheen relative inline-flex min-h-12 items-center gap-2 overflow-hidden rounded-xl bg-ink px-7 text-lg font-bold text-white shadow-lg transition-transform hover:-translate-y-1">تسوق دلوقتي</a>

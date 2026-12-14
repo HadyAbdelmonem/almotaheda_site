@@ -167,6 +167,6 @@ class CartPage extends Component
             'progress' => $progress,
             'remainingFormatted' => Money::format($remaining),
             'threshold' => $threshold,
-        ])->layout('layouts.app', ['title' => __('store.cart'), 'titleSuffix' => ' — '.setting('store_short_name', 'محل المتحدة'), 'robots' => 'noindex,follow']);
+        ])->layout('layouts.app', ['title' => __('store.cart'), 'titleSuffix' => ' — '.setting('store_short_name', 'الصفا'), 'robots' => 'noindex,follow']);
     }
 }

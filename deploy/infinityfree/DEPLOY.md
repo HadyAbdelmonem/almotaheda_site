@@ -1,4 +1,4 @@
-# Deploying محل المتحدة to InfinityFree
+# Deploying الصفا إلكتريك to InfinityFree
 
 This is the exact procedure for the free InfinityFree account. It assumes no
 SSH, no Composer and no `php artisan` on the server — everything that needs a

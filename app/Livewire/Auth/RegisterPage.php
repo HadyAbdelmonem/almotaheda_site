@@ -68,6 +68,6 @@ class RegisterPage extends Component
 
     public function render(): View
     {
-        return view('livewire.auth.register')->layout('layouts.app', ['title' => __('store.register'), 'titleSuffix' => ' — '.setting('store_short_name', 'محل المتحدة'), 'robots' => 'noindex,follow']);
+        return view('livewire.auth.register')->layout('layouts.app', ['title' => __('store.register'), 'titleSuffix' => ' — '.setting('store_short_name', 'الصفا'), 'robots' => 'noindex,follow']);
     }
 }

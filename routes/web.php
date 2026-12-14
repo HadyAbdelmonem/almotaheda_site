@@ -50,7 +50,7 @@ Route::get('/pages/{slug}', [PageController::class, 'show'])->name('pages.show')
 
 Route::view('/contact', 'contact')->name('contact');
 Route::get('/wholesale', fn () => view('wholesale', [
-    'title' => __('store.wholesale_title').' — '.setting('store_short_name', 'محل المتحدة'),
+    'title' => __('store.wholesale_title').' — '.setting('store_short_name', 'الصفا'),
 ]))->name('wholesale');
 
 // Customer auth (Phase 7): one identifier (phone or email). Password

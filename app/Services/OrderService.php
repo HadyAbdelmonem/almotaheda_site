@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Support\Money;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use InvalidArgumentException;
@@ -48,6 +49,7 @@ class OrderService
         private readonly PricingService $pricing,
         private readonly CouponService $coupons,
         private readonly ShippingService $shipping,
+        private readonly DukkanosBridgeService $bridge,
     ) {}
 
     /**
@@ -77,7 +79,34 @@ class OrderService
             $userId = null;
         }
 
-        $created = DB::transaction(function () use ($customer, $lines, $couponCode, $shippingRateId, $paymentMethod, $userId) {
+        // DukkanOS owns stock, so it accepts the sale before this order exists
+        // here. The reference is the idempotency key: a retried call returns
+        // the stored outcome instead of selling the unit twice. When the
+        // bridge is off, checkout behaves exactly as it did before.
+        $bridgeRef = null;
+        $bridgeState = null;
+        if ($this->bridge->enabled()) {
+            $bridgeRef = (string) Str::uuid();
+            $skus = Product::query()
+                ->whereIn('id', array_values(array_unique(array_column($lines, 'product_id'))))
+                ->pluck('model_code', 'id');
+            $bridgeLines = [];
+            foreach ($lines as $line) {
+                $sku = (string) ($skus[(int) $line['product_id']] ?? '');
+                if ($sku !== '') {
+                    $bridgeLines[] = ['sku' => $sku, 'quantity' => $line['quantity']];
+                }
+            }
+
+            $result = $this->bridge->sell($bridgeRef, $bridgeLines);
+            if (! ($result['ok'] ?? false)) {
+                throw new OrderException('order_error_stock', $result['product'] ?? null);
+            }
+            $bridgeState = 'accepted';
+        }
+
+        try {
+            $created = DB::transaction(function () use ($customer, $lines, $couponCode, $shippingRateId, $paymentMethod, $userId, $bridgeRef, $bridgeState) {
             // 1) Lock stock rows first, in ascending id order.
             $productIds = array_values(array_unique(array_column($lines, 'product_id')));
             sort($productIds);
@@ -195,6 +224,10 @@ class OrderService
                 'placed_at' => now(),
             ]);
 
+            if ($bridgeRef !== null) {
+                $order->forceFill(['bridge_ref' => $bridgeRef, 'bridge_state' => $bridgeState])->saveQuietly();
+            }
+
             // 6) Immutable item snapshots + stock deduction + movements.
             foreach ($prepared as $line) {
                 $product = $line['product'];
@@ -230,7 +263,14 @@ class OrderService
             ]);
 
             return $order->refresh();
-        });
+            });
+        } catch (\Throwable $e) {
+            if ($bridgeRef !== null) {
+                $this->bridge->release($bridgeRef);
+            }
+
+            throw $e;
+        }
 
         $this->notifyAdminsOfNewOrder($created);
         $this->sendOrderEmails($created);

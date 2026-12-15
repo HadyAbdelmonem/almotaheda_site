@@ -49,7 +49,7 @@ class ManageSettings extends Page
         'whatsapp_number', 'phones', 'social_links',
         'free_shipping_threshold', 'delivery_estimate_text', 'return_policy_days', 'low_stock_default',
         'payment_cod_enabled', 'payment_bank_enabled', 'payment_card_enabled', 'bank_transfer_details',
-        'topbar_text', 'why_us_blocks',
+        'topbar_text', 'why_us_blocks', 'demo_notice_enabled',
         'motion_level',
         'ga4_measurement_id', 'search_console_verification', 'catalog_filter_max_options',
     ];
@@ -71,6 +71,7 @@ class ManageSettings extends Page
             'low_stock_default' => 5,
             'payment_cod_enabled', 'payment_bank_enabled' => true,
             'payment_card_enabled' => false,
+            'demo_notice_enabled' => true,
             'motion_level' => 'full',
             'catalog_filter_max_options' => 12,
             'phones', 'social_links' => [],
@@ -88,6 +89,10 @@ class ManageSettings extends Page
             ->components([
                 Tabs::make('settings')->tabs([
                     Tab::make('المتجر')->schema([
+                        Toggle::make('demo_notice_enabled')
+                            ->label('إظهار شريط «نسخة تجريبية» في الموقع')
+                            ->helperText('يظهر شريط أعلى كل صفحة وسطر في الفوتر يوضح أن الأسعار والمخزون والصور للعرض حتى اعتماد البيانات النهائية. اقفله بعد اعتماد الأسعار وملء بيانات الصفحات القانونية.')
+                            ->default(true),
                         TextInput::make('store_name')->label('اسم المتجر'),
                         TextInput::make('logo')->label('رابط الشعار'),
                         Textarea::make('address')->label('العنوان'),

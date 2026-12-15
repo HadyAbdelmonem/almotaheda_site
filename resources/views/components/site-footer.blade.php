@@ -87,6 +87,9 @@
          back-to-top control now. Payment marks live in the contact
          column above, so nothing else shares this bar. --}}
     <div class="border-t border-white/10">
+        {{-- Demo notice, footer copy: stays visible even if the top strip is
+             scrolled past or a future layout drops it (owner-switchable). --}}
+        <x-demo-notice variant="line" />
         <div class="mx-auto flex max-w-7xl items-center justify-center px-4 py-4 text-center text-xs text-white/60 md:px-6">
             <span>© {{ now()->format('Y') }} {{ $storeName }}</span>
         </div>

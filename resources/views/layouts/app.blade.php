@@ -58,6 +58,10 @@
     <link rel="preload" href="/fonts/cairo-700.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body class="flex min-h-dvh flex-col bg-canvas text-body font-sans antialiased">
+    {{-- Demo notice strip (owner-switchable, settings → المتجر). Above the
+         header on purpose: it is the first thing a visitor reads. --}}
+    <x-demo-notice variant="bar" />
+
     <header>
         <x-site-header />
     </header>

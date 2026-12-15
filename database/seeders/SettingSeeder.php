@@ -27,6 +27,9 @@ class SettingSeeder extends Seeder
             'payment_cod_enabled' => true,
             'payment_bank_enabled' => true,
             'payment_card_enabled' => false,
+            // Demo notice is ON by default: the storefront shows it until the
+            // owner approves real prices and finishes the legal pages.
+            'demo_notice_enabled' => true,
             'low_stock_default' => 5,
             'why_us_blocks' => [
                 ['icon' => 'badge-check', 'title' => 'منتجات أصلية', 'text' => 'من ماركات معروفة في السوق'],

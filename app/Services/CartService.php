@@ -47,8 +47,8 @@ class CartService
      */
     public function addItem(int $productId, ?int $variantId, string $quantity): string
     {
-        $product = Product::query()->where('is_active', true)->with(['variants' => fn ($q) => $q->where('is_active', true), 'priceTiers'])->find($productId);
-        if ($product === null) {
+        $this->startNewCheckoutIntent();
+        $product = Product::query()->where('is_active', true)->with(['variants' => fn ($q) => $q->where('is_active', true), 'priceTiers'])->find($productId);        if ($product === null) {
             throw new CartException('cart_error_unavailable');
         }
 
@@ -120,6 +120,7 @@ class CartService
     /** Set a line quantity (already validated/clamped by the caller flow in CartPage; re-validated here). */
     public function updateQuantity(int $productId, ?int $variantId, string $quantity): string
     {
+        $this->startNewCheckoutIntent();
         $product = Product::query()->where('is_active', true)->with(['variants' => fn ($q) => $q->where('is_active', true)])->find($productId);
         if ($product === null) {
             throw new CartException('cart_error_unavailable');
@@ -157,6 +158,7 @@ class CartService
 
     public function remove(int $productId, ?int $variantId): void
     {
+        $this->startNewCheckoutIntent();
         $items = array_filter($this->items(), fn ($item) => ! ($item['product_id'] === $productId && $item['variant_id'] === $variantId));
         $this->putItems($items);
     }
@@ -174,7 +176,24 @@ class CartService
 
     public function setCouponCode(?string $code): void
     {
+        $this->startNewCheckoutIntent();
         $code === null ? Session::forget('cart.coupon_code') : Session::put('cart.coupon_code', $code);
+    }
+
+    /**
+     * A change to the cart starts a NEW checkout intent.
+     *
+     * Without this, the session kept one checkout token for its whole life,
+     * so the double-submit guard (`checkout.completed`) matched again on the
+     * next purchase and silently redirected the customer to the previous
+     * order's success page instead of placing the new order. Rotating the
+     * token here keeps the guard working for a repeated submit of the same
+     * form (same token) while a genuinely new cart gets a fresh order.
+     */
+    public function startNewCheckoutIntent(): void
+    {
+        Session::forget('checkout.completed');
+        Session::put('checkout.token', (string) \Illuminate\Support\Str::uuid());
     }
 
     public function couponCode(): ?string

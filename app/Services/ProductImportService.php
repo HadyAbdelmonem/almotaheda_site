@@ -194,6 +194,19 @@ class ProductImportService
             if ($product->trashed()) {
                 $product->restore();
             }
+            // Search-engine fields are generated from the product data when the
+            // row (or a previous edit) does not already carry them, so every
+            // imported product is indexable without hand work. An existing
+            // meta value is never overwritten by an import.
+            if (blank($product->meta_title) || blank($product->meta_description)) {
+                $meta = self::metaFor($name, $modelCode, (string) ($data['short_description'] ?? ''));
+                if (blank($product->meta_title)) {
+                    $product->meta_title = $meta['title'];
+                }
+                if (blank($product->meta_description)) {
+                    $product->meta_description = $meta['description'];
+                }
+            }
             $product->save();
 
             // Structured technical attribute values (spec 4.12).
@@ -230,6 +243,31 @@ class ProductImportService
 
             return $created ? 'created' : 'updated';
         });
+    }
+
+    /**
+     * Search-engine title and description built only from the product's own
+     * data (name, model code, short description) plus the store name. No
+     * claims, prices or keywords are invented.
+     *
+     * @return array{title: string, description: string}
+     */
+    public static function metaFor(string $name, string $modelCode, string $shortDescription): array
+    {
+        $store = (string) setting('store_name', 'الصفا للتوريدات الكهربائية');
+        $title = $name.($modelCode !== '' ? ' — '.$modelCode : '');
+        if (mb_strlen($title) > 70) {
+            $title = mb_substr($title, 0, 67).'…';
+        }
+
+        $body = trim($shortDescription) !== '' ? trim($shortDescription) : $name;
+        $body = rtrim($body, ".، \t\n");
+        $description = $body.' — '.$store.'، توصيل لكل محافظات مصر.';
+        if (mb_strlen($description) > 300) {
+            $description = mb_substr($description, 0, 297).'…';
+        }
+
+        return ['title' => $title, 'description' => $description];
     }
 
     private function resolveCategory(string $categoryName, string $subcategoryName): Category

@@ -63,7 +63,13 @@ class CheckoutPage extends Component
         }
 
         // Double-submit protection: one idempotency token per checkout
-        // session; a completed token replays to its success page.
+        // intent; a completed token replays to its success page. A customer
+        // who arrives here with items in the cart is starting a NEW order, so
+        // a completed record left over from their previous order must not
+        // replay onto this one (that bug silently swallowed a second order).
+        if (session()->has('checkout.completed') && $cart->items() !== []) {
+            $cart->startNewCheckoutIntent();
+        }
         if (! session()->has('checkout.token')) {
             session()->put('checkout.token', (string) Str::uuid());
         }

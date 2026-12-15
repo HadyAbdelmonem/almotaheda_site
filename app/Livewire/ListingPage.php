@@ -289,7 +289,10 @@ class ListingPage extends Component
             'metaDescription' => match ($this->mode) {
                 'brand' => $brand?->name,
                 'search' => $title,
-                default => $category?->meta_description ?: $category?->name,
+                default => $category?->meta_description ?: ($category !== null
+                    ? $category->name.self::countLabel($products->total())
+                        .' — '.setting('store_name', __('store.name')).'، توصيل لكل محافظات مصر.'
+                    : null),
             },
         ]);
     }
@@ -297,6 +300,18 @@ class ListingPage extends Component
     public function hasQueryFilters(): bool
     {
         return request()->query->count() > 0;
+    }
+
+    /** Arabic count phrase for meta descriptions: "4 منتجات" / "منتج واحد". */
+    private static function countLabel(int $count): string
+    {
+        return match (true) {
+            $count === 0 => '',
+            $count === 1 => ': منتج واحد',
+            $count === 2 => ': منتجان',
+            $count <= 10 => ': '.$count.' منتجات',
+            default => ': '.$count.' منتجاً',
+        };
     }
 
     public function baseUrl(): string

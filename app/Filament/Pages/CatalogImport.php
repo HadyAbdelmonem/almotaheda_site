@@ -6,6 +6,7 @@ use App\Exports\ProductCatalogExport;
 use App\Exports\ProductTemplateExport;
 use App\Imports\ProductRowsImport;
 use App\Services\BulkImageAttachService;
+use App\Services\CombinedCatalogImportService;
 use App\Services\ProductImportService;
 use BackedEnum;
 use Filament\Notifications\Notification;
@@ -227,5 +228,286 @@ class CatalogImport extends Page
     public function getProgressPercentProperty(): int
     {
         return $this->totalRows > 0 ? (int) floor($this->processedRows * 100 / $this->totalRows) : 0;
+    }
+
+    // ------------------------------------------------------------------
+    // Combined import: spreadsheet + image archive in one flow (spec 7.1)
+    // ------------------------------------------------------------------
+
+    /** @var mixed Combined-flow spreadsheet upload. */
+    public $combinedSheet = null;
+
+    /** @var mixed Combined-flow image archive upload. */
+    public $combinedZip = null;
+
+    public ?string $combinedToken = null;
+
+    /** @var array{create: int, update: int, error: int} */
+    public array $combinedRowSummary = ['create' => 0, 'update' => 0, 'error' => 0];
+
+    /** @var array{matched: int, unmatched: int, ambiguous: int} */
+    public array $combinedImageSummary = ['matched' => 0, 'unmatched' => 0, 'ambiguous' => 0];
+
+    /** @var array<int, array{row: int, model_code: string, name: string, action: string, reason: string}> */
+    public array $combinedRowPreview = [];
+
+    /** @var array<int, array{name: string, sku: ?string, order: int, target: string, reason: string}> */
+    public array $combinedImagePreview = [];
+
+    public int $combinedRowsTotal = 0;
+
+    public int $combinedRowsDone = 0;
+
+    public int $combinedCreated = 0;
+
+    public int $combinedUpdated = 0;
+
+    /** @var array<int, array{row: int, model_code: string, reason: string}> */
+    public array $combinedRowErrors = [];
+
+    public int $combinedImagesTotal = 0;
+
+    public int $combinedImagesDone = 0;
+
+    public int $combinedImagesAttached = 0;
+
+    public int $combinedImagesSkipped = 0;
+
+    /** @var array<int, string> */
+    public array $combinedImagesUnmatched = [];
+
+    /** @var array<int, string> */
+    public array $combinedImagesAmbiguous = [];
+
+    /** Validate both uploads and show the plan. Writes nothing to the catalog. */
+    public function previewCombined(CombinedCatalogImportService $combined): void
+    {
+        $this->validate([
+            'combinedSheet' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:20480'],
+            'combinedZip' => ['required', 'file', 'mimes:zip', 'max:20480'],
+        ]);
+
+        $import = new ProductRowsImport;
+        Excel::import($import, $this->combinedSheet);
+        $rows = $import->rows;
+        if ($rows === []) {
+            Notification::make()->title('ملف المنتجات فارغ')->danger()->send();
+
+            return;
+        }
+
+        $header = array_map(fn ($cell) => trim((string) $cell), array_values($rows[0]));
+        if ($header !== ProductImportService::HEADERS) {
+            Notification::make()
+                ->title('أعمدة الملف لا تطابق القالب')
+                ->body('حمّل القالب الرسمي واملأه كما هو دون تغيير أسماء الأعمدة أو ترتيبها.')
+                ->danger()
+                ->send();
+
+            return;
+        }
+
+        $dataRows = array_slice($rows, 1);
+        $dataRows = array_values(array_filter($dataRows, fn ($row) => collect($row)->filter(fn ($cell) => $cell !== null && trim((string) $cell) !== '')->isNotEmpty()));
+
+        if ($dataRows === []) {
+            Notification::make()->title('لا توجد صفوف بيانات في الملف')->danger()->send();
+
+            return;
+        }
+        if (count($dataRows) > ProductImportService::MAX_ROWS_PER_FILE) {
+            Notification::make()
+                ->title('الملف أكبر من الحد الأقصى')
+                ->body('الحد الأقصى 5,000 صف لكل ملف. قسّم الملف وحاول مرة أخرى.')
+                ->danger()
+                ->send();
+
+            return;
+        }
+
+        $token = 'combined-'.now()->format('YmdHis').'-'.random_int(1000, 9999);
+        $stored = $this->combinedZip->store('imports/'.$token, 'local');
+        $zipPath = Storage::disk('local')->path($stored);
+
+        try {
+            $entries = $combined->imageEntries($zipPath);
+        } catch (\Throwable $e) {
+            Notification::make()->title('تعذّر قراءة ملف الصور')->body($e->getMessage())->danger()->send();
+
+            return;
+        }
+
+        if ($entries === []) {
+            Notification::make()->title('ملف ZIP لا يحتوي صوراً')->danger()->send();
+
+            return;
+        }
+        if (count($entries) > CombinedCatalogImportService::MAX_IMAGES_PER_ZIP) {
+            Notification::make()
+                ->title('عدد الصور أكبر من الحد الأقصى')
+                ->body('الحد الأقصى '.CombinedCatalogImportService::MAX_IMAGES_PER_ZIP.' صورة في الملف الواحد.')
+                ->danger()
+                ->send();
+
+            return;
+        }
+
+        $plan = $combined->plan($dataRows, $entries);
+
+        Cache::put("combined.{$token}", [
+            'rows' => $dataRows,
+            'entries' => $entries,
+            'plan' => $plan,
+            'zip' => $zipPath,
+        ], now()->addHours(6));
+
+        $this->combinedToken = $token;
+        $this->combinedRowSummary = $plan['summary'];
+        $this->combinedImageSummary = $plan['imagesSummary'];
+        $this->combinedRowPreview = array_slice($plan['rows'], 0, 40);
+        $this->combinedImagePreview = array_slice($plan['images'], 0, 60);
+        $this->combinedRowsTotal = count($dataRows);
+        $this->combinedRowsDone = 0;
+        $this->combinedCreated = 0;
+        $this->combinedUpdated = 0;
+        $this->combinedRowErrors = [];
+        $this->combinedImagesTotal = count($plan['images']);
+        $this->combinedImagesDone = 0;
+        $this->combinedImagesAttached = 0;
+        $this->combinedImagesSkipped = 0;
+        $this->combinedImagesUnmatched = [];
+        $this->combinedImagesAmbiguous = [];
+
+        Notification::make()
+            ->title('معاينة جاهزة — لم يُكتب أي شيء بعد')
+            ->body('منتجات: جديد '.$plan['summary']['create'].' · تحديث '.$plan['summary']['update'].' · خطأ '.$plan['summary']['error']
+                .' — صور: مطابقة '.$plan['imagesSummary']['matched'].' · غير مطابقة '.$plan['imagesSummary']['unmatched'])
+            ->success()
+            ->send();
+    }
+
+    /** @return array<string, mixed>|null */
+    private function combinedState(): ?array
+    {
+        if ($this->combinedToken === null) {
+            return null;
+        }
+
+        return Cache::get("combined.{$this->combinedToken}");
+    }
+
+    public function runCombinedRows(ProductImportService $service): void
+    {
+        $state = $this->combinedState();
+        if ($state === null) {
+            Notification::make()->title('انتهت صلاحية المعاينة — أعد الرفع من جديد')->danger()->send();
+
+            return;
+        }
+        $rows = $state['rows'];
+        if ($this->combinedRowsDone >= count($rows)) {
+            return;
+        }
+
+        $result = $service->processChunk($rows, $this->combinedRowsDone, ProductImportService::MAX_ROWS_PER_REQUEST);
+        $chunkSize = min(ProductImportService::MAX_ROWS_PER_REQUEST, count($rows) - $this->combinedRowsDone);
+        $this->combinedRowsDone += $chunkSize;
+        $this->combinedCreated += $result['created'];
+        $this->combinedUpdated += $result['updated'];
+        $this->combinedRowErrors = array_merge($this->combinedRowErrors, $result['failed']);
+
+        if ($this->combinedRowsDone >= count($rows)) {
+            Notification::make()
+                ->title('اكتمل استيراد المنتجات')
+                ->body("جديد {$this->combinedCreated} · محدَّث {$this->combinedUpdated} · فشل ".count($this->combinedRowErrors))
+                ->success()
+                ->send();
+        }
+    }
+
+    public function runCombinedImages(CombinedCatalogImportService $service): void
+    {
+        $state = $this->combinedState();
+        if ($state === null) {
+            Notification::make()->title('انتهت صلاحية المعاينة — أعد الرفع من جديد')->danger()->send();
+
+            return;
+        }
+        if ($this->combinedRowsDone < $this->combinedRowsTotal) {
+            Notification::make()->title('أكمل استيراد المنتجات أولاً ثم اربط الصور')->warning()->send();
+
+            return;
+        }
+
+        $plan = $state['plan']['images'];
+        $slice = array_slice($plan, $this->combinedImagesDone, CombinedCatalogImportService::MAX_IMAGES_PER_REQUEST);
+        if ($slice === []) {
+            return;
+        }
+
+        $tempDir = storage_path('app/imports/'.$this->combinedToken.'/tmp');
+        $items = [];
+        foreach ($slice as $image) {
+            $path = null;
+            if (($image['sku'] ?? null) !== null && ($image['target'] ?? '') !== 'unmatched') {
+                $path = $service->extractEntry((string) $state['zip'], (string) $image['name'], $tempDir);
+            }
+            $items[] = [
+                'path' => $path,
+                'name' => basename((string) $image['name']),
+                'sku' => $image['sku'],
+                'order' => (int) $image['order'],
+            ];
+        }
+
+        $result = $service->attachImages($items, CombinedCatalogImportService::MAX_IMAGES_PER_REQUEST);
+
+        foreach ($items as $item) {
+            if (($item['path'] ?? null) !== null && is_file($item['path'])) {
+                @unlink($item['path']);
+            }
+        }
+
+        $this->combinedImagesAttached += $result['attached'];
+        $this->combinedImagesSkipped += $result['skipped'];
+        $this->combinedImagesUnmatched = array_merge($this->combinedImagesUnmatched, $result['unmatched']);
+        $this->combinedImagesAmbiguous = array_merge($this->combinedImagesAmbiguous, $result['ambiguous']);
+        $this->combinedImagesDone += count($slice);
+
+        if ($this->combinedImagesDone >= count($plan)) {
+            Notification::make()
+                ->title('اكتمل ربط الصور')
+                ->body("رُبطت {$this->combinedImagesAttached} · موجودة مسبقاً {$this->combinedImagesSkipped} · غير مطابقة ".count($this->combinedImagesUnmatched))
+                ->success()
+                ->send();
+        }
+    }
+
+    public function downloadCombinedReport(): ?StreamedResponse
+    {
+        $state = $this->combinedState();
+        if ($state === null || $this->combinedToken === null) {
+            Notification::make()->title('لا توجد معاينة للتحميل')->warning()->send();
+
+            return null;
+        }
+
+        $lines = ['type,row_or_file,code_or_sku,reason'];
+        foreach ($state['plan']['rows'] as $row) {
+            if ($row['action'] !== 'error') {
+                continue;
+            }
+            $lines[] = 'row,'.$row['row'].',"'.str_replace('"', '""', $row['model_code']).'","'.str_replace('"', '""', $row['reason']).'"';
+        }
+        foreach ($state['plan']['images'] as $image) {
+            if (in_array($image['target'], ['unmatched', 'ambiguous'], true)) {
+                $lines[] = 'image,,"'.str_replace('"', '""', (string) ($image['sku'] ?? '')).'","'.str_replace('"', '""', basename($image['name']).' — '.$image['reason']).'"';
+            }
+        }
+
+        $path = "imports/combined-report-{$this->combinedToken}.csv";
+        Storage::disk('local')->put($path, implode("\n", $lines));
+
+        return Storage::disk('local')->download($path);
     }
 }

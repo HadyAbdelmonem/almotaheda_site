@@ -72,6 +72,37 @@ class ProductImportService
         return $result;
     }
 
+    /**
+     * Public view of the row mapper, used by the combined (rows + images)
+     * import so both flows read a spreadsheet cell-for-cell identically.
+     *
+     * @param  array<int, mixed>  $cells
+     * @return array<string, mixed>
+     */
+    public function mapCells(array $cells): array
+    {
+        return $this->mapRow($cells);
+    }
+
+    /**
+     * Validate and plan one row WITHOUT writing anything: the row is imported
+     * inside a transaction that is always rolled back, so the combined import
+     * can preview "create / update / error" exactly as the real run would.
+     *
+     * @param  array<string, mixed>  $data
+     *
+     * @throws InvalidArgumentException
+     */
+    public function dryRunRow(array $data): string
+    {
+        DB::beginTransaction();
+        try {
+            return $this->importRow($data);
+        } finally {
+            DB::rollBack();
+        }
+    }
+
     /** @param array<int, mixed> $cells */
     private function mapRow(array $cells): array
     {

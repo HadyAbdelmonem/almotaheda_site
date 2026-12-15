@@ -277,6 +277,12 @@ class DemoArt
             return self::$font;
         }
         self::$fontChecked = true;
+        // A bundled font first: the host may run under open_basedir, where
+        // probing system font paths raises a warning (and no font exists).
+        $bundled = resource_path('fonts/DejaVuSans-Bold.ttf');
+        if (@is_file($bundled)) {
+            return self::$font = $bundled;
+        }
         $candidates = [
             '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
             '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf',
@@ -285,11 +291,11 @@ class DemoArt
             '/System/Library/Fonts/Supplemental/Arial Bold.ttf',
         ];
         foreach ($candidates as $path) {
-            if (is_file($path)) {
+            if (@is_file($path)) {
                 return self::$font = $path;
             }
         }
-        foreach (glob('/usr/share/fonts/*/*/*.ttf') ?: [] as $path) {
+        foreach (@glob('/usr/share/fonts/*/*/*.ttf') ?: [] as $path) {
             if (stripos($path, 'bold') !== false) {
                 return self::$font = $path;
             }

@@ -7,6 +7,7 @@ use App\Exports\ProductTemplateExport;
 use App\Imports\ProductRowsImport;
 use App\Services\BulkImageAttachService;
 use App\Services\CombinedCatalogImportService;
+use App\Services\PriceUpdateImportService;
 use App\Services\ProductImportService;
 use BackedEnum;
 use Filament\Notifications\Notification;
@@ -14,6 +15,7 @@ use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use InvalidArgumentException;
 use Livewire\WithFileUploads;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -506,6 +508,137 @@ class CatalogImport extends Page
         }
 
         $path = "imports/combined-report-{$this->combinedToken}.csv";
+        Storage::disk('local')->put($path, implode("\n", $lines));
+
+        return Storage::disk('local')->download($path);
+    }
+    // ------------------------------------------------------------------
+    // Price-only update (the shop's Arabic review sheet)
+    // ------------------------------------------------------------------
+
+    /** @var mixed Uploaded price review sheet. */
+    public $priceFile = null;
+
+    public ?string $priceToken = null;
+
+    /** @var array<int, array<string, mixed>> */
+    public array $pricePreview = [];
+
+    /** @var array<string, int> */
+    public array $priceSummary = ['change' => 0, 'same' => 0, 'blank' => 0, 'error' => 0, 'not_found' => 0, 'ambiguous' => 0];
+
+    /** @var array{updated: int, total: int, rows: array<int, array<string, mixed>>} */
+    public array $priceApplied = ['updated' => 0, 'total' => 0, 'rows' => []];
+
+    /** Read the review sheet and show what would change. Writes nothing. */
+    public function previewPriceUpdate(PriceUpdateImportService $prices): void
+    {
+        $this->validate([
+            'priceFile' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:20480'],
+        ]);
+
+        $sheets = Excel::toArray(new ProductRowsImport, $this->priceFile);
+
+        try {
+            $rows = $prices->selectSheet($sheets);
+        } catch (InvalidArgumentException $e) {
+            Notification::make()->title('الملف مش مقروء')->body($e->getMessage())->danger()->send();
+
+            return;
+        }
+
+        if ($rows === []) {
+            Notification::make()->title('الملف فارغ')->danger()->send();
+
+            return;
+        }
+
+        try {
+            $plan = $prices->plan($rows);
+        } catch (InvalidArgumentException $e) {
+            Notification::make()->title('الملف مش مقروء')->body($e->getMessage())->danger()->send();
+
+            return;
+        }
+
+        $token = 'prices-'.now()->format('YmdHis').'-'.random_int(1000, 9999);
+        Cache::put("prices.{$token}", $plan, now()->addHours(6));
+
+        $this->priceToken = $token;
+        $this->priceSummary = $plan['summary'];
+        $this->pricePreview = array_slice($plan['rows'], 0, 60);
+        $this->priceApplied = ['updated' => 0, 'total' => $plan['summary']['change'], 'rows' => []];
+
+        Notification::make()
+            ->title('معاينة الأسعار جاهزة — لم يتغير أي سعر بعد')
+            ->body('هيتغير '.$plan['summary']['change'].' سعر · نفس السعر '.$plan['summary']['same']
+                .' · خانة فاضية '.$plan['summary']['blank'].' · كود مش موجود '.$plan['summary']['not_found']
+                .' · خطأ '.$plan['summary']['error'].' · كود مكرر '.$plan['summary']['ambiguous'])
+            ->success()
+            ->send();
+    }
+
+    /** Write only the prices the preview marked as a real change. */
+    public function runPriceUpdate(PriceUpdateImportService $prices): void
+    {
+        if ($this->priceToken === null) {
+            Notification::make()->title('اعمل معاينة الأول')->warning()->send();
+
+            return;
+        }
+
+        $plan = Cache::get("prices.{$this->priceToken}");
+        if ($plan === null) {
+            Notification::make()->title('انتهت صلاحية المعاينة — أعد رفع الملف من جديد')->danger()->send();
+
+            return;
+        }
+
+        if ($this->priceApplied['total'] > 0 && $this->priceApplied['updated'] >= $this->priceApplied['total']) {
+            Notification::make()->title('الأسعار اتحدثت بالفعل في المعاينة دي — ارفع الملف من جديد لو فيه تعديل')->warning()->send();
+
+            return;
+        }
+
+        $result = $prices->apply($plan);
+
+        $this->priceApplied = [
+            'updated' => $result['updated'],
+            'total' => $plan['summary']['change'],
+            'rows' => $result['rows'],
+        ];
+
+        Cache::forget("prices.{$this->priceToken}");
+
+        Notification::make()
+            ->title('تم تحديث الأسعار')
+            ->body('اتغير '.$result['updated'].' سعر. سعر التكلفة والمخزون وباقي الحقول متلمستش.')
+            ->success()
+            ->send();
+    }
+
+    public function downloadPriceReport(): ?StreamedResponse
+    {
+        if ($this->pricePreview === []) {
+            Notification::make()->title('لا توجد معاينة للتحميل')->warning()->send();
+
+            return null;
+        }
+
+        $lines = ['row,model_code,name,old_price,new_price,action,reason'];
+        foreach ($this->pricePreview as $row) {
+            $lines[] = implode(',', [
+                $row['row'],
+                '"'.str_replace('"', '""', (string) $row['sku']).'"',
+                '"'.str_replace('"', '""', (string) $row['name']).'"',
+                $row['old_price'] === null ? '' : $row['old_price'],
+                $row['new_price'] === null ? '' : $row['new_price'],
+                $row['action'],
+                '"'.str_replace('"', '""', (string) $row['reason']).'"',
+            ]);
+        }
+
+        $path = 'imports/prices-report-'.($this->priceToken ?? 'preview').'.csv';
         Storage::disk('local')->put($path, implode("\n", $lines));
 
         return Storage::disk('local')->download($path);

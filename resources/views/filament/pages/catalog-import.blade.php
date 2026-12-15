@@ -237,5 +237,132 @@
                 @endif
             </div>
         </x-filament::section>
+
+        <x-filament::section>
+            <x-slot name="heading">تحديث الأسعار فقط من ملف الأسعار (كود المنتج + السعر الصحيح)</x-slot>
+            <p class="text-sm text-gray-500">
+                ارفع ملف الأسعار زي ما رجع من صاحب المحل. الملف بيتقرأ بعناوين الأعمدة: <span dir="ltr">كود المنتج</span> و
+                <span dir="ltr">السعر الصحيح</span>. الخانة الفاضية معناها «السعر يفضل زي ما هو»، والكود اللي مش موجود في المتجر
+                بيتسجل في التقرير ولا يتم إنشاء أي منتج. التحديث بيكتب السعر بس: سعر التكلفة والمخزون والاسم والقسم مش بيتلمسوا.
+                أول خطوة معاينة: بتشوف كل سعر هيتغير قبل/بعد قبل أي كتابة.
+            </p>
+
+            <div class="mt-4 grid gap-3 md:grid-cols-2">
+                <div>
+                    <label class="text-sm font-medium">ملف الأسعار (xlsx / csv)</label>
+                    <input type="file" wire:model="priceFile" accept=".xlsx,.xls,.csv" class="mt-1 block w-full text-sm">
+                    @error('priceFile') <p class="mt-1 text-sm text-danger-600">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <div class="mt-4 flex flex-wrap gap-2">
+                <x-filament::button wire:click="previewPriceUpdate" wire:loading.attr="disabled" icon="heroicon-o-eye">
+                    معاينة الأسعار (بدون كتابة)
+                </x-filament::button>
+                @if($priceToken)
+                    <x-filament::button wire:click="runPriceUpdate" wire:loading.attr="disabled" color="success" icon="heroicon-o-check">
+                        تنفيذ تحديث الأسعار
+                    </x-filament::button>
+                    <x-filament::button wire:click="downloadPriceReport" color="gray" icon="heroicon-o-arrow-down-tray">
+                        تقرير المعاينة (CSV)
+                    </x-filament::button>
+                @endif
+            </div>
+
+            @if($priceToken)
+                <div class="mt-5 space-y-4">
+                    <div class="grid gap-3 sm:grid-cols-3">
+                        <div class="rounded-lg bg-gray-50 p-3 text-sm">
+                            <p class="font-semibold">هيتغير</p>
+                            <p>{{ $priceSummary['change'] }} سعر</p>
+                            <p class="mt-1 text-gray-500">نُفِّذ: {{ $priceApplied['updated'] }} / {{ $priceApplied['total'] }}</p>
+                        </div>
+                        <div class="rounded-lg bg-gray-50 p-3 text-sm">
+                            <p class="font-semibold">مفيش تغيير</p>
+                            <p>نفس السعر: {{ $priceSummary['same'] }} · خانة فاضية: {{ $priceSummary['blank'] }}</p>
+                            <p class="mt-1 text-gray-500">الفاضي معناه: السعر الحالي يفضل زي ما هو.</p>
+                        </div>
+                        <div class="rounded-lg bg-gray-50 p-3 text-sm">
+                            <p class="font-semibold">مش هيتنفذ</p>
+                            <p>كود مش موجود: {{ $priceSummary['not_found'] }} · مكرر: {{ $priceSummary['ambiguous'] }} · خطأ: {{ $priceSummary['error'] }}</p>
+                            <p class="mt-1 text-gray-500">مفيش منتجات جديدة بتتعمل من الملف ده.</p>
+                        </div>
+                    </div>
+
+                    @if($pricePreview)
+                        <div>
+                            <p class="text-sm font-semibold">معاينة الأسعار (أول 60 صف)</p>
+                            <div class="mt-2 overflow-x-auto">
+                                <table class="w-full text-sm">
+                                    <thead class="text-gray-500">
+                                        <tr>
+                                            <th class="p-2 text-start">صف</th>
+                                            <th class="p-2 text-start">كود المنتج</th>
+                                            <th class="p-2 text-start">اسم المنتج</th>
+                                            <th class="p-2 text-start">السعر الحالي</th>
+                                            <th class="p-2 text-start">السعر الجديد</th>
+                                            <th class="p-2 text-start">الفرق</th>
+                                            <th class="p-2 text-start">النتيجة</th>
+                                            <th class="p-2 text-start">السبب</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($pricePreview as $row)
+                                            <tr class="border-t border-gray-100">
+                                                <td class="p-2">{{ $row['row'] }}</td>
+                                                <td class="p-2" dir="ltr">{{ $row['sku'] }}</td>
+                                                <td class="p-2">{{ $row['name'] }}</td>
+                                                <td class="p-2">{{ $row['old_price'] === null ? '—' : number_format($row['old_price'], 2) }}</td>
+                                                <td class="p-2">{{ $row['new_price'] === null ? '—' : number_format($row['new_price'], 2) }}</td>
+                                                <td class="p-2">{{ $row['delta'] === null ? '—' : number_format($row['delta'], 2) }}</td>
+                                                <td class="p-2">
+                                                    @switch($row['action'])
+                                                        @case('change') هيتغير @break
+                                                        @case('same') نفس السعر @break
+                                                        @case('blank') فاضي @break
+                                                        @case('not_found') كود مش موجود @break
+                                                        @case('ambiguous') كود مكرر @break
+                                                        @default خطأ
+                                                    @endswitch
+                                                </td>
+                                                <td class="p-2">{{ $row['reason'] }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    @endif
+
+                    @if($priceApplied['updated'] > 0)
+                        <div>
+                            <p class="text-sm font-semibold">الأسعار اللي اتحدثت فعلاً</p>
+                            <div class="mt-2 overflow-x-auto">
+                                <table class="w-full text-sm">
+                                    <thead class="text-gray-500">
+                                        <tr>
+                                            <th class="p-2 text-start">كود المنتج</th>
+                                            <th class="p-2 text-start">اسم المنتج</th>
+                                            <th class="p-2 text-start">كان</th>
+                                            <th class="p-2 text-start">بقى</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($priceApplied['rows'] as $row)
+                                            <tr class="border-t border-gray-100">
+                                                <td class="p-2" dir="ltr">{{ $row['sku'] }}</td>
+                                                <td class="p-2">{{ $row['name'] }}</td>
+                                                <td class="p-2">{{ number_format($row['old_price'], 2) }}</td>
+                                                <td class="p-2">{{ number_format($row['new_price'], 2) }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            @endif
+        </x-filament::section>
     </div>
 </x-filament-panels::page>

@@ -43,8 +43,9 @@ Route::get('/cart', CartPage::class)->name('cart');
 Route::get('/checkout', CheckoutPage::class)->name('checkout');
 Route::get('/order/success/{orderNumber}', [OrderSuccessController::class, 'show'])->name('order.success');
 
-// Printable invoice (spec §7.2): authenticated admins only (checked in controller).
-Route::get('/orders/{order}/invoice', [InvoiceController::class, 'show'])->middleware('auth')->name('orders.invoice');
+// Printable invoice/receipt (spec §7.2): the admin, the customer who owns the
+// order, or the guest session that placed it (all checked in the controller).
+Route::get('/orders/{order}/invoice', [InvoiceController::class, 'show'])->name('orders.invoice');
 
 Route::get('/search', ListingPage::class)->defaults('mode', 'search')->name('search');
 

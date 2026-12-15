@@ -41,6 +41,7 @@
             </ul>
 
             <div class="mt-8 flex flex-wrap justify-center gap-3">
+                <a href="{{ route('orders.invoice', $order) }}" target="_blank" rel="noopener" class="relative inline-flex min-h-11 items-center justify-center gap-2 overflow-hidden rounded-lg bg-primary px-5 font-bold text-ink">{{ __('store.print_receipt') }}</a>
                 <x-btn :href="url('/')">{{ __('store.continue_shopping') }}</x-btn>
                 <x-whatsapp-button :message="__('store.whatsapp_order_followup', ['order' => $order->order_number])" :label="__('store.order_via_whatsapp')" />
             </div>

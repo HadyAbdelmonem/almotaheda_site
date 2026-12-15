@@ -16,6 +16,8 @@ use App\Models\User;
 use App\Support\Money;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use InvalidArgumentException;
 
 /**
@@ -223,8 +225,38 @@ class OrderService
         });
 
         $this->notifyAdminsOfNewOrder($created);
+        $this->sendOrderEmails($created);
 
         return $created;
+    }
+
+    /**
+     * Order emails: a confirmation to the customer and a new-order alert to
+     * the owner. Sent after the response is flushed so a slow or failing mail
+     * server can never delay or break checkout, and every failure is logged
+     * instead of surfacing to the shopper.
+     */
+    private function sendOrderEmails(Order $order): void
+    {
+        $ownerEmails = User::query()->where('is_admin', true)->pluck('email')->filter()->all();
+
+        dispatch(function () use ($order, $ownerEmails): void {
+            try {
+                if (filled($order->email)) {
+                    Mail::to($order->email)->send(new \App\Mail\OrderPlacedCustomerMail($order));
+                }
+            } catch (\Throwable $e) {
+                Log::error('order customer mail failed', ['order' => $order->order_number, 'error' => $e->getMessage()]);
+            }
+
+            foreach ($ownerEmails as $address) {
+                try {
+                    Mail::to($address)->send(new \App\Mail\OrderPlacedOwnerMail($order));
+                } catch (\Throwable $e) {
+                    Log::error('order owner mail failed', ['order' => $order->order_number, 'to' => $address, 'error' => $e->getMessage()]);
+                }
+            }
+        })->afterResponse();
     }
 
     /**

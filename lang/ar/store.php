@@ -210,6 +210,7 @@ return [
     'password_reset_invalid_token' => 'اللينك ده انتهت صلاحيته أو اتستخدم قبل كده. اطلب لينك جديد.',
     'password_reset_failed' => 'تعذر تغيير كلمة المرور. جرّب تاني.',
     'back_to_login' => 'رجوع لتسجيل الدخول',
+    'print_receipt' => 'طباعة الفاتورة / حفظ PDF',
     'full_name' => 'الاسم بالكامل',
     'no_account_yet' => 'معندكش حساب؟',
     'have_account' => 'عندك حساب بالفعل؟',

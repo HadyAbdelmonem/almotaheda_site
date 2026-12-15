@@ -43,6 +43,7 @@
                 </form>
             @endif
             <div class="mt-6">
+                <a href="{{ route('orders.invoice', $detail) }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 font-bold text-ink">{{ __('store.print_receipt') }}</a>
                 <a href="{{ route('account.orders') }}" wire:navigate class="font-bold text-link">← {{ __('store.my_orders') }}</a>
             </div>
         </div>

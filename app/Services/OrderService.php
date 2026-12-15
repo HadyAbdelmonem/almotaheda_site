@@ -69,6 +69,14 @@ class OrderService
             throw new OrderException('order_error_empty_cart');
         }
 
+        // A session can outlive the account it belongs to (an owner deletes a
+        // customer who is still browsing). A stale id would violate the
+        // orders.user_id foreign key and fail the whole order, so the order is
+        // placed as a guest instead of showing the customer a failure.
+        if ($userId !== null && ! User::query()->whereKey($userId)->exists()) {
+            $userId = null;
+        }
+
         $created = DB::transaction(function () use ($customer, $lines, $couponCode, $shippingRateId, $paymentMethod, $userId) {
             // 1) Lock stock rows first, in ascending id order.
             $productIds = array_values(array_unique(array_column($lines, 'product_id')));

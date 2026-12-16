@@ -86,23 +86,46 @@ class OrderService
         $bridgeRef = null;
         $bridgeState = null;
         if ($this->bridge->enabled()) {
-            $bridgeRef = (string) Str::uuid();
-            $skus = Product::query()
+            // Only products whose stock DukkanOS owns take part in the bridge.
+            // A site-owned product (the shop's own catalogue) never touches
+            // DukkanOS: no call, no reference, nothing left to retry.
+            $owned = Product::query()
                 ->whereIn('id', array_values(array_unique(array_column($lines, 'product_id'))))
-                ->pluck('model_code', 'id');
+                ->get(['id', 'model_code', 'stock_owner'])
+                ->keyBy('id');
             $bridgeLines = [];
             foreach ($lines as $line) {
-                $sku = (string) ($skus[(int) $line['product_id']] ?? '');
+                $product = $owned->get((int) $line['product_id']);
+                if ($product === null || ! $product->isDukkanosStockOwned()) {
+                    continue;
+                }
+                $sku = (string) $product->model_code;
                 if ($sku !== '') {
                     $bridgeLines[] = ['sku' => $sku, 'quantity' => $line['quantity']];
                 }
             }
 
-            $result = $this->bridge->sell($bridgeRef, $bridgeLines);
-            if (! ($result['ok'] ?? false)) {
-                throw new OrderException('order_error_stock', $result['product'] ?? null);
+            if ($bridgeLines !== []) {
+                $bridgeRef = (string) Str::uuid();
+
+                // DukkanOS accepting the sale is a bonus, never a gate. A
+                // customer must be able to buy even when DukkanOS is
+                // unreachable or does not know the SKU (its refusal is not the
+                // shop's stock truth). A refusal is recorded as pending and
+                // retried later with the same reference, which DukkanOS
+                // replays instead of selling twice.
+                $result = $this->bridge->sell($bridgeRef, $bridgeLines);
+                if ($result['ok'] ?? false) {
+                    $bridgeState = 'accepted';
+                } else {
+                    $bridgeState = 'pending';
+                    Log::warning('dukkonos bridge: sale not accepted, order still placed', [
+                        'reference' => $bridgeRef,
+                        'error' => (string) ($result['error'] ?? 'unknown'),
+                        'skus' => array_column($bridgeLines, 'sku'),
+                    ]);
+                }
             }
-            $bridgeState = 'accepted';
         }
 
         try {
@@ -276,6 +299,70 @@ class OrderService
         $this->sendOrderEmails($created);
 
         return $created;
+    }
+
+    /**
+     * Retry the DukkanOS sales that were not accepted when the order was
+     * placed. Runs from the same after-response hook as the pulls, so a
+     * shopper never waits for it. The reference never changes, so a retry of a
+     * sale DukkanOS already posted is replayed rather than sold twice.
+     *
+     * @return array{checked: int, accepted: int, still_pending: int}
+     */
+    public function retryPendingBridgeSales(int $limit = 5): array
+    {
+        $summary = ['checked' => 0, 'accepted' => 0, 'still_pending' => 0];
+
+        if (! $this->bridge->enabled()) {
+            return $summary;
+        }
+
+        $orders = Order::query()
+            ->where('bridge_state', 'pending')
+            ->whereNotNull('bridge_ref')
+            ->orderBy('id')
+            ->limit($limit)
+            ->get();
+
+        foreach ($orders as $order) {
+            $lines = [];
+            $items = $order->items()->get(['product_id', 'sku', 'quantity']);
+            $owner = Product::query()
+                ->whereIn('id', $items->pluck('product_id')->filter()->all())
+                ->pluck('stock_owner', 'id');
+            foreach ($items as $item) {
+                $sku = (string) ($item->sku ?? '');
+                if ($sku === '' || (string) ($owner[$item->product_id] ?? 'site') !== 'dukkonos') {
+                    continue;
+                }
+                $lines[] = ['sku' => $sku, 'quantity' => (string) $item->quantity];
+            }
+
+            $summary['checked']++;
+
+            if ($lines === []) {
+                continue;
+            }
+
+            $result = $this->bridge->sell((string) $order->bridge_ref, $lines);
+
+            if ($result['ok'] ?? false) {
+                $order->forceFill(['bridge_state' => 'accepted'])->saveQuietly();
+                $summary['accepted']++;
+
+                continue;
+            }
+
+            $summary['still_pending']++;
+
+            // Bridge down: stop instead of making the next order pay for
+            // another timeout on a shared host. The next pass tries again.
+            if (($result['error'] ?? '') === 'unreachable') {
+                break;
+            }
+        }
+
+        return $summary;
     }
 
     /**

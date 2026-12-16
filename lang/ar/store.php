@@ -187,6 +187,8 @@ return [
     'order_error_governorate' => 'اختر محافظة شحن صالحة',
     'order_error_payment_method' => 'اختر وسيلة دفع متاحة',
     'order_error_cart_changed' => 'في منتجات في السلة اتغيرت حالتها — راجع السلة قبل تأكيد الطلب',
+    'order_error_stock_generic' => 'الكمية المتوفرة من أحد منتجات السلة مش كفاية — راجع السلة',
+    'order_error_unavailable_generic' => 'في منتج في السلة مبقاش متاح — راجع السلة',
 
     // Account, auth, wishlist, reviews, tracking (Phase 7)
     'login' => 'تسجيل الدخول',

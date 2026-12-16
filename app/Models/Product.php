@@ -42,6 +42,15 @@ class Product extends Model implements HasMedia
         ];
     }
 
+    /**
+     * True when DukkanOS owns this product's stock, so the bridge must ask
+     * DukkanOS to accept the sale. Site-owned products never touch the bridge.
+     */
+    public function isDukkanosStockOwned(): bool
+    {
+        return (string) ($this->stock_owner ?? 'site') === 'dukkonos';
+    }
+
     protected static function booted(): void
     {
         static::saving(function (Product $product) {

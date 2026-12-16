@@ -22,11 +22,31 @@ class StorefrontNav
             // Eloquent collections can unserialize as incomplete classes
             // on some PHP/OPcache setups. Rows are re-hydrated in order.
             $tree = Cache::rememberForever('category_tree', function () {
+                // A category with nothing published in it is not offered to
+                // shoppers: no empty sections in the menu, and a section
+                // appears by itself the moment a product in it is published.
+                $publishedCategoryIds = \App\Models\Product::query()
+                    ->where('is_active', true)
+                    ->whereNotNull('category_id')
+                    ->distinct()
+                    ->pluck('category_id')
+                    ->all();
+
+                $parentsOfPublished = Category::query()
+                    ->whereIn('id', $publishedCategoryIds)
+                    ->pluck('parent_id')
+                    ->filter()
+                    ->unique()
+                    ->all();
+
+                $visibleIds = array_values(array_unique(array_merge($publishedCategoryIds, $parentsOfPublished)));
+
                 return Category::query()
                     ->whereNull('parent_id')
                     ->where('is_active', true)
+                    ->whereIn('id', $visibleIds)
                     ->orderBy('sort_order')
-                    ->with(['children' => fn ($q) => $q->where('is_active', true)->orderBy('sort_order')])
+                    ->with(['children' => fn ($q) => $q->where('is_active', true)->whereIn('id', $publishedCategoryIds)->orderBy('sort_order')])
                     ->get()
                     ->map(fn (Category $parent) => [
                         'id' => $parent->id,

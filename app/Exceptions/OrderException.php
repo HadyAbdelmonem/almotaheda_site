@@ -20,6 +20,22 @@ class OrderException extends Exception
 
     public function translatedMessage(): string
     {
-        return __('store.'.$this->errorKey, ['product' => $this->productName ?? '']);
+        $product = (string) ($this->productName ?? '');
+
+        // Some refusals name no single line (a bridge or stock refusal that
+        // carries no product). Never show the shopper an empty quoted name.
+        if ($product === '') {
+            $generic = match ($this->errorKey) {
+                'order_error_stock' => 'order_error_stock_generic',
+                'order_error_unavailable' => 'order_error_unavailable_generic',
+                default => null,
+            };
+
+            if ($generic !== null) {
+                return __('store.'.$generic);
+            }
+        }
+
+        return __('store.'.$this->errorKey, ['product' => $product]);
     }
 }

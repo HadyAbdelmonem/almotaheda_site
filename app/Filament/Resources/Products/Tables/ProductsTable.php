@@ -57,6 +57,20 @@ class ProductsTable
                 IconColumn::make('is_active')
                     ->label('مفعّل')
                     ->boolean(),
+                TextColumn::make('dukkonos_source')
+                    ->label('المصدر')
+                    ->badge()
+                    ->formatStateUsing(fn ($state, Product $record): string => $state
+                        ? ($record->is_active ? 'DukkanOS · منشور' : 'DukkanOS · مسودة')
+                        : '—')
+                    ->color(fn ($state, Product $record): string => $state
+                        ? ($record->is_active ? 'info' : 'warning')
+                        : 'gray'),
+                TextColumn::make('stock_owner')
+                    ->label('ملكية المخزون')
+                    ->badge()
+                    ->formatStateUsing(fn ($state): string => (string) $state === 'dukkonos' ? 'دفتر المحل' : 'الموقع')
+                    ->color(fn ($state): string => (string) $state === 'dukkonos' ? 'info' : 'success'),
                 IconColumn::make('is_featured')
                     ->label('مميز')
                     ->boolean(),
@@ -69,6 +83,9 @@ class ProductsTable
                     ->label('الماركة')
                     ->relationship('brand', 'name'),
                 TernaryFilter::make('is_active')->label('مفعّل'),
+                Filter::make('bridge_draft')
+                    ->label('وارد من DukkanOS ولم يُنشر')
+                    ->query(fn (Builder $query) => $query->where('dukkonos_source', true)->where('is_active', false)),
                 Filter::make('low_stock')
                     ->label('مخزون منخفض')
                     ->query(function (Builder $query) {
@@ -81,6 +98,30 @@ class ProductsTable
                     }),
             ])
             ->recordActions([
+                Action::make('publish')
+                    ->label('نشر')
+                    ->icon('heroicon-o-eye')
+                    ->color('success')
+                    ->visible(fn (Product $record): bool => ! $record->is_active)
+                    ->requiresConfirmation()
+                    ->modalHeading('نشر المنتج؟')
+                    ->modalDescription('سيظهر المنتج للزوار في المتجر فوراً.')
+                    ->action(function (Product $record): void {
+                        $record->forceFill(['is_active' => true])->save();
+                        Notification::make()->title('تم نشر المنتج')->success()->send();
+                    }),
+                Action::make('unpublish')
+                    ->label('إخفاء')
+                    ->icon('heroicon-o-eye-slash')
+                    ->color('warning')
+                    ->visible(fn (Product $record): bool => (bool) $record->is_active)
+                    ->requiresConfirmation()
+                    ->modalHeading('إخفاء المنتج؟')
+                    ->modalDescription('سيتوقف ظهور المنتج في المتجر، ويبقى محفوظاً في لوحة التحكم.')
+                    ->action(function (Product $record): void {
+                        $record->forceFill(['is_active' => false])->save();
+                        Notification::make()->title('تم إخفاء المنتج')->success()->send();
+                    }),
                 Action::make('adjustStock')
                     ->label('تعديل المخزون')
                     ->icon('heroicon-o-adjustments-horizontal')

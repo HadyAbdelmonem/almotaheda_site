@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Products\Schemas;
 
 use App\Models\Category;
+use App\Models\Product;
 use App\Models\CategoryAttribute;
 use App\Services\CatalogAttributeService;
 use App\Services\QuantityService;
@@ -75,17 +76,26 @@ class ProductForm
                         TextInput::make('cost_price')
                             ->label('سعر التكلفة (داخلي فقط)')
                             ->numeric()
+                            ->step('any')
                             ->required()
                             ->default(0)
-                            ->prefix('ج.م'),
+                            ->prefix('ج.م')
+                            // cost_price is hidden from array serialization (spec §9),
+                            // so the form's own fill leaves it empty and the required
+                            // rule then blocks saving any edit. Read it from the model.
+                            ->afterStateHydrated(function (TextInput $component, ?Product $record): void {
+                                $component->state($record?->cost_price ?? 0);
+                            }),
                         TextInput::make('price')
                             ->label('سعر البيع')
                             ->numeric()
+                            ->step('any')
                             ->required()
                             ->prefix('ج.م'),
                         TextInput::make('sale_price')
                             ->label('سعر التخفيض')
                             ->numeric()
+                            ->step('any')
                             ->nullable()
                             ->prefix('ج.م'),
                         DateTimePicker::make('sale_ends_at')
@@ -94,6 +104,7 @@ class ProductForm
                         TextInput::make('stock_quantity')
                             ->label('كمية المخزون')
                             ->numeric()
+                            ->step('any')
                             ->required()
                             ->default(0)
                             ->rule(fn (Get $get): Closure => function (string $attribute, $value, Closure $fail) use ($get) {
@@ -107,6 +118,7 @@ class ProductForm
                         TextInput::make('low_stock_threshold')
                             ->label('حد انخفاض المخزون')
                             ->numeric()
+                            ->step('any')
                             ->nullable()
                             ->helperText('اتركه فارغاً لاستخدام الحد الافتراضي من الإعدادات.'),
                         Toggle::make('track_stock')
@@ -138,6 +150,7 @@ class ProductForm
                         TextInput::make('min_order_quantity')
                             ->label('الحد الأدنى للطلب')
                             ->numeric()
+                            ->step('any')
                             ->required()
                             ->default(1)
                             ->rule(fn (Get $get): Closure => function (string $attribute, $value, Closure $fail) use ($get) {
@@ -155,12 +168,14 @@ class ProductForm
                         TextInput::make('quantity_step')
                             ->label('خطوة الكمية')
                             ->numeric()
+                            ->step('any')
                             ->required()
                             ->default(1)
                             ->helperText('قطعة = 1، متر قد تكون 0.25 أو 0.5.'),
                         TextInput::make('max_order_quantity')
                             ->label('الحد الأقصى للطلب')
                             ->numeric()
+                            ->step('any')
                             ->nullable(),
                     ]),
 
@@ -223,6 +238,11 @@ class ProductForm
                             ->multiple()
                             ->reorderable()
                             ->image()
+                            // The public disk is what the storefront serves; without
+                            // this an upload lands on the private disk and the
+                            // product page shows a broken image.
+                            ->disk('public')
+                            ->conversionsDisk('public')
                             ->maxSize(4096)
                             ->helperText('أول صورة هي الرئيسية. تُحوّل تلقائياً إلى WebP بمقاسات 400/800/1200. نص بديل الصورة يرجع لاسم المنتج عند العرض.'),
                     ]),

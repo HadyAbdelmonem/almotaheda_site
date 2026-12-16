@@ -1,0 +1,148 @@
+<?php
+
+/*
+| Arabic validation messages. Without this file the app's `ar` locale has no
+| validation translations, so a failed field renders the raw key
+| ("validation.required") on the page instead of a sentence a customer reads.
+*/
+
+return [
+    'accepted' => 'لازم توافق على :attribute.',
+    'active_url' => ':attribute مش رابط صحيح.',
+    'after' => ':attribute لازم يكون تاريخ بعد :date.',
+    'alpha' => ':attribute لازم يكون حروف بس.',
+    'alpha_dash' => ':attribute لازم يكون حروف وأرقام وشرطات بس.',
+    'alpha_num' => ':attribute لازم يكون حروف وأرقام بس.',
+    'array' => ':attribute لازم يكون قائمة.',
+    'before' => ':attribute لازم يكون تاريخ قبل :date.',
+    'between' => [
+        'array' => ':attribute لازم يكون بين :min و :max عنصر.',
+        'file' => ':attribute لازم يكون بين :min و :max كيلوبايت.',
+        'numeric' => ':attribute لازم يكون بين :min و :max.',
+        'string' => ':attribute لازم يكون بين :min و :max حرف.',
+    ],
+    'boolean' => ':attribute لازم يكون نعم أو لا.',
+    'confirmed' => ':attribute مش متطابق مع التأكيد.',
+    'current_password' => 'كلمة المرور مش صحيحة.',
+    'date' => ':attribute مش تاريخ صحيح.',
+    'date_equals' => ':attribute لازم يكون تاريخ مساوي لـ :date.',
+    'date_format' => ':attribute مش مطابق للصيغة :format.',
+    'declined' => ':attribute لازم يكون مرفوض.',
+    'different' => ':attribute و :other لازم يكونوا مختلفين.',
+    'digits' => ':attribute لازم يكون :digits رقم.',
+    'digits_between' => ':attribute لازم يكون بين :min و :max رقم.',
+    'email' => ':attribute لازم يكون بريد إلكتروني صحيح.',
+    'ends_with' => ':attribute لازم ينتهي بـ :values.',
+    'exists' => ':attribute المختار مش موجود.',
+    'file' => ':attribute لازم يكون ملف.',
+    'filled' => ':attribute مطلوب.',
+    'gt' => [
+        'array' => ':attribute لازم يكون أكتر من :value عنصر.',
+        'file' => ':attribute لازم يكون أكبر من :value كيلوبايت.',
+        'numeric' => ':attribute لازم يكون أكبر من :value.',
+        'string' => ':attribute لازم يكون أكتر من :value حرف.',
+    ],
+    'gte' => [
+        'array' => ':attribute لازم يكون :value عنصر أو أكتر.',
+        'file' => ':attribute لازم يكون :value كيلوبايت أو أكتر.',
+        'numeric' => ':attribute لازم يكون :value أو أكبر.',
+        'string' => ':attribute لازم يكون :value حرف أو أكتر.',
+    ],
+    'image' => ':attribute لازم يكون صورة.',
+    'in' => ':attribute المختار مش صحيح.',
+    'integer' => ':attribute لازم يكون رقم صحيح.',
+    'ip' => ':attribute لازم يكون عنوان IP صحيح.',
+    'json' => ':attribute لازم يكون نص JSON صحيح.',
+    'lt' => [
+        'array' => ':attribute لازم يكون أقل من :value عنصر.',
+        'file' => ':attribute لازم يكون أقل من :value كيلوبايت.',
+        'numeric' => ':attribute لازم يكون أقل من :value.',
+        'string' => ':attribute لازم يكون أقل من :value حرف.',
+    ],
+    'lte' => [
+        'array' => ':attribute لازم يكون :value عنصر أو أقل.',
+        'file' => ':attribute لازم يكون :value كيلوبايت أو أقل.',
+        'numeric' => ':attribute لازم يكون :value أو أقل.',
+        'string' => ':attribute لازم يكون :value حرف أو أقل.',
+    ],
+    'max' => [
+        'array' => ':attribute مينفعش يكون أكتر من :max عنصر.',
+        'file' => ':attribute مينفعش يكون أكتر من :max كيلوبايت.',
+        'numeric' => ':attribute مينفعش يكون أكتر من :max.',
+        'string' => ':attribute مينفعش يكون أكتر من :max حرف.',
+    ],
+    'mimes' => ':attribute لازم يكون ملف من نوع: :values.',
+    'mimetypes' => ':attribute لازم يكون ملف من نوع: :values.',
+    'min' => [
+        'array' => ':attribute لازم يكون :min عنصر على الأقل.',
+        'file' => ':attribute لازم يكون :min كيلوبايت على الأقل.',
+        'numeric' => ':attribute لازم يكون :min على الأقل.',
+        'string' => ':attribute لازم يكون :min حرف على الأقل.',
+    ],
+    'not_in' => ':attribute المختار مش صحيح.',
+    'not_regex' => 'صيغة :attribute مش صحيحة.',
+    'numeric' => ':attribute لازم يكون رقم.',
+    'password' => 'كلمة المرور مش صحيحة.',
+    'present' => ':attribute لازم يكون موجود.',
+    'regex' => 'صيغة :attribute مش صحيحة.',
+    'required' => ':attribute مطلوب.',
+    'required_if' => ':attribute مطلوب لما :other يكون :value.',
+    'required_unless' => ':attribute مطلوب إلا لو :other في :values.',
+    'required_with' => ':attribute مطلوب لما :values موجود.',
+    'required_with_all' => ':attribute مطلوب لما :values موجودين.',
+    'required_without' => ':attribute مطلوب لما :values مش موجود.',
+    'required_without_all' => ':attribute مطلوب لما مفيش أي من :values موجود.',
+    'same' => ':attribute و :other لازم يكونوا متطابقين.',
+    'size' => [
+        'array' => ':attribute لازم يكون :size عنصر.',
+        'file' => ':attribute لازم يكون :size كيلوبايت.',
+        'numeric' => ':attribute لازم يكون :size.',
+        'string' => ':attribute لازم يكون :size حرف.',
+    ],
+    'starts_with' => ':attribute لازم يبدأ بـ :values.',
+    'string' => ':attribute لازم يكون نص.',
+    'timezone' => ':attribute لازم يكون منطقة زمنية صحيحة.',
+    'unique' => ':attribute مستخدم قبل كده.',
+    'uploaded' => 'فشل رفع :attribute — جرّب تاني.',
+    'url' => 'صيغة :attribute مش صحيحة.',
+    'uuid' => ':attribute لازم يكون UUID صحيح.',
+
+    'custom' => [
+        'name' => [
+            'required' => 'اكتب الاسم بالكامل.',
+        ],
+        'phone' => [
+            'required' => 'رقم الموبايل مطلوب.',
+        ],
+        'governorateId' => [
+            'required' => 'اختر المحافظة.',
+        ],
+        'governorate_id' => [
+            'required' => 'اختر المحافظة.',
+        ],
+        'city' => [
+            'required' => 'اكتب المدينة.',
+        ],
+        'address' => [
+            'required' => 'اكتب العنوان بالتفصيل.',
+        ],
+    ],
+
+    'attributes' => [
+        'name' => 'الاسم',
+        'phone' => 'رقم الموبايل',
+        'phoneAlt' => 'رقم التليفون التاني',
+        'phone_alt' => 'رقم التليفون التاني',
+        'email' => 'البريد الإلكتروني',
+        'governorateId' => 'المحافظة',
+        'governorate_id' => 'المحافظة',
+        'city' => 'المدينة',
+        'address' => 'العنوان',
+        'notes' => 'الملاحظات',
+        'paymentMethod' => 'طريقة الدفع',
+        'payment_method' => 'طريقة الدفع',
+        'password' => 'كلمة المرور',
+        'quantity' => 'الكمية',
+        'coupon' => 'الكوبون',
+    ],
+];

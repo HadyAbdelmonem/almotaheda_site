@@ -86,6 +86,41 @@ final class DukkanosBridgeService
     }
 
     /**
+     * Pull the catalog DukkanOS holds. The site cannot be pushed to (the host
+     * drops requests from a datacenter), so the same pull that drains stock
+     * changes also asks for the catalog.
+     *
+     * @return array<string, mixed>
+     */
+    public function pullProducts(): array
+    {
+        $url = rtrim((string) config('bridge.dukkonos_url'), '/').'/api/bridge/products';
+
+        try {
+            $response = Http::withHeaders([
+                'X-Bridge-Key' => (string) config('bridge.dukkonos_key'),
+                'Accept' => 'application/json',
+            ])->timeout((int) config('bridge.timeout', 8))->get($url);
+
+            $body = $response->json();
+            if (! is_array($body) || ! array_key_exists('items', $body)) {
+                return ['ok' => false, 'error' => 'bad_response_'.$response->status()];
+            }
+
+            $items = is_array($body['items']) ? $body['items'] : [];
+            if ($items === []) {
+                return ['ok' => true, 'count' => 0, 'created' => 0, 'updated' => 0, 'linked' => [], 'hidden' => 0, 'skipped' => []];
+            }
+
+            return ['ok' => true, 'count' => count($items)] + app(BridgeCatalogService::class)->apply($items);
+        } catch (Throwable $e) {
+            Log::warning('dukkonos bridge: catalog pull failed', ['error' => $e->getMessage()]);
+
+            return ['ok' => false, 'error' => 'unreachable'];
+        }
+    }
+
+    /**
      * Drain the changes DukkanOS queued. InfinityFree closes the connection on
      * requests from a datacenter host, so DukkanOS cannot call this site
      * directly; it queues the change the moment it happens and this pulls it.

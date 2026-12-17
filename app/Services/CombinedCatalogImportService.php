@@ -316,7 +316,9 @@ class CombinedCatalogImportService
                 continue;
             }
             $product->addMedia($item['path'])
-                ->usingFileName($item['name'])
+                // The name comes from an entry inside an uploaded ZIP: only its
+                // base name is a file name, never a path (audit, 18 Dec 2026).
+                ->usingFileName(basename(str_replace('\\', '/', (string) $item['name'])))
                 ->toMediaCollection('gallery');
             $result['attached']++;
         }

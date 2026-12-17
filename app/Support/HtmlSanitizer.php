@@ -32,11 +32,11 @@ class HtmlSanitizer
             $attrs = $m[2] ?? '';
             $kept = '';
             if ($tag === 'a' && preg_match('/href\s*=\s*"([^"]*)"/i', $attrs, $am)) {
-                $kept .= ' href="'.e($am[1]).'" rel="noopener"';
+                $kept .= ' href="'.self::safeUrl($am[1]).'" rel="noopener"';
             }
             if ($tag === 'img') {
                 if (preg_match('/src\s*=\s*"([^"]*)"/i', $attrs, $am)) {
-                    $kept .= ' src="'.e($am[1]).'"';
+                    $kept .= ' src="'.self::safeUrl($am[1]).'"';
                 }
                 if (preg_match('/alt\s*=\s*"([^"]*)"/i', $attrs, $am)) {
                     $kept .= ' alt="'.e($am[1]).'"';
@@ -47,5 +47,24 @@ class HtmlSanitizer
         }, $clean) ?? '';
 
         return $clean;
+    }
+
+    /**
+     * An href/src value that is safe to emit, or '#'.
+     *
+     * The entity decoding has to happen BEFORE the scheme check: a literal
+     * pattern check misses `javas&#99;ript:alert(1)`, and e() does not decode
+     * entities, so the browser would (audit, 18 Dec 2026).
+     */
+    private static function safeUrl(string $value): string
+    {
+        $decoded = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $check = strtolower(preg_replace('/[\x00-\x20]+/', '', $decoded) ?? '');
+
+        if (preg_match('/^(javascript|data|vbscript|file):/', $check) === 1) {
+            return '#';
+        }
+
+        return e($decoded);
     }
 }

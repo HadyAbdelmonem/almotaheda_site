@@ -15,6 +15,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -51,6 +52,16 @@ class CouponResource extends Resource
                 ->options(collect(CouponType::cases())->mapWithKeys(fn (CouponType $t) => [$t->value => $t->label()])->all())
                 ->required(),
             TextInput::make('value')->label('القيمة')->numeric()->minValue(0)->required()
+                // A percent coupon above 100 makes the total negative; the
+                // service clamps it too, this stops the typo at the form.
+                ->maxValue(function (Get $get): ?float {
+                    $type = $get('type');
+                    $isPercent = $type instanceof CouponType
+                        ? $type === CouponType::Percent
+                        : (string) $type === CouponType::Percent->value;
+
+                    return $isPercent ? 100 : null;
+                })
                 ->helperText('للنسبة: من 0 إلى 100. للمبلغ الثابت: بالجنيه.'),
             TextInput::make('min_order')->label('الحد الأدنى للطلب (ج.م)')->numeric()->minValue(0)->default(0),
             TextInput::make('max_discount')->label('أقصى خصم (ج.م) — اختياري')->numeric()->minValue(0),

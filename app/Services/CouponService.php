@@ -70,6 +70,10 @@ class CouponService
             $discount = Money::min($discount, (string) $coupon->max_discount);
         }
 
-        return $discount;
+        // A percent coupon above 100 (a typo: 150 for 15) used to discount
+        // more than the order was worth, and OrderService then wrote a
+        // negative order total. The fixed branch already clamps with
+        // Money::min; the percent branch now clamps too (audit, 18 Dec 2026).
+        return Money::min($discount, $subtotal);
     }
 }

@@ -100,7 +100,7 @@ final class DukkanosBridgeService
             $response = Http::withHeaders([
                 'X-Bridge-Key' => (string) config('bridge.dukkonos_key'),
                 'Accept' => 'application/json',
-            ])->timeout((int) config('bridge.timeout', 8))->get($url);
+            ])->timeout((int) config('bridge.pull_timeout', 4))->get($url);
 
             $body = $response->json();
             if (! is_array($body) || ! array_key_exists('items', $body)) {
@@ -135,7 +135,7 @@ final class DukkanosBridgeService
             $response = Http::withHeaders([
                 'X-Bridge-Key' => (string) config('bridge.dukkonos_key'),
                 'Accept' => 'application/json',
-            ])->timeout((int) config('bridge.timeout', 8))->get($url);
+            ])->timeout((int) config('bridge.pull_timeout', 4))->get($url);
 
             $body = $response->json();
             if (! is_array($body) || ! array_key_exists('items', $body)) {

@@ -36,7 +36,10 @@ class ReceiptController extends Controller
         ]);
 
         $file = $request->file('receipt');
-        $path = 'receipts/'.$order->order_number.'/'.Str::uuid().'.'.$file->getClientOriginalExtension();
+        // The extension is derived from the detected MIME type, not from the
+        // client-supplied file name (audit, 18 Dec 2026). The private disk is
+        // not web-served, but the stored name should not be the caller's.
+        $path = 'receipts/'.$order->order_number.'/'.Str::uuid().'.'.$file->extension();
         Storage::disk('local')->putFileAs(dirname($path), $file, basename($path));
 
         if ($order->payment_proof !== null) {

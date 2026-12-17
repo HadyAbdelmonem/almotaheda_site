@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Page;
 use App\Models\Product;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Dynamic sitemap (spec §9): home, active categories, active brands,
@@ -16,6 +17,17 @@ use Illuminate\Http\Response;
 class SitemapController extends Controller
 {
     public function index(): Response
+    {
+        // The XML is identical for every crawler and only changes when the
+        // catalogue does, but every hit hydrated the whole catalogue and
+        // concatenated it in PHP (audit, 18 Dec 2026). Cached for an hour;
+        // one product save clears it (see Product model events).
+        $xml = Cache::remember('sitemap:xml', now()->addHour(), fn (): string => $this->buildXml());
+
+        return response($xml, 200, ['Content-Type' => 'application/xml']);
+    }
+
+    private function buildXml(): string
     {
         $urls = [];
         $add = function (string $loc, ?string $lastmod = null) use (&$urls) {
@@ -50,7 +62,7 @@ class SitemapController extends Controller
         }
         $xml .= '</urlset>';
 
-        return response($xml, 200, ['Content-Type' => 'application/xml']);
+        return $xml;
     }
 
     public function robots(): Response

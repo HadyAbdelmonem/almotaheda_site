@@ -23,14 +23,80 @@ class ProductSearchService
         return array_values(array_filter(explode(' ', $normalized), fn ($t) => $t !== ''));
     }
 
+    /** Shortest token the FULLTEXT index carries (MariaDB innodb_ft_min_token_size). */
+    private const MIN_FULLTEXT_TOKEN = 3;
+
     /** Constrain a product query so every token matches search_text. */
     public function applyToQuery(Builder $query, string $search): Builder
+    {
+        $boolean = $this->usesFullText($search) ? $this->booleanQuery($search) : null;
+
+        return $boolean === null
+            ? $this->applyLike($query, $search)
+            : $query->whereFullText('search_text', $boolean, ['mode' => 'boolean']);
+    }
+
+    /**
+     * The original leading-wildcard path: every token as a substring. Still
+     * used for tokens too short for the index, and as the fallback when a
+     * FULLTEXT search finds nothing (see callers).
+     */
+    public function applyLike(Builder $query, string $search): Builder
     {
         foreach ($this->tokens($search) as $token) {
             $query->where('search_text', 'like', '%'.$this->escapeLike($token).'%');
         }
 
         return $query;
+    }
+
+    /** True when every token is long enough for the FULLTEXT index. */
+    public function usesFullText(string $search): bool
+    {
+        $tokens = $this->tokens($search);
+
+        if ($tokens === []) {
+            return false;
+        }
+
+        foreach ($tokens as $token) {
+            if (mb_strlen($token) < self::MIN_FULLTEXT_TOKEN) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * `+word*` for every word of every token: AND of prefix matches, which is
+     * what the typeahead wants (a shopper types the start of a word).
+     *
+     * Tokens are split on anything that is not a letter or a digit, because
+     * the index tokenizes the same way: a model code like `brk-1p-10a` is
+     * three indexed words, and a query for it has to ask for three prefixes.
+     * Null when a word is shorter than the index carries (2-character model
+     * parts such as `1p`): the caller then uses the LIKE path, which never
+     * loses a result.
+     */
+    private function booleanQuery(string $search): ?string
+    {
+        $words = [];
+        foreach ($this->tokens($search) as $token) {
+            $parts = preg_split('/[^\p{L}\p{N}]+/u', $token, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            foreach ($parts as $part) {
+                if (mb_strlen($part) < self::MIN_FULLTEXT_TOKEN) {
+                    return null;
+                }
+                $words[$part] = true;
+            }
+        }
+
+        if ($words === []) {
+            return null;
+        }
+
+        return implode(' ', array_map(fn (string $word): string => '+'.$word.'*', array_keys($words)));
     }
 
     /**

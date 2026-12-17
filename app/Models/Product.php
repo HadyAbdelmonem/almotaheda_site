@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -60,6 +61,10 @@ class Product extends Model implements HasMedia
             );
             $product->search_text = self::buildSearchText($product);
         });
+
+        // The sitemap is cached for an hour; a product change makes it stale.
+        static::saved(fn () => Cache::forget('sitemap:xml'));
+        static::deleted(fn () => Cache::forget('sitemap:xml'));
     }
 
     public static function buildSearchText(Product $product): string

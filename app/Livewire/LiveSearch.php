@@ -31,6 +31,15 @@ class LiveSearch extends Component
                 $query
             )->pluck('id')->all();
 
+            // Same safety net as the listing page: a FULLTEXT miss falls back
+            // to the substring search rather than showing "no results".
+            if ($matchedIds === [] && $service->usesFullText($query)) {
+                $matchedIds = $service->applyLike(
+                    Product::query()->where('is_active', true),
+                    $query
+                )->pluck('id')->all();
+            }
+
             $rankedIds = array_slice($service->rankIds($matchedIds, $query), 0, 6);
             if ($rankedIds !== []) {
                 $results = Product::query()

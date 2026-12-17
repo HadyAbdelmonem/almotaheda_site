@@ -143,7 +143,15 @@ class ListingPage extends Component
         } elseif ($this->mode === 'brand' && $brand !== null) {
             $query->where('brand_id', $brand->id);
         } elseif ($this->mode === 'search') {
-            app(ProductSearchService::class)->applyToQuery($query, $this->searchQuery);
+            $service = app(ProductSearchService::class);
+            $service->applyToQuery($query, $this->searchQuery);
+
+            // The FULLTEXT path must never hide a product the old LIKE path
+            // found (a short token, or a word the index does not carry):
+            // when it returns nothing, re-run the substring search.
+            if ($service->usesFullText($this->searchQuery) && ! (clone $query)->exists()) {
+                $query = $service->applyLike(Product::query()->where('is_active', true), $this->searchQuery);
+            }
         }
 
         return $query;

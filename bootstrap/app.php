@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SyncFromDukkanos;
 use Illuminate\Http\Request;
 
@@ -18,6 +19,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // route only (spec §9). That route is authenticated by HMAC
         // signature verification instead; every other route keeps CSRF.
         $middleware->validateCsrfTokens(except: ['payments/paymob/callback']);
+
+        // Security headers on every response, admin panel included: the
+        // Filament panel runs its own middleware stack, not the `web` group,
+        // so this is a GLOBAL middleware (audit, 18 Dec 2026: /admin could
+        // be framed).
+        $middleware->append(SecurityHeaders::class);
 
         // Drain DukkanOS's queue after the response is sent (see the class).
         $middleware->web(append: [

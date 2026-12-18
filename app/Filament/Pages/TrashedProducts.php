@@ -55,6 +55,9 @@ class TrashedProducts extends Page implements HasTable
         return $table
             ->query(fn (): Builder => Product::onlyTrashed()->with('media'))
             ->defaultSort('deleted_at', 'desc')
+            // Filament 5 keeps tables in their column layout on a phone unless
+            // this is set, which pushed the two row actions off the screen.
+            ->stackedOnMobile()
             ->columns([
                 SpatieMediaLibraryImageColumn::make('gallery')
                     ->label('الصورة')

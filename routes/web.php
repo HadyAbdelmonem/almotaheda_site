@@ -47,7 +47,9 @@ Route::get('/order/success/{orderNumber}', [OrderSuccessController::class, 'show
 // order, or the guest session that placed it (all checked in the controller).
 Route::get('/orders/{order}/invoice', [InvoiceController::class, 'show'])->name('orders.invoice');
 
-Route::get('/search', ListingPage::class)->defaults('mode', 'search')->name('search');
+Route::get('/search', ListingPage::class)->defaults('mode', 'search')
+    ->middleware(\App\Http\Middleware\RedirectEmptySearch::class)
+    ->name('search');
 
 Route::get('/pages/{slug}', [PageController::class, 'show'])->name('pages.show');
 

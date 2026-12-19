@@ -5,6 +5,7 @@ namespace App\Filament\Resources\ShippingRates;
 use App\Filament\Resources\ShippingRates\Pages\EditShippingRate;
 use App\Filament\Resources\ShippingRates\Pages\ListShippingRates;
 use App\Models\ShippingRate;
+use App\Support\Money;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
@@ -55,7 +56,7 @@ class ShippingRateResource extends Resource
             ->defaultSort('sort_order')
             ->columns([
                 TextColumn::make('name_ar')->label('المحافظة')->searchable(),
-                TextColumn::make('fee')->label('الرسوم')->money('EGP'),
+                TextColumn::make('fee')->label('الرسوم')->formatStateUsing(fn ($state) => Money::admin($state)),
                 TextColumn::make('est_days_min')->label('من (أيام)'),
                 TextColumn::make('est_days_max')->label('إلى (أيام)'),
                 IconColumn::make('is_active')->label('متاحة')->boolean(),

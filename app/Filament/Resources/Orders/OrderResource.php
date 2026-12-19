@@ -11,6 +11,7 @@ use App\Filament\Resources\Orders\Pages\ListOrders;
 use App\Filament\Resources\Orders\Pages\ViewOrder;
 use App\Models\Order;
 use App\Services\OrderService;
+use App\Support\Money;
 use App\Support\Phone;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -107,16 +108,16 @@ class OrderResource extends Resource
                         TextEntry::make('sku')->label('SKU'),
                         TextEntry::make('quantity')->label('الكمية')
                             ->formatStateUsing(fn ($state, $record) => rtrim(rtrim(number_format((float) $state, 3, '.', ''), '0'), '.').' '.$record->unit_label_ar),
-                        TextEntry::make('unit_price')->label('سعر الوحدة')->money('EGP'),
-                        TextEntry::make('line_total')->label('الإجمالي')->money('EGP'),
+                        TextEntry::make('unit_price')->label('سعر الوحدة')->formatStateUsing(fn ($state) => Money::admin($state)),
+                        TextEntry::make('line_total')->label('الإجمالي')->formatStateUsing(fn ($state) => Money::admin($state)),
                     ])->columns(6),
             ]),
             Section::make('الإجماليات والشحن')->schema([
-                TextEntry::make('subtotal')->label('المجموع الفرعي')->money('EGP'),
-                TextEntry::make('discount_total')->label('الخصم')->money('EGP'),
+                TextEntry::make('subtotal')->label('المجموع الفرعي')->formatStateUsing(fn ($state) => Money::admin($state)),
+                TextEntry::make('discount_total')->label('الخصم')->formatStateUsing(fn ($state) => Money::admin($state)),
                 TextEntry::make('coupon_code')->label('الكوبون'),
-                TextEntry::make('shipping_fee')->label('الشحن')->money('EGP'),
-                TextEntry::make('total')->label('الإجمالي')->money('EGP'),
+                TextEntry::make('shipping_fee')->label('الشحن')->formatStateUsing(fn ($state) => Money::admin($state)),
+                TextEntry::make('total')->label('الإجمالي')->formatStateUsing(fn ($state) => Money::admin($state)),
                 TextEntry::make('shipping_company')->label('شركة الشحن'),
                 TextEntry::make('tracking_number')->label('رقم التتبع'),
                 TextEntry::make('admin_notes')->label('ملاحظات داخلية'),
@@ -133,7 +134,7 @@ class OrderResource extends Resource
                     ->schema([
                         TextEntry::make('provider')->label('المزود'),
                         TextEntry::make('provider_transaction_id')->label('رقم العملية'),
-                        TextEntry::make('amount')->label('المبلغ')->money('EGP'),
+                        TextEntry::make('amount')->label('المبلغ')->formatStateUsing(fn ($state) => Money::admin($state)),
                         TextEntry::make('status')->label('الحالة'),
                         TextEntry::make('refund_reference')->label('مرجع الاسترداد'),
                     ])->columns(5),
@@ -169,7 +170,7 @@ class OrderResource extends Resource
                 TextColumn::make('payment_status')->label('حالة الدفع')->badge()
                     ->formatStateUsing(fn (PaymentStatus $state) => $state->label())
                     ->color(fn (PaymentStatus $state) => $state->color()),
-                TextColumn::make('total')->label('الإجمالي')->money('EGP')->sortable(),
+                TextColumn::make('total')->label('الإجمالي')->formatStateUsing(fn ($state) => Money::admin($state))->sortable(),
                 TextColumn::make('created_at')->label('التاريخ')->dateTime('Y-m-d H:i')->sortable(),
             ])
             ->filters([

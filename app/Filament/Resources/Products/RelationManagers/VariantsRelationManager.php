@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Products\RelationManagers;
 
 use Filament\Actions\BulkActionGroup;
+use App\Support\Money;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -86,7 +87,7 @@ class VariantsRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('name')->label('المتغير'),
                 TextColumn::make('sku')->label('SKU')->searchable(),
-                TextColumn::make('price')->label('السعر')->money('EGP')->placeholder('يرث المنتج'),
+                TextColumn::make('price')->label('السعر')->formatStateUsing(fn ($state) => Money::admin($state))->placeholder('يرث المنتج'),
                 TextColumn::make('stock_quantity')->label('المخزون'),
                 IconColumn::make('is_active')->label('مفعّل')->boolean(),
             ])

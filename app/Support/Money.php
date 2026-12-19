@@ -86,16 +86,40 @@ final class Money
      * no decimals when whole, otherwise 2 decimals, suffixed with ج.م.
      * Example: "1,250 ج.م" / "1,250.50 ج.م".
      */
-    public static function format(string|int $value): string
+    public static function format(string|int $value, bool $alwaysDecimals = false): string
     {
         $v = self::of((string) $value);
         $negative = str_starts_with($v, '-');
         $abs = $negative ? substr($v, 1) : $v;
         [$int, $frac] = array_pad(explode('.', $abs), 2, '00');
         $grouped = strrev(implode(',', str_split(strrev($int), 3)));
-        $out = $frac === '00' ? $grouped : $grouped.'.'.rtrim($frac, '0');
+        $out = ($frac === '00' && ! $alwaysDecimals) ? $grouped : $grouped.'.'.($alwaysDecimals ? $frac : rtrim($frac, '0'));
 
         return ($negative ? '-' : '').$out.' ج.م';
+    }
+
+    /**
+     * Format a money value for the admin panels: same Western digits, thousands
+     * separator and ج.م suffix as the storefront, but always 2 decimals.
+     * Blank stays blank and non-numeric values pass through, so Filament
+     * placeholders and raw strings keep working.
+     * Example: "1,250.00 ج.م".
+     */
+    public static function admin(mixed $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        if (! is_numeric($value)) {
+            return (string) $value;
+        }
+
+        try {
+            return self::format((string) $value, true);
+        } catch (\InvalidArgumentException) {
+            return (string) $value;
+        }
     }
 
     private static function toDecimalString(string|int $value): string

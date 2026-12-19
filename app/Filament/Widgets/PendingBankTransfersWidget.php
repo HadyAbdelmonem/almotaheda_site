@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Models\Order;
+use App\Support\Money;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
@@ -33,7 +34,7 @@ class PendingBankTransfersWidget extends TableWidget
             ->columns([
                 TextColumn::make('order_number')->label('رقم الطلب'),
                 TextColumn::make('customer_name')->label('العميل'),
-                TextColumn::make('total')->label('الإجمالي')->money('EGP'),
+                TextColumn::make('total')->label('الإجمالي')->formatStateUsing(fn ($state) => Money::admin($state)),
                 TextColumn::make('created_at')->label('منذ')
                     ->formatStateUsing(fn ($state) => $state->diffForHumans()),
             ])

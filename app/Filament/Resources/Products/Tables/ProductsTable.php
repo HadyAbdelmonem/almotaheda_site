@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Products\Tables;
 
 use App\Models\Product;
 use App\Services\StockService;
+use App\Support\Money;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
@@ -48,7 +49,7 @@ class ProductsTable
                     ->placeholder('-'),
                 TextColumn::make('price')
                     ->label('السعر')
-                    ->money('EGP'),
+                    ->formatStateUsing(fn ($state) => Money::admin($state)),
                 TextColumn::make('stock_quantity')
                     ->label('المخزون')
                     ->formatStateUsing(fn ($state, Product $record) => rtrim(rtrim((string) $state, '0'), '.').' '.unit_label($record->unit_code))

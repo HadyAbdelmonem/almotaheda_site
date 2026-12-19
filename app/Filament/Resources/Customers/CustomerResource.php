@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Filament\Resources\Customers\Pages\ListCustomers;
 use App\Filament\Resources\Customers\Pages\ViewCustomer;
 use App\Models\User;
+use App\Support\Money;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\RepeatableEntry;
@@ -57,7 +58,7 @@ class CustomerResource extends Resource
                         TextEntry::make('order_number')->label('رقم الطلب'),
                         TextEntry::make('status')->label('الحالة')
                             ->formatStateUsing(fn ($state) => $state instanceof OrderStatus ? $state->label() : (string) $state),
-                        TextEntry::make('total')->label('الإجمالي')->money('EGP'),
+                        TextEntry::make('total')->label('الإجمالي')->formatStateUsing(fn ($state) => Money::admin($state)),
                         TextEntry::make('created_at')->label('التاريخ')->dateTime('Y-m-d'),
                     ])->columns(4),
             ]),

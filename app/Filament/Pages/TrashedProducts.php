@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Models\Product;
+use App\Support\Money;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\ForceDeleteAction;
@@ -76,7 +77,7 @@ class TrashedProducts extends Page implements HasTable
                     ->placeholder('-'),
                 TextColumn::make('price')
                     ->label('السعر')
-                    ->money('EGP'),
+                    ->formatStateUsing(fn ($state) => Money::admin($state)),
                 TextColumn::make('stock_quantity')
                     ->label('المخزون')
                     ->formatStateUsing(fn ($state, Product $record): string => rtrim(rtrim((string) $state, '0'), '.').' '.unit_label($record->unit_code)),

@@ -8,6 +8,7 @@ use App\Filament\Resources\Coupons\Pages\EditCoupon;
 use App\Filament\Resources\Coupons\Pages\ListCoupons;
 use App\Models\Coupon;
 use App\Services\CouponService;
+use App\Support\Money;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
@@ -82,7 +83,7 @@ class CouponResource extends Resource
                     ->formatStateUsing(fn (CouponType $state) => $state->label())
                     ->color(fn (CouponType $state) => $state->color()),
                 TextColumn::make('value')->label('القيمة'),
-                TextColumn::make('min_order')->label('حد أدنى')->money('EGP'),
+                TextColumn::make('min_order')->label('حد أدنى')->formatStateUsing(fn ($state) => Money::admin($state)),
                 TextColumn::make('used_count')->label('استُخدم'),
                 TextColumn::make('usage_limit')->label('الحد')->placeholder('∞'),
                 TextColumn::make('expires_at')->label('ينتهي')->dateTime('Y-m-d'),

@@ -105,7 +105,21 @@ class HomeController extends Controller
             ];
         }
 
+        // Real catalogue counts for the home stats strip (roadmap 2.2).
+        // Branches has no table: the store has one showroom, and a setting
+        // wins if one is ever added.
+        try {
+            $stats = [
+                'products' => Product::query()->where('is_active', true)->count(),
+                'brands' => Brand::query()->where('is_active', true)->count(),
+                'branches' => (int) setting('branches_count', 1),
+            ];
+        } catch (\Throwable) {
+            $stats = ['products' => 0, 'brands' => 0, 'branches' => 0];
+        }
+
         return view('home', array_merge($data, [
+            'stats' => $stats,
             'categories' => StorefrontNav::categories(),
             'title' => trim((string) setting('store_name', '')) ?: __('store.name'),
             'metaDescription' => (trim((string) setting('store_name', '')) ?: __('store.name')).' — '.__('store.tagline'),

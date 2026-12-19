@@ -629,3 +629,62 @@ html[data-dark] .pcard__fav button { background: rgba(17, 29, 43, .92); color: #
 html[data-dark] .pcard__fav button:hover { color: #c49a45; }
 /* Footer plate: .bg-ink is right for a button, too light for a whole footer. */
 html[data-dark] [data-site-footer] { background: #0d1927; }
+
+/* ── Home hero and stats (roadmap 2.1, 2.2) ─────────────────────────────── */
+.ds-hero { position: relative; overflow: hidden; background: #0a1a31; }
+.ds-hero__bg { position: absolute; inset: 0; background: #0a1a31 url('/img/hero-arch.jpg') center/cover no-repeat; }
+.ds-hero__bg::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(to left, rgba(10, 26, 49, .93) 0%, rgba(10, 26, 49, .68) 34%, rgba(10, 26, 49, .22) 66%, rgba(10, 26, 49, 0) 100%); }
+.ds-hero__in { position: relative; max-width: 1240px; margin-inline: auto; padding: 0 16px; min-height: 560px;
+    display: flex; align-items: center; }
+.ds-hero__copy { width: 720px; max-width: 100%; }
+.ds-hero__eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 2.88px; color: #e3c27a; }
+.ds-hero h1 { margin: 12px 0 0; font-size: 58px; line-height: 1.12; letter-spacing: -1.45px; color: #fff; }
+.ds-hero__lede { margin: 22px 0 0; max-width: 520px; font-size: 18px; line-height: 1.5; color: rgba(255, 255, 255, .86); }
+.ds-hero__cta { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 32px; }
+.ds-hero__btn { display: inline-flex; align-items: center; justify-content: center; height: 50px; padding: 0 26px;
+    border-radius: 3px; font-size: 15px; font-weight: 700; transition: background .2s, color .2s, border-color .2s; }
+.ds-hero__btn--gold { background: #c49a45; color: #0a1a31; }
+.ds-hero__btn--gold:hover { background: #d8ab52; }
+.ds-hero__btn--line { border: 1px solid rgba(255, 255, 255, .55); color: #fff; }
+.ds-hero__btn--line:hover { background: rgba(255, 255, 255, .12); }
+.ds-hero__panel { position: absolute; left: 44px; top: 50%; transform: translateY(-50%); width: 352px;
+    padding: 22px; border-radius: 4px; background: #fff; box-shadow: 0 20px 44px rgba(10, 26, 49, .22);
+    display: flex; flex-direction: column; }
+.ds-hero__tag { margin-bottom: 12px; font-size: 11px; font-weight: 700; letter-spacing: .2px; color: #0e2340; }
+.ds-hero__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1; }
+.ds-hero__grid a { display: flex; align-items: center; justify-content: center; min-height: 0; min-width: 0; padding: 10px;
+    background: #fafaf8; border: 1px solid #e5e6e2; overflow: hidden; }
+.ds-hero__grid img { width: 100%; height: 100%; object-fit: contain; }
+@media (max-width: 1199px) { .ds-hero__copy { width: 56%; } .ds-hero h1 { font-size: 46px; letter-spacing: -1.1px; } }
+@media (max-width: 1023px) {
+    .ds-hero__panel { display: none; }
+    .ds-hero__in { min-height: 0; padding-block: 56px; align-items: flex-start; }
+    .ds-hero__copy { width: 100%; }
+    .ds-hero h1 { font-size: 40px; letter-spacing: -.9px; }
+}
+@media (max-width: 639px) {
+    .ds-hero__in { padding-block: 44px; }
+    .ds-hero h1 { font-size: 34px; }
+    .ds-hero__lede { font-size: 16px; margin-top: 16px; }
+    .ds-hero__cta { margin-top: 24px; gap: 12px; }
+    .ds-hero__btn { flex: 1 1 auto; height: 48px; padding: 0 16px; }
+}
+.ds-stats { background: #fff; border-block: 1px solid #e5e6e2; }
+.ds-stats__in { max-width: 1240px; margin-inline: auto; padding: 30px 16px; display: grid; grid-template-columns: repeat(4, 1fr); }
+.ds-stat { text-align: center; padding-inline: 8px; border-inline-start: 1px solid #e5e6e2; }
+.ds-stat:first-child { border-inline-start: 0; }
+.ds-stat b { display: block; font-size: 30px; font-weight: 800; line-height: 1.1; color: #0e2340; font-variant-numeric: tabular-nums; }
+.ds-stat span { display: block; margin-top: 4px; font-size: 13px; font-weight: 600; color: #6b7684; }
+@media (max-width: 639px) {
+    .ds-stats__in { grid-template-columns: repeat(2, 1fr); gap: 20px 0; padding-block: 22px; }
+    .ds-stat:nth-child(3) { border-inline-start: 0; }
+    .ds-stat b { font-size: 24px; }
+}
+html[data-dark] .ds-stats { background: #111d2b; border-color: #22344a; }
+html[data-dark] .ds-stat { border-color: #22344a; }
+html[data-dark] .ds-stat b { color: #e8eef7; }
+html[data-dark] .ds-stat span { color: #9aa7b6; }
+html[data-dark] .ds-hero__panel { background: #111d2b; }
+html[data-dark] .ds-hero__tag { color: #e8eef7; }
+html[data-dark] .ds-hero__grid a { background: #0b1420; border-color: #22344a; }

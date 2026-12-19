@@ -2,32 +2,51 @@
 
 @section('content')
     @php $wa = preg_replace('/\D/','',(string) setting('whatsapp_number','201033808633')); @endphp
-    <div class="mx-auto max-w-7xl px-4 pt-5 md:px-6">
-        <section class="hero-wow px-6 py-10 md:px-14 md:py-16">
-            <span class="hero-blob -bottom-16 end-10 h-56 w-56 bg-white"></span>
-            <span class="hero-blob top-10 end-1/3 h-24 w-24 bg-orange-300" style="animation-delay:-3s"></span>
-            <div class="relative grid items-center gap-8 md:grid-cols-2">
-                <div class="hero-in">
-                    <span class="inline-flex items-center gap-2 rounded-full bg-white/80 px-4 py-1.5 text-sm font-bold shadow-sm">
-                        <x-icons.zap :size="18" class="text-primary-600" /> كل احتياجاتك الكهربائية في مكان واحد
-                    </span>
-                    <h1 class="mt-4 text-4xl font-extrabold leading-[1.25] md:text-6xl">{{ setting('store_name', __('store.name')) }}<br><span class="text-[#b45309]">{{ setting('store_tagline', 'للأدوات الكهربائية') }}</span></h1>
-                    <p class="mt-4 max-w-lg text-lg leading-8 text-ink">أسلاك، لمبات، قواطع، أدوات وعدد، بأسعار حلوة وماركات معروفة. اطلب أونلاين واستلم لحد باب بيتك.</p>
-                    <div class="mt-6 flex flex-wrap gap-3">
-                        <a href="{{ url('/search') }}" wire:navigate class="btn-sheen relative inline-flex min-h-12 items-center gap-2 overflow-hidden rounded-xl bg-ink px-7 text-lg font-bold text-white shadow-lg transition-transform hover:-translate-y-1">تسوق دلوقتي</a>
-                        @if($wa)<a href="https://wa.me/{{ $wa }}" class="inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-7 text-lg font-bold text-ink shadow-lg transition-transform hover:-translate-y-1">اطلب على واتساب</a>@endif
-                    </div>
-                </div>
-                <div class="relative mx-auto hidden h-72 w-full max-w-md md:block" aria-hidden="true">
-                    <div class="float-a absolute start-4 top-2 grid h-28 w-28 place-items-center rounded-3xl bg-white shadow-xl"><x-icons.lightbulb :size="60" class="text-primary-600" /></div>
-                    <div class="float-b absolute end-2 top-16 grid h-36 w-36 place-items-center rounded-full bg-ink shadow-2xl"><x-icons.zap :size="80" class="bolt-glow text-primary" /></div>
-                    <div class="float-c absolute bottom-0 start-16 grid h-24 w-24 place-items-center rounded-3xl bg-white shadow-xl"><x-icons.plug-zap :size="52" class="text-ink" /></div>
-                    <div class="float-a absolute bottom-6 end-12 grid h-20 w-20 place-items-center rounded-2xl bg-white/90 shadow-lg"><x-icons.cable :size="44" class="text-primary-600" /></div>
+    <section class="ds-hero">
+        <div class="ds-hero__bg" aria-hidden="true"></div>
+        <div class="ds-hero__in">
+            <div class="ds-hero__copy">
+                <p class="ds-hero__eyebrow">الصفا · توريدات كهربائية</p>
+                <h1>كهرباء تُبنى صح<br>من أول سلك</h1>
+                <p class="ds-hero__lede">أسلاك وقواطع وإنارة وعدد — بالماركة والكود والمواصفة، من معرض واحد في القاهرة.</p>
+                <div class="ds-hero__cta">
+                    <a class="ds-hero__btn ds-hero__btn--gold" href="{{ url('/search') }}" wire:navigate>تصفح الكتالوج</a>
+                    @if($wa)<a class="ds-hero__btn ds-hero__btn--line" href="https://wa.me/{{ $wa }}">اتكلم مع الفريق</a>@endif
                 </div>
             </div>
+        </div>
+        @if($bestSellers->isNotEmpty())
+            <aside class="ds-hero__panel">
+                <span class="ds-hero__tag">مختارات الصفا</span>
+                <div class="ds-hero__grid">
+                    @foreach($bestSellers->take(4) as $pick)
+                        @php $pickImg = \App\Support\ProductDisplay::primaryImageUrl($pick, 'thumb'); @endphp
+                        <a href="{{ route('products.show', $pick->slug) }}" wire:navigate aria-label="{{ $pick->name }}">
+                            @if($pickImg)
+                                <img src="{{ $pickImg }}" alt="{{ $pick->name }}" width="160" height="160" loading="eager">
+                            @else
+                                <x-placeholder-image :product="$pick" class="h-full w-full" />
+                            @endif
+                        </a>
+                    @endforeach
+                </div>
+            </aside>
+        @endif
+    </section>
+    @if(($stats['products'] ?? 0) > 0)
+        <section class="ds-stats">
+            <div class="ds-stats__in">
+                <div class="ds-stat"><b dir="ltr">{{ number_format($stats['products']) }}</b><span>صنف في الكتالوج</span></div>
+                <div class="ds-stat"><b dir="ltr">{{ number_format($stats['brands']) }}</b><span>ماركة</span></div>
+                <div class="ds-stat"><b dir="ltr">{{ number_format($categories->count()) }}</b><span>قسم</span></div>
+                <div class="ds-stat"><b dir="ltr">{{ number_format($stats['branches']) }}</b><span>فرع في القاهرة</span></div>
+            </div>
         </section>
+    @endif
+
+    <div class="mx-auto max-w-7xl px-4 pt-5 md:px-6">
         {{-- Trust strip: real selling points, no invented numbers. --}}
-        <div class="relative z-10 -mt-8 grid grid-cols-2 gap-3 px-3 md:grid-cols-4 md:px-10" data-reveal>
+        <div class="relative z-10 mt-6 grid grid-cols-2 gap-3 px-3 md:grid-cols-4 md:px-10" data-reveal>
             @foreach([
                 ['shield-check', 'ماركات معروفة', 'شنايدر · ABB · بوش · MK'],
                 ['badge-check', 'منتجات أصلية', 'بضمان حسب المنتج'],

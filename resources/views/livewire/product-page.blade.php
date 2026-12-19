@@ -1,4 +1,4 @@
-<div class="mx-auto max-w-7xl px-4 py-6 md:px-6">
+<div class="ds mx-auto max-w-7xl px-4 py-6 md:px-6">
     {{-- 1. Breadcrumbs --}}
     <x-breadcrumbs :items="array_filter([
         $product->category?->parent ? ['label' => $product->category->parent->name, 'url' => route('categories.show', $product->category->parent->slug)] : null,

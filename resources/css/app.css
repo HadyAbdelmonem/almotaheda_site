@@ -398,3 +398,51 @@ header.sticky,header[class*="sticky"]{backdrop-filter:saturate(1.4) blur(10px)}
 .product-card,[class*="product-card"]{transition:transform .25s var(--ease-out-soft),box-shadow .25s}
 a:has(> .pc-img):hover{transform:translateY(-4px)}
 @media (prefers-reduced-motion:reduce){.hero-blob,.float-a,.float-b,.float-c,.bolt-glow,.mq-track{animation:none}.hero-in>*{opacity:1;transform:none;animation:none}}
+
+/* ── Design system (roadmap 1.1) ──────────────────────────────────────────
+   The new design's palette, type and component base, moved into the Laravel
+   stylesheet. `.ds` re-points the core colour tokens at the navy/gold system,
+   so a page opts in by adding the class and nothing else has to change. */
+@theme {
+    --color-ds-navy: #0e2340;
+    --color-ds-navy-dark: #0a1a31;
+    --color-ds-navy-mid: #1e3e70;
+    --color-ds-gold: #c49a45;
+    --color-ds-gold-h: #b98f3c;
+    --color-ds-soft: #f6f6f3;
+    --color-ds-line: #e5e6e2;
+    --color-ds-body: #3a4250;
+    --font-ds: "Manrope", "IBM Plex Sans Arabic", "Cairo", ui-sans-serif, sans-serif;
+}
+
+@layer components {
+    .ds {
+        --color-ink: #0e2340;
+        --color-body: #3a4250;
+        --color-muted: #6b7280;
+        --color-surface: #ffffff;
+        --color-canvas: #f6f6f3;
+        --color-wire: #e5e6e2;
+        --color-primary: #c49a45;
+        --color-primary-600: #b98f3c;
+        --font-sans: "Manrope", "IBM Plex Sans Arabic", "Cairo", ui-sans-serif, sans-serif;
+        color: var(--color-body);
+        font-family: var(--font-sans);
+    }
+
+    .ds h1, .ds h2, .ds h3 { color: var(--color-ink); font-weight: 800; letter-spacing: -0.01em; }
+
+    .ds .ds-lbl { font-size: 12px; font-weight: 700; letter-spacing: 2.88px; color: #c49a45; }
+
+    .ds-btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        height: 46px; padding-inline: 22px; border-radius: 999px;
+        font-size: 14px; font-weight: 700; border: 1px solid transparent;
+        transition: background 160ms var(--ease-out-soft), color 160ms var(--ease-out-soft);
+    }
+    .ds-btn--gold { background: #c49a45; color: #fff; }
+    .ds-btn--gold:hover { background: #b98f3c; }
+    .ds-btn--ghost { background: transparent; color: #0e2340; border-color: #e5e6e2; }
+
+    .ds-card { background: #fff; border: 1px solid #e5e6e2; border-radius: 16px; }
+}

@@ -63,6 +63,18 @@ class RegisterPage extends Component
         Auth::login($user);
         session()->regenerate();
 
+        // Email confirmation: optional email, so only send when one was given.
+        // A mail failure must never break the registration itself.
+        if (! empty($attrs['email'])) {
+            try {
+                \App\Http\Controllers\EmailVerificationController::send($user);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+
+            return redirect()->route('account.orders')->with('verify_sent', true);
+        }
+
         return redirect()->route('account.orders');
     }
 

@@ -1,5 +1,22 @@
 <div class="mx-auto max-w-5xl px-4 py-8">
     @include('livewire.account.partials.nav')
+    @if(session('verified'))
+        <div class="mt-6 rounded-xl border border-wire bg-surface p-4 text-sm font-bold text-ink">تم تأكيد بريدك الإلكتروني. شكراً!</div>
+    @elseif(auth()->check() && auth()->user()->email && ! auth()->user()->email_verified_at)
+        <div class="mt-6 rounded-xl border border-wire bg-surface p-4 text-sm">
+            <p class="font-bold text-ink">
+                @if(session('verify_sent'))
+                    بعتنالك لينك تأكيد على {{ auth()->user()->email }} — افتحه عشان تأكد بريدك.
+                @else
+                    بريدك الإلكتروني {{ auth()->user()->email }} لسه مش متأكد.
+                @endif
+            </p>
+            <form method="post" action="{{ route('account.verify.resend') }}" class="mt-2">
+                @csrf
+                <button type="submit" class="rounded-full bg-ink px-4 py-2 text-xs font-bold text-canvas">ابعت اللينك تاني</button>
+            </form>
+        </div>
+    @endif
     @if($detail)
         <div class="mt-6 rounded-xl bg-surface p-5 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-3">

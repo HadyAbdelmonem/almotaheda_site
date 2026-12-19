@@ -66,6 +66,13 @@ Route::middleware('guest')->group(function () {
     Route::get('/forgot-password', ForgotPasswordPage::class)->name('password.request');
     Route::get('/reset-password/{token}', ResetPasswordPage::class)->name('password.reset');
 });
+// Email confirmation for a customer account: the link mailed at registration
+// and the resend button on the account page. Signed, so it cannot be forged.
+Route::get('/account/verify/{id}/{hash}', [\App\Http\Controllers\EmailVerificationController::class, 'verify'])
+    ->middleware('signed')->name('account.verify');
+Route::post('/account/verify/resend', [\App\Http\Controllers\EmailVerificationController::class, 'resend'])
+    ->middleware(['auth', 'throttle:3,10'])->name('account.verify.resend');
+
 Route::post('/logout', function () {
     Auth::logout();
     session()->invalidate();

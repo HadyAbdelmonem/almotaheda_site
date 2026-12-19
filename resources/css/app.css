@@ -627,3 +627,5 @@ html[data-dark] .pcard__btn:disabled { border-color: #33475e; color: #6f7d8e; }
 /* The wishlist heart sits on the image window; in dark its white plate glares. */
 html[data-dark] .pcard__fav button { background: rgba(17, 29, 43, .92); color: #e8eef7; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
 html[data-dark] .pcard__fav button:hover { color: #c49a45; }
+/* Footer plate: .bg-ink is right for a button, too light for a whole footer. */
+html[data-dark] [data-site-footer] { background: #0d1927; }

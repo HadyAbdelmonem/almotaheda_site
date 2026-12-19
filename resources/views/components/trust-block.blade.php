@@ -1,17 +1,19 @@
 @props(['blocks' => null])
-{{-- "مميزات الشراء مننا" (spec §4.1 why_us_blocks): icon keys come from the
-     config/icons.php whitelist; blocks are owner-editable in settings. --}}
+{{-- "مميزات الشراء مننا" (settings why_us_blocks): a ruled list, not another
+     tile grid, so it speaks in a different voice from the promise strip. --}}
 @php $items = $blocks ?? setting('why_us_blocks', []); @endphp
 @if(!empty($items))
     <section {{ $attributes->merge(['class' => '']) }} aria-label="{{ __('store.why_us') }}">
         <x-section-title :title="__('store.why_us')" />
-        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div class="sf-trust-list">
             @foreach($items as $block)
                 @php $iconKey = array_key_exists($block['icon'] ?? '', config('icons')) ? $block['icon'] : 'badge-check'; @endphp
-                <div class="rounded-xl bg-surface p-4 shadow-sm" data-reveal>
-                    <x-electric.tool-icon :name="$iconKey" animate="reveal" :size="36" class="text-primary-600" />
-                    <h3 class="mt-2 font-bold text-ink">{{ $block['title'] ?? '' }}</h3>
-                    <p class="mt-1 text-sm text-muted">{{ $block['text'] ?? '' }}</p>
+                <div class="sf-trust-item">
+                    <span class="sf-tile__icon"><x-electric.tool-icon :name="$iconKey" animate="none" :size="20" /></span>
+                    <div>
+                        <div class="sf-trust-item__title">{{ $block['title'] ?? '' }}</div>
+                        <div class="sf-trust-item__text">{{ $block['text'] ?? '' }}</div>
+                    </div>
                 </div>
             @endforeach
         </div>

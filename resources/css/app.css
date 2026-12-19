@@ -34,6 +34,18 @@
        storefront phases. font-display: swap via @font-face in the layout. */
     --font-sans: "Cairo", ui-sans-serif, system-ui, sans-serif;
 
+    /* Design/v1 storefront tokens exposed as utilities (border-line, text-ink-muted,
+       text-amber-deep, bg-surface ...) so components speak one palette. */
+    --color-line: #e7e1d6;
+    --color-line-strong: #d5ccbc;
+    --color-ink-muted: #5b6b7d;
+    --color-ink-faint: #8494a5;
+    --color-amber: #f5b301;
+    --color-amber-deep: #8a5a00;
+    --color-amber-soft: #fdf3d6;
+    --color-paper: #faf7f1;
+    --color-surface-alt: #f4f0e8;
+
     --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
     --ease-snap: cubic-bezier(0.34, 1.56, 0.64, 1);
 

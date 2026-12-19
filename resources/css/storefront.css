@@ -92,7 +92,7 @@
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0;
-    color: var(--sf-amber-deep);
+    color: #8a5a00;
     margin-block-end: 0.35rem;
 }
 
@@ -799,23 +799,25 @@
 }
 
 .sf-grid-cats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 0.5rem;
 }
 
-@media (min-width: 640px) {
-    .sf-grid-cats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-
-@media (min-width: 1024px) {
-    .sf-grid-cats { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.sf-grid-cats > * {
+    flex: 0 1 6.5rem;
 }
 
 .sf-grid-tiles {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
+    margin-block: 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .sf-grid-tiles { margin-block: 2rem; }
 }
 
 @media (min-width: 1024px) {
@@ -844,4 +846,142 @@
     .sf-cat {
         transition: none;
     }
+}
+
+/* --------------------------------------------------- component ports -- */
+
+/* Placeholder: one language, from the palette. No pastel tints. */
+.sf-ph {
+    display: grid;
+    place-items: center;
+    background: var(--sf-surface-alt);
+    color: var(--sf-ink-faint);
+}
+
+.sf-ph__icon { opacity: 0.45; }
+
+.sf-ph--wide { aspect-ratio: 4 / 3; }
+
+/* Stock state: a word, a dot, no colour shouting. */
+.sf-stock {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.sf-stock__dot {
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 999px;
+    background: var(--sf-ink-faint);
+    flex: none;
+}
+
+.sf-stock--in { color: var(--sf-in); }
+.sf-stock--in .sf-stock__dot { background: var(--sf-in); }
+.sf-stock--low { color: var(--sf-amber-deep); }
+.sf-stock--low .sf-stock__dot { background: var(--sf-amber); }
+.sf-stock--out { color: var(--sf-ink-faint); }
+
+/* Model code: Latin characters inside RTL, kept on its own baseline. */
+.sf-product__code {
+    display: inline-block;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--sf-ink-faint);
+    unicode-bidi: isolate;
+    direction: ltr;
+    text-align: start;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Card action: quiet by default, ink when the card is the focus. */
+.sf-product__action {
+    padding: 0 0.9rem 0.9rem;
+}
+
+.sf-btn--sm {
+    min-block-size: 2.375rem;
+    padding-inline: 0.9rem;
+    font-size: 0.8125rem;
+    border-radius: 10px;
+}
+
+.sf-btn--quiet {
+    background: var(--sf-surface-alt);
+    color: var(--sf-ink);
+    border: 1px solid var(--sf-line);
+}
+
+.sf-btn--quiet:hover { background: var(--sf-ink); color: #fff; border-color: var(--sf-ink); }
+
+.sf-btn--quiet[disabled] {
+    background: transparent;
+    color: var(--sf-ink-faint);
+    border-color: var(--sf-line);
+}
+
+/* Sale badge: a price fact, not a firework. */
+.sf-sale {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    background: var(--sf-out);
+    color: #fff;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    padding: 0.15rem 0.45rem;
+    border-radius: 6px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Section head inside components keeps the hairline, no kicker. */
+.sf-head--tight { margin-block-end: 1rem; }
+
+/* Footer at 390: two columns, tighter rows, no empty air. */
+@media (max-width: 767px) {
+    .sf-footer__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.25rem;
+        padding-block: 1.75rem;
+    }
+
+    .sf-footer__grid > :first-child { grid-column: 1 / -1; }
+    .sf-footer__link { padding-block: 0.15rem; font-size: 0.8125rem; }
+    .sf-footer__title { margin-block-end: 0.35rem; font-size: 0.875rem; }
+    .sf-footer__bottom { padding-block: 0.75rem; }
+}
+
+/* Trust list: a different shape from the promise tiles, so the two blocks
+   never read as the same statement twice. */
+.sf-trust-list {
+    display: grid;
+    gap: 0;
+    border-block-start: 1px solid var(--sf-line);
+}
+
+@media (min-width: 768px) {
+    .sf-trust-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; }
+}
+
+.sf-trust-item {
+    display: flex;
+    gap: 0.85rem;
+    padding-block: 1rem;
+    border-block-end: 1px solid var(--sf-line);
+}
+
+.sf-trust-item__title {
+    font-size: 0.9375rem;
+    font-weight: 800;
+    color: var(--sf-ink);
+}
+
+.sf-trust-item__text {
+    margin-block-start: 0.2rem;
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    color: var(--sf-ink-muted);
 }

@@ -24,36 +24,22 @@
                         <em>{{ $tagline }}</em>
                     </h1>
                     <p class="sf-hero__lede">
-                        أسلاك، لمبات، قواطع، أدوات وعدد — ماركات معروفة وأسعار واضحة.
-                        اطلب أونلاين واستلم لحد باب البيت.
+                        أسلاك ولمبات وقواطع وعدد من ماركات معروفة، بأسعار واضحة.
+                        اطلب أونلاين واستلم حتى باب البيت.
                     </p>
                     <div class="sf-hero__actions">
                         <a href="{{ url('/search') }}" wire:navigate class="sf-btn sf-btn--primary">تسوق دلوقتي</a>
                         @if($wa)
-                            <a href="https://wa.me/{{ $wa }}" class="sf-btn sf-btn--ghost">اطلب على واتساب</a>
+                            <a href="https://wa.me/{{ $wa }}" class="sf-btn sf-btn--ghost">اطلب عبر واتساب</a>
                         @endif
-                    </div>
-                    <div class="sf-hero__facts">
-                        <div class="sf-hero__fact">
-                            <strong>ماركات أصلية</strong>
-                            <span>شنايدر · ABB · بوش · MK</span>
-                        </div>
-                        <div class="sf-hero__fact">
-                            <strong>توصيل لكل المحافظات</strong>
-                            <span>التكلفة بتتأكد قبل الشحن</span>
-                        </div>
-                        <div class="sf-hero__fact">
-                            <strong>دفع عند الاستلام</strong>
-                            <span>أو تحويل بنكي</span>
-                        </div>
                     </div>
                 </div>
                 <div class="sf-hero__media">
-                    <img src="{{ $heroPhoto }}" alt="{{ $storeName }}" width="1200" height="900" loading="eager" fetchpriority="high">
-                    <span class="sf-hero__badge">
-                        <x-icons.truck :size="16" />
-                        شحن لكل المحافظات
-                    </span>
+                    <picture>
+                        <source srcset="{{ asset('img/hero.avif') }}" type="image/avif">
+                        <source srcset="{{ asset('img/hero.webp') }}" type="image/webp">
+                        <img src="{{ asset('img/hero.jpg') }}" alt="{{ $storeName }}" width="1200" height="900" loading="eager" fetchpriority="high">
+                    </picture>
                 </div>
             </div>
         </div>
@@ -108,7 +94,7 @@
         <div class="sf-grid-tiles sf-stagger" data-reveal>
             @foreach([
                 ['shield-check', 'ماركات معروفة', 'شنايدر · ABB · بوش · MK'],
-                ['badge-check', 'منتجات أصلية', 'بضمان حسب المنتج'],
+                ['badge-check', 'منتجات أصلية', 'من موردين معروفين'],
                 ['truck', 'توصيل لكل المحافظات', 'التكلفة بتتأكد قبل الشحن'],
                 ['receipt', 'دفع عند الاستلام', 'أو تحويل بنكي'],
             ] as [$cardIcon, $cardTitle, $cardText])
@@ -143,7 +129,6 @@
             <section aria-label="{{ __('store.all_categories') }}">
                 <div class="sf-head">
                     <div>
-                        <span class="sf-head__kicker">الأقسام</span>
                         <h2 class="sf-head__title">{{ __('store.shop_by_category') }}</h2>
                     </div>
                     <a href="{{ url('/search') }}" wire:navigate class="sf-head__link">{{ __('store.view_all') }}</a>
@@ -169,7 +154,6 @@
             <section aria-label="{{ __('store.brands') }}">
                 <div class="sf-head">
                     <div>
-                        <span class="sf-head__kicker">وكلاء معتمدون</span>
                         <h2 class="sf-head__title">{{ __('store.brands') }}</h2>
                     </div>
                 </div>
@@ -198,7 +182,6 @@
             <section aria-label="{{ __('store.best_sellers') }}">
                 <div class="sf-head">
                     <div>
-                        <span class="sf-head__kicker">الأكثر طلبًا</span>
                         <h2 class="sf-head__title">{{ __('store.best_sellers') }}</h2>
                     </div>
                     <a href="{{ url('/search') }}" wire:navigate class="sf-head__link">{{ __('store.view_all') }}</a>
@@ -217,7 +200,6 @@
             <section aria-label="{{ __('store.new_arrivals') }}">
                 <div class="sf-head">
                     <div>
-                        <span class="sf-head__kicker">وصل حديثًا</span>
                         <h2 class="sf-head__title">{{ __('store.new_arrivals') }}</h2>
                     </div>
                     <a href="{{ url('/search') }}" wire:navigate class="sf-head__link">{{ __('store.view_all') }}</a>
@@ -239,15 +221,15 @@
     <div class="sf-shell sf-section">
         <section class="sf-band" aria-label="عروض">
             <picture>
-                <source srcset="{{ asset('img/bulbs.avif') }}" type="image/avif">
-                <source srcset="{{ asset('img/bulbs.webp') }}" type="image/webp">
-                <img src="{{ asset('img/bulbs.jpg') }}" alt="لمبات وإنارة" loading="lazy">
+                <source srcset="{{ asset('img/lighting.avif') }}" type="image/avif">
+                <source srcset="{{ asset('img/lighting.webp') }}" type="image/webp">
+                <img src="{{ asset('img/lighting.jpg') }}" alt="لمبات وإنارة" loading="lazy" width="1600" height="700">
             </picture>
             <span class="sf-band__scrim"></span>
             <div class="sf-band__content">
-                <h2 class="sf-band__title">إضاءة تفرّق في بيتك</h2>
-                <p class="sf-band__text">لمبات LED موفرة، أباجورات وإنارة ديكور بأحسن الأسعار، مع توصيل لحد الباب.</p>
-                <a href="{{ url('/search') }}" wire:navigate class="sf-btn sf-btn--primary mt-5">شوف العروض</a>
+                <h2 class="sf-band__title">إضاءة تفرق في بيتك</h2>
+                <p class="sf-band__text">لمبات LED موفرة، أباجورات وإنارة ديكور بأفضل الأسعار، مع توصيل لحد الباب.</p>
+                <a href="{{ url('/search') }}" wire:navigate class="sf-btn sf-btn--primary mt-5">اعرض العروض</a>
             </div>
         </section>
     </div>

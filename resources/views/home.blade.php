@@ -132,18 +132,32 @@
             </section>
         @endif
 
-        {{-- Category grid (M23): 3x3 on mobile, tool icons E12. --}}
+        {{-- Category grid (roadmap 2.3): a photo tile per section, its name
+             underneath, and the section's own description when the catalogue
+             carries one. A section without an uploaded photo gets the neutral
+             placeholder rather than a stock image we do not own. --}}
         @if($categories->isNotEmpty())
             <section aria-label="{{ __('store.all_categories') }}">
-                <x-section-title :title="__('store.shop_by_category')" />
-                <div class="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6" x-reveal.stagger>
+                <x-section-title :title="__('store.shop_by_category')"
+                                 :href="url('/search')" :link-text="__('store.all_categories')" />
+                <div class="ds-cats__grid" x-reveal.stagger>
                     @foreach($categories as $category)
-                        <a href="{{ route('categories.show', $category->slug) }}" wire:navigate
-                           class="cat-tile group flex flex-col items-center gap-3 p-4 text-center">
-                            @if($category->effectiveIcon())
-                                <span class="cat-badge"><x-electric.tool-icon :name="$category->effectiveIcon()" animate="hover" :size="34" /></span>
-                            @endif
-                            <span class="text-sm font-bold text-ink">{{ $category->name }}</span>
+                        @php $catPhoto = $category->getFirstMediaUrl('image'); @endphp
+                        <a href="{{ route('categories.show', $category->slug) }}" wire:navigate class="ds-cat">
+                            <span class="ds-cat__ph">
+                                @if($catPhoto)
+                                    <img src="{{ $catPhoto }}" alt="{{ $category->name }}" loading="lazy" decoding="async">
+                                @else
+                                    <x-placeholder-image :icon="$category->effectiveIcon()" :name="$category->name"
+                                                         tone="neutral" class="h-full w-full" />
+                                @endif
+                            </span>
+                            <span class="ds-cat__cap">
+                                <h3>{{ $category->name }}</h3>
+                                @if(filled($category->meta_description))
+                                    <p>{{ $category->meta_description }}</p>
+                                @endif
+                            </span>
                         </a>
                     @endforeach
                 </div>
@@ -157,7 +171,8 @@
              pulse while visible (E01, ambient + x-live). --}}
         @if($brands->isNotEmpty())
             <section aria-label="{{ __('store.brands') }}">
-                <x-section-title :title="__('store.brands')" />
+                <x-section-title :title="__('store.brands_we_deal_with')"
+                                 :href="route('brands.index')" :link-text="__('store.all_brands')" />
                 <x-electric.wire orientation="h" :pulse="true" class="mb-1 opacity-70" />
                 <div class="swiper" data-brands-rail dir="rtl">
                     <div class="swiper-wrapper">

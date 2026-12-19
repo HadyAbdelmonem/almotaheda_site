@@ -39,6 +39,7 @@ class SitemapController extends Controller
         foreach (Category::query()->where('is_active', true)->orderBy('sort_order')->get() as $category) {
             $add(route('categories.show', $category->slug), $category->updated_at?->toDateString());
         }
+        $add(route('brands.index'));
         foreach (Brand::query()->where('is_active', true)->orderBy('sort_order')->get() as $brand) {
             $add(route('brands.show', $brand->slug), $brand->updated_at?->toDateString());
         }

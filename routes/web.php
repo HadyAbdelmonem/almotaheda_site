@@ -36,6 +36,7 @@ Route::get('/_ui', function () {
 Route::get('/products/{slug}', ProductPage::class)->name('products.show');
 
 Route::get('/categories/{slug}', ListingPage::class)->defaults('mode', 'category')->name('categories.show');
+Route::get('/brands', [\App\Http\Controllers\BrandIndexController::class, 'index'])->name('brands.index');
 Route::get('/brands/{slug}', ListingPage::class)->defaults('mode', 'brand')->name('brands.show');
 
 Route::get('/cart', CartPage::class)->name('cart');

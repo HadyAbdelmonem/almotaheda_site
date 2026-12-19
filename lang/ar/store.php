@@ -95,6 +95,11 @@ return [
     'price_from' => 'من',
     'price_to' => 'إلى',
     'brands' => 'الماركات',
+    'brands_we_deal_with' => 'ماركات نتعامل فيها',
+    'all_brands' => 'كل الماركات',
+    'brands_lede' => 'الماركات اللي بنوردها في الكتالوج، وكل ماركة بتفتح أصنافها.',
+    'brand_items' => 'صنف',
+
     'clear_filters' => 'مسح الفلاتر',
     'no_results' => 'مفيش نتايج',
     'no_results_hint' => 'جرّب كود الموديل أو اسم الماركة',

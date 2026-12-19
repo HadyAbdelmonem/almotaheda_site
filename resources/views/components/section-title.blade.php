@@ -8,6 +8,6 @@
         <span class="section-wire mt-2 block h-0.5 origin-right bg-wire" aria-hidden="true"></span>
     </h2>
     @if($href)
-        <a href="{{ $href }}" wire:navigate class="shrink-0 text-sm font-semibold text-link">{{ $linkText ?? __('store.view_all') }}</a>
+        <a href="{{ $href }}" wire:navigate class="sect-link">{{ $linkText ?? __('store.view_all') }}</a>
     @endif
 </div>

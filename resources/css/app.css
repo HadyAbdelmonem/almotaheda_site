@@ -720,22 +720,41 @@ html[data-dark] .ds-cat__cap p { color: #9aa7b6; }
     .ds-cat__cap p { font-size: 11px; }
 }
 
-.ds-brandgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.ds-brand { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-height: 132px;
-    padding: 18px 18px 14px; background: #fff; border: 1px solid #e5e6e2; border-radius: 4px;
+/* Section-head action link: one designed link, used by every section title
+   that carries a "see all" (it was a bare blue link before). */
+.sect-link { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto;
+    font-size: 13px; font-weight: 600; color: #0e2340; text-decoration: none;
+    padding-bottom: 2px; border-bottom: 1px solid transparent;
+    transition: color .2s, border-color .2s; }
+.sect-link::after { content: "\203A"; font-size: 15px; line-height: 1; color: #c49a45; }
+.sect-link:hover { color: #c49a45; border-bottom-color: #c49a45; }
+html[data-dark] .sect-link { color: #e8eef7; }
+html[data-dark] .sect-link:hover { color: #c49a45; }
+
+/* Brand index: compact rows, each led by a monogram tile built from the
+   brand's own initials on the same neutral surface as the placeholders. */
+.ds-brandgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.ds-brand { display: flex; align-items: center; gap: 14px; padding: 12px 14px;
+    background: #fff; border: 1px solid #e5e6e2; border-radius: 4px;
     transition: transform .2s var(--ease-out-soft), box-shadow .2s, border-color .2s; }
 .ds-brand:hover { transform: translateY(-3px); border-color: #c49a45; box-shadow: 0 12px 26px rgba(14, 35, 64, .09); }
-.ds-brand__logo { display: flex; align-items: center; justify-content: center; height: 56px; }
-.ds-brand__logo img { max-width: 100%; max-height: 56px; object-fit: contain; }
-.ds-brand__name { font-size: 17px; font-weight: 800; letter-spacing: .2px; color: #0e2340; text-align: center; line-height: 1.3; }
-.ds-brand__meta { font-size: 12px; font-weight: 600; color: #6b7684; text-align: center; }
+.ds-brand__mono { display: grid; place-items: center; flex: 0 0 auto; width: 52px; height: 52px;
+    border-radius: 10px; background: #f6f6f3; color: #0e2340;
+    font-size: 16px; font-weight: 800; letter-spacing: .4px; overflow: hidden; }
+.ds-brand__mono img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.ds-brand__body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ds-brand__name { font-size: 14.5px; font-weight: 800; letter-spacing: -.1px; color: #0e2340;
+    line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-brand__meta { font-size: 12px; font-weight: 600; color: #6b7684; }
 .ds-brand__meta b { font-weight: 800; color: #0e2340; }
 html[data-dark] .ds-brand { background: #111d2b; border-color: #22344a; }
 html[data-dark] .ds-brand:hover { border-color: #c49a45; }
+html[data-dark] .ds-brand__mono { background: #0b1420; color: #dfe7f1; }
 html[data-dark] .ds-brand__name, html[data-dark] .ds-brand__meta b { color: #e8eef7; }
 html[data-dark] .ds-brand__meta { color: #9aa7b6; }
-html[data-dark] .ds-brand__logo img { filter: brightness(1.15); }
-@media (max-width: 1023px) { .ds-brandgrid { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 639px) { .ds-brandgrid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .ds-brand { min-height: 112px; padding: 14px 12px 12px; }
-    .ds-brand__name { font-size: 14px; } }
+@media (max-width: 639px) {
+    .ds-brandgrid { grid-template-columns: 1fr; gap: 10px; }
+    .ds-brand { padding: 10px 12px; }
+    .ds-brand__mono { width: 44px; height: 44px; font-size: 14px; }
+}
+

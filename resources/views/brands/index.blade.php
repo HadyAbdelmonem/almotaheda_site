@@ -11,17 +11,28 @@
         @else
             <div class="ds-brandgrid mt-7" x-reveal.stagger>
                 @foreach($brands as $brand)
-                    @php $logo = $brand->getFirstMedia('logo'); @endphp
+                    @php
+                        $logo = $brand->getFirstMedia('logo');
+                        // Monogram from the brand's own name: initials of the
+                        // first two words, or the first two letters of a
+                        // one-word name. Letters only, never a drawn logo.
+                        $words = preg_split('/\s+/u', trim((string) $brand->name)) ?: [];
+                        $mono = count($words) > 1
+                            ? mb_substr($words[0], 0, 1).mb_substr($words[1], 0, 1)
+                            : mb_substr($words[0] ?? '', 0, 2);
+                        $mono = mb_strtoupper($mono);
+                    @endphp
                     <a href="{{ route('brands.show', $brand->slug) }}" wire:navigate class="ds-brand">
-                        <span class="ds-brand__logo">
+                        <span class="ds-brand__mono">
                             @if($logo)
                                 <img src="{{ $logo->getUrl() }}" alt="{{ $brand->name }}" loading="lazy" decoding="async">
                             @else
-                                <span dir="ltr" class="ds-brand__name">{{ $brand->name }}</span>
+                                <span dir="ltr" aria-hidden="true">{{ $mono }}</span>
                             @endif
                         </span>
-                        <span class="ds-brand__meta">
-                            <b dir="ltr">{{ number_format($brand->products_count) }}</b> {{ __('store.brand_items') }}
+                        <span class="ds-brand__body">
+                            <span class="ds-brand__name">{{ $brand->name }}</span>
+                            <span class="ds-brand__meta"><b dir="ltr">{{ number_format($brand->products_count) }}</b> {{ __('store.brand_items') }}</span>
                         </span>
                     </a>
                 @endforeach

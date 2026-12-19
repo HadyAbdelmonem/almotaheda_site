@@ -37,13 +37,7 @@
         {{-- Server-built GA4 events (allowlist payloads, spec §9A). --}}
         <script type="application/json" data-ga-events>{!! json_encode($gaEvents, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
     @endif
-    {{-- Cairo font: self-hosted subset is wired in the storefront phases;
-         font-display: swap keeps text visible while it loads (spec §10.3). --}}
-    <style>
-        @font-face{font-family:'Cairo';font-weight:400;font-display:swap;src:url('/fonts/cairo-400.woff2') format('woff2')}
-        @font-face{font-family:'Cairo';font-weight:500 700;font-display:swap;src:url('/fonts/cairo-700.woff2') format('woff2')}
-        @font-face{font-family:'Cairo';font-weight:800 900;font-display:swap;src:url('/fonts/cairo-800.woff2') format('woff2')}
-    </style>
+        {{-- Cairo faces live in resources/css/app.css: no inline CSS on the page. --}}
     {{-- Motion level downgrade only (spec §11.3): the browser may lower the
          owner's level for reduced-motion / Save-Data / weak devices, never raise it. --}}
     <script>

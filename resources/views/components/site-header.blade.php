@@ -48,7 +48,7 @@
 
             <a href="{{ url('/') }}" wire:navigate class="flex min-w-0 items-center gap-2" aria-label="{{ $storeName }}">
                 <img src="{{ store_logo_url() }}" alt="{{ $storeName }}" width="36" height="36" class="h-9 w-9 shrink-0 rounded-lg object-contain">
-                <span class="truncate text-base font-extrabold text-ink sm:text-lg md:text-xl">{{ $storeName }}</span>
+                <span class="text-sm font-extrabold leading-tight text-ink sm:text-base md:text-xl">{{ $storeName }}</span>
             </a>
 
             {{-- Desktop live search (single LiveSearch instance; on mobile it

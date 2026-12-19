@@ -406,7 +406,7 @@ class OrderService
             foreach ($admins as $admin) {
                 Notification::make()
                     ->title('طلب جديد '.$order->order_number)
-                    ->body('طلب جديد بقيمة '.number_format((float) $order->total).' ج.م من '.$order->customer_name)
+                    ->body('طلب جديد بقيمة '.number_format((float) $order->total, 2, '.', ',').' ج.م من '.$order->customer_name)
                     ->icon('heroicon-o-shopping-bag')
                     ->sendToDatabase($admin);
             }

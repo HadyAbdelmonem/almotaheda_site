@@ -8,6 +8,8 @@ use App\Models\Review;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
+use Filament\Actions\DeleteBulkAction;
+use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -83,16 +85,38 @@ class ReviewResource extends Resource
             ->recordActions([
                 Action::make('approve')->label('اعتماد')->icon(Heroicon::OutlinedCheck)
                     ->visible(fn (Review $record) => $record->status !== ReviewStatus::Approved)
-                    ->action(fn (Review $record) => $record->update(['status' => ReviewStatus::Approved])),
+                    ->action(function (Review $record, $livewire = null) {
+                        $record->update(['status' => ReviewStatus::Approved]);
+                        if ($livewire ?? null) {
+                            $livewire->dispatch('$refresh');
+                        }
+                    }),
                 Action::make('reject')->label('رفض')->icon(Heroicon::OutlinedXMark)->color('danger')
                     ->visible(fn (Review $record) => $record->status !== ReviewStatus::Rejected)
-                    ->action(fn (Review $record) => $record->update(['status' => ReviewStatus::Rejected])),
+                    ->action(function (Review $record, $livewire = null) {
+                        $record->update(['status' => ReviewStatus::Rejected]);
+                        if ($livewire ?? null) {
+                            $livewire->dispatch('$refresh');
+                        }
+                    }),
+                DeleteAction::make()->label('حذف'),
             ])
             ->toolbarActions([
                 BulkAction::make('approveSelected')->label('اعتماد المحدد')
-                    ->action(fn (Collection $records) => $records->each->update(['status' => ReviewStatus::Approved])),
+                    ->action(function (Collection $records, $livewire = null) {
+                        $records->each->update(['status' => ReviewStatus::Approved]);
+                        if ($livewire ?? null) {
+                            $livewire->dispatch('$refresh');
+                        }
+                    }),
                 BulkAction::make('rejectSelected')->label('رفض المحدد')->color('danger')
-                    ->action(fn (Collection $records) => $records->each->update(['status' => ReviewStatus::Rejected])),
+                    ->action(function (Collection $records, $livewire = null) {
+                        $records->each->update(['status' => ReviewStatus::Rejected]);
+                        if ($livewire ?? null) {
+                            $livewire->dispatch('$refresh');
+                        }
+                    }),
+                DeleteBulkAction::make()->label('حذف المحدد'),
             ]);
     }
 

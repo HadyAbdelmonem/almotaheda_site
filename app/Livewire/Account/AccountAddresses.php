@@ -59,6 +59,12 @@ class AccountAddresses extends Component
             'governorate' => ['required', 'string', 'max:100'],
             'city' => ['required', 'string', 'max:100'],
             'addressLine' => ['required', 'string', 'max:1000'],
+        ], [], [
+            'label' => 'اسم العنوان',
+            'recipientName' => 'اسم المستلم',
+            'governorate' => 'المحافظة',
+            'city' => 'المدينة',
+            'addressLine' => 'العنوان',
         ]);
 
         DB::transaction(function () use ($phone) {

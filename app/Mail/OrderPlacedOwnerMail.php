@@ -22,7 +22,7 @@ class OrderPlacedOwnerMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'طلب جديد '.$this->order->order_number.' — '.number_format((float) $this->order->total, 2).' ج.م',
+            subject: 'طلب جديد '.$this->order->order_number.' — '.number_format((float) $this->order->total, 2, '.', ',').' ج.م',
         );
     }
 

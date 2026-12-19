@@ -15,6 +15,7 @@ use App\Support\Money;
 use App\Support\Phone;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
@@ -101,7 +102,7 @@ class OrderResource extends Resource
                 TextEntry::make('notes')->label('ملاحظات العميل'),
             ])->columns(3),
             Section::make('بنود الطلب (لقطات ثابتة)')->schema([
-                RepeatableEntry::make('items')->label('')
+                RepeatableEntry::make('items')->label('الأصناف')
                     ->schema([
                         TextEntry::make('name')->label('المنتج'),
                         TextEntry::make('variant_name')->label('الشكل'),
@@ -110,7 +111,7 @@ class OrderResource extends Resource
                             ->formatStateUsing(fn ($state, $record) => rtrim(rtrim(number_format((float) $state, 3, '.', ''), '0'), '.').' '.$record->unit_label_ar),
                         TextEntry::make('unit_price')->label('سعر الوحدة')->formatStateUsing(fn ($state) => Money::admin($state)),
                         TextEntry::make('line_total')->label('الإجمالي')->formatStateUsing(fn ($state) => Money::admin($state)),
-                    ])->columns(6),
+                    ])->columns(3),
             ]),
             Section::make('الإجماليات والشحن')->schema([
                 TextEntry::make('subtotal')->label('المجموع الفرعي')->formatStateUsing(fn ($state) => Money::admin($state)),
@@ -161,18 +162,21 @@ class OrderResource extends Resource
             ->columns([
                 TextColumn::make('order_number')->label('رقم الطلب')->searchable()->sortable(),
                 TextColumn::make('customer_name')->label('العميل')->searchable(),
-                TextColumn::make('phone')->label('الموبايل')->searchable(),
                 TextColumn::make('status')->label('الحالة')->badge()
                     ->formatStateUsing(fn (OrderStatus $state) => $state->label())
                     ->color(fn (OrderStatus $state) => $state->color()),
-                TextColumn::make('payment_method')->label('الدفع')
-                    ->formatStateUsing(fn (PaymentMethod $state) => $state->label()),
-                TextColumn::make('payment_status')->label('حالة الدفع')->badge()
-                    ->formatStateUsing(fn (PaymentStatus $state) => $state->label())
-                    ->color(fn (PaymentStatus $state) => $state->color()),
                 TextColumn::make('total')->label('الإجمالي')->formatStateUsing(fn ($state) => Money::admin($state))->sortable(),
                 TextColumn::make('created_at')->label('التاريخ')->dateTime('Y-m-d H:i')->sortable(),
+                TextColumn::make('phone')->label('الموبايل')->searchable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('payment_method')->label('الدفع')
+                    ->formatStateUsing(fn (PaymentMethod $state) => $state->label())
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('payment_status')->label('حالة الدفع')->badge()
+                    ->formatStateUsing(fn (PaymentStatus $state) => $state->label())
+                    ->color(fn (PaymentStatus $state) => $state->color())
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->stackedOnMobile()
             ->filters([
                 SelectFilter::make('status')->label('الحالة')
                     ->options(collect(OrderStatus::cases())->mapWithKeys(fn (OrderStatus $s) => [$s->value => $s->label()])->all()),
@@ -192,13 +196,15 @@ class OrderResource extends Resource
                     }),
             ])
             ->recordActions([
-                self::changeStatusAction(),
-                self::whatsappAction(),
-                self::invoiceAction(),
-                self::markBankPaidAction(),
-                self::resolveDispositionAction(),
-                ViewAction::make(),
-                EditAction::make(),
+                ActionGroup::make([
+                    self::changeStatusAction(),
+                    self::whatsappAction(),
+                    self::invoiceAction(),
+                    self::markBankPaidAction(),
+                    self::resolveDispositionAction(),
+                    ViewAction::make(),
+                    EditAction::make(),
+                ])->label('إجراءات')->icon(Heroicon::EllipsisVertical)->iconButton(),
             ]);
     }
 
@@ -218,10 +224,13 @@ class OrderResource extends Resource
                 Textarea::make('note')->label('ملاحظة (اختياري)'),
             ])
             ->visible(fn (Order $record) => collect(OrderStatus::cases())->contains(fn (OrderStatus $s) => app(OrderService::class)->canTransition($record->status, $s)))
-            ->action(function (Order $record, array $data) {
+            ->action(function (Order $record, array $data, $livewire = null) {
                 try {
                     app(OrderService::class)->changeStatus($record, OrderStatus::from($data['to_status']), auth()->user(), $data['note'] ?? null);
                     Notification::make()->title('تم تغيير حالة الطلب')->success()->send();
+                    if ($livewire ?? null) {
+                        $livewire->dispatch('$refresh');
+                    }
                 } catch (\Throwable $e) {
                     Notification::make()->title('تعذر تغيير الحالة')->body($e->getMessage())->danger()->send();
                 }
@@ -266,10 +275,13 @@ class OrderResource extends Resource
             ->schema([
                 Textarea::make('note')->label('ملاحظة التحقق من الاستلام (إلزامية للتدقيق)')->required(),
             ])
-            ->action(function (Order $record, array $data) {
+            ->action(function (Order $record, array $data, $livewire = null) {
                 try {
                     app(OrderService::class)->markBankTransferPaid($record, auth()->user(), (string) $data['note']);
                     Notification::make()->title('تم تأكيد استلام التحويل البنكي')->success()->send();
+                    if ($livewire ?? null) {
+                        $livewire->dispatch('$refresh');
+                    }
                 } catch (\Throwable $e) {
                     Notification::make()->title('تعذر تأكيد الدفع')->body($e->getMessage())->danger()->send();
                 }
@@ -292,10 +304,13 @@ class OrderResource extends Resource
                     ->required(),
                 Textarea::make('note')->label('ملاحظة الفحص (إلزامية)')->required(),
             ])
-            ->action(function (Order $record, array $data) {
+            ->action(function (Order $record, array $data, $livewire = null) {
                 try {
                     app(OrderService::class)->resolveStockDisposition($record, StockRestorationStatus::from($data['decision']), auth()->user(), (string) $data['note']);
                     Notification::make()->title('تم حسم تصرف المخزون')->success()->send();
+                    if ($livewire ?? null) {
+                        $livewire->dispatch('$refresh');
+                    }
                 } catch (\Throwable $e) {
                     Notification::make()->title('تعذر حسم التصرف')->body($e->getMessage())->danger()->send();
                 }

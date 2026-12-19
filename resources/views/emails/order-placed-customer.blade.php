@@ -30,18 +30,18 @@
                                 {{ $item->name }}@if ($item->variant_name) — {{ $item->variant_name }}@endif
                             </td>
                             <td align="center" style="padding:10px;border-top:1px solid #ece9e1">{{ rtrim(rtrim(number_format((float) $item->quantity, 3, '.', ''), '0'), '.') }}</td>
-                            <td align="left" style="padding:10px;border-top:1px solid #ece9e1">{{ number_format((float) $item->line_total, 2) }} ج.م</td>
+                            <td align="left" style="padding:10px;border-top:1px solid #ece9e1">{{ number_format((float) $item->line_total, 2, '.', ',') }} ج.م</td>
                         </tr>
                     @endforeach
                 </table>
             </td></tr>
             <tr><td style="padding:14px 24px;text-align:right;font-size:14px;line-height:1.9">
-                <p style="margin:0">المجموع الفرعي: {{ number_format((float) $order->subtotal, 2) }} ج.م</p>
+                <p style="margin:0">المجموع الفرعي: {{ number_format((float) $order->subtotal, 2, '.', ',') }} ج.م</p>
                 @if ((float) $order->discount_total > 0)
-                    <p style="margin:0;color:#1f7a3f">الخصم: -{{ number_format((float) $order->discount_total, 2) }} ج.م</p>
+                    <p style="margin:0;color:#1f7a3f">الخصم: -{{ number_format((float) $order->discount_total, 2, '.', ',') }} ج.م</p>
                 @endif
-                <p style="margin:0">الشحن: {{ number_format((float) $order->shipping_fee, 2) }} ج.م</p>
-                <p style="margin:8px 0 0;font-size:17px;font-weight:bold">الإجمالي: {{ number_format((float) $order->total, 2) }} ج.م</p>
+                <p style="margin:0">الشحن: {{ number_format((float) $order->shipping_fee, 2, '.', ',') }} ج.م</p>
+                <p style="margin:8px 0 0;font-size:17px;font-weight:bold">الإجمالي: {{ number_format((float) $order->total, 2, '.', ',') }} ج.م</p>
                 <p style="margin:6px 0 0;color:#5b6478;font-size:13px">طريقة الدفع: {{ $paymentLabel }}</p>
             </td></tr>
             <tr><td style="padding:6px 24px 20px;text-align:right;font-size:14px;line-height:1.9">

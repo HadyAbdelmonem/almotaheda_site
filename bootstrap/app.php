@@ -35,4 +35,29 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // A signed-in customer who opens /admin used to get a bare 403.
+        // Sign them out and send them to the admin login with a reason.
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException $e, Request $request) {
+            if (! $request->is('admin', 'admin/*') || $request->expectsJson()) {
+                return null;
+            }
+
+            $user = $request->user();
+            if (! $user || $user->is_admin) {
+                return null;
+            }
+
+            auth()->guard()->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            \Filament\Notifications\Notification::make()
+                ->title('هذا الحساب ليس حساب إدارة')
+                ->body('سجّل الدخول بحساب الإدارة للوصول إلى لوحة التحكم.')
+                ->warning()
+                ->send();
+
+            return redirect('/admin/login');
+        });
     })->create();

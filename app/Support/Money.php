@@ -116,7 +116,9 @@ final class Money
         }
 
         try {
-            return self::format((string) $value, true);
+            // Non-breaking space so "ج.م" never wraps onto its own line in a
+            // narrow admin cell.
+            return str_replace(' ج.م', "\u{00A0}ج.م", self::format((string) $value, true));
         } catch (\InvalidArgumentException) {
             return (string) $value;
         }

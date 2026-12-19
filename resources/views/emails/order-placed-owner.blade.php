@@ -15,7 +15,7 @@
             </td></tr>
             <tr><td style="padding:24px;text-align:right;font-size:15px;line-height:1.9">
                 <p style="margin:0 0 6px;font-size:18px;font-weight:bold">طلب جديد {{ $order->order_number }}</p>
-                <p style="margin:0 0 4px">الإجمالي: <strong>{{ number_format((float) $order->total, 2) }} ج.م</strong></p>
+                <p style="margin:0 0 4px">الإجمالي: <strong>{{ number_format((float) $order->total, 2, '.', ',') }} ج.م</strong></p>
                 <p style="margin:0 0 4px">العميل: {{ $order->customer_name }}</p>
                 <p style="margin:0 0 4px">التليفون: <span dir="ltr">{{ $order->phone }}</span>@if ($order->phone_alt) / <span dir="ltr">{{ $order->phone_alt }}</span>@endif</p>
                 <p style="margin:0 0 4px">العنوان: {{ $order->governorate }} — {{ $order->city }}، {{ $order->address }}</p>
@@ -38,7 +38,7 @@
                                 @if ($item->sku)<span style="color:#8a8f9c;font-size:12px" dir="ltr">({{ $item->sku }})</span>@endif
                             </td>
                             <td align="center" style="padding:10px;border-top:1px solid #ece9e1">{{ rtrim(rtrim(number_format((float) $item->quantity, 3, '.', ''), '0'), '.') }}</td>
-                            <td align="left" style="padding:10px;border-top:1px solid #ece9e1">{{ number_format((float) $item->line_total, 2) }} ج.م</td>
+                            <td align="left" style="padding:10px;border-top:1px solid #ece9e1">{{ number_format((float) $item->line_total, 2, '.', ',') }} ج.م</td>
                         </tr>
                     @endforeach
                 </table>

@@ -121,6 +121,20 @@ class OrderResource extends Resource
                 TextEntry::make('total')->label('الإجمالي')->formatStateUsing(fn ($state) => Money::admin($state)),
                 TextEntry::make('shipping_company')->label('شركة الشحن'),
                 TextEntry::make('tracking_number')->label('رقم التتبع'),
+                TextEntry::make('bridge_state')->label('فاتورة دفتر المحل')
+                    ->formatStateUsing(fn ($state): string => match ((string) $state) {
+                        'accepted' => 'تمت في دفتر المحل',
+                        'pending' => 'معلّقة — الطلب اتحفظ والفاتورة ما اتعملتش',
+                        default => 'مش محتاجة (منتج من الموقع)',
+                    })
+                    ->badge()
+                    ->color(fn ($state): string => match ((string) $state) {
+                        'accepted' => 'success',
+                        'pending' => 'danger',
+                        default => 'gray',
+                    }),
+                TextEntry::make('bridge_ref')->label('مرجع الربط')->copyable()
+                    ->visible(fn (Order $record): bool => $record->bridge_ref !== null),
                 TextEntry::make('admin_notes')->label('ملاحظات داخلية'),
             ])->columns(3),
             Section::make('حالة المخزون بعد الإلغاء/الارتجاع')->schema([
@@ -175,6 +189,18 @@ class OrderResource extends Resource
                     ->formatStateUsing(fn (PaymentStatus $state) => $state->label())
                     ->color(fn (PaymentStatus $state) => $state->color())
                     ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('bridge_state')->label('دفتر المحل')->badge()
+                    ->formatStateUsing(fn ($state): string => match ((string) $state) {
+                        'accepted' => 'تمت الفاتورة',
+                        'pending' => 'معلّق — مش اتعملت',
+                        default => '—',
+                    })
+                    ->color(fn ($state): string => match ((string) $state) {
+                        'accepted' => 'success',
+                        'pending' => 'danger',
+                        default => 'gray',
+                    })
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->stackedOnMobile()
             ->filters([
@@ -202,6 +228,7 @@ class OrderResource extends Resource
                     self::invoiceAction(),
                     self::markBankPaidAction(),
                     self::resolveDispositionAction(),
+                    self::retryBridgeAction(),
                     ViewAction::make(),
                     EditAction::make(),
                 ])->label('إجراءات')->icon(Heroicon::EllipsisVertical)->iconButton(),
@@ -229,7 +256,16 @@ class OrderResource extends Resource
                     app(OrderService::class)->changeStatus($record, OrderStatus::from($data['to_status']), auth()->user(), $data['note'] ?? null);
                     Notification::make()->title('تم تغيير حالة الطلب')->success()->send();
                     if ($livewire ?? null) {
-                        $livewire->dispatch('$refresh');
+                        // The view page keeps its own copy of the order, so a
+                        // component refresh leaves its header badge stale.
+                        // Reload the page the action ran on.
+                        if ($livewire instanceof \Filament\Resources\Pages\ViewRecord) {
+                            $livewire->redirect(static::getUrl('view', ['record' => $record]), navigate: true);
+                        } elseif ($livewire instanceof \Filament\Resources\Pages\EditRecord) {
+                            $livewire->redirect(static::getUrl('edit', ['record' => $record]), navigate: true);
+                        } else {
+                            $livewire->dispatch('$refresh');
+                        }
                     }
                 } catch (\Throwable $e) {
                     Notification::make()->title('تعذر تغيير الحالة')->body($e->getMessage())->danger()->send();
@@ -284,6 +320,29 @@ class OrderResource extends Resource
                     }
                 } catch (\Throwable $e) {
                     Notification::make()->title('تعذر تأكيد الدفع')->body($e->getMessage())->danger()->send();
+                }
+            });
+    }
+
+    /** Re-send an order whose DukkanOS sale was refused or timed out. */
+    public static function retryBridgeAction(): Action
+    {
+        return Action::make('retryBridge')
+            ->label('أعد إرسال الفاتورة لدكان')
+            ->icon(Heroicon::OutlinedArrowPathRoundedSquare)
+            ->visible(fn (Order $record): bool => $record->bridge_ref !== null && $record->bridge_state !== 'accepted')
+            ->requiresConfirmation()
+            ->modalHeading('إعادة إرسال الطلب لدفتر المحل')
+            ->modalDescription('هيتبعت نفس المرجع، فلو دكان استلمه قبل كده مش هيحسبه مرتين.')
+            ->action(function (Order $record, $livewire = null) {
+                $result = app(OrderService::class)->retryBridgeSale($record);
+                if ($result['ok'] ?? false) {
+                    Notification::make()->title('اتعملت الفاتورة في دفتر المحل')->success()->send();
+                } else {
+                    Notification::make()->title('لسه مش اتعملت')->body((string) ($result['error'] ?? 'unknown'))->danger()->send();
+                }
+                if ($livewire) {
+                    $livewire->dispatch('$refresh');
                 }
             });
     }

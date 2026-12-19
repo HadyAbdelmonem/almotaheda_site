@@ -169,9 +169,19 @@ class CartService
         Session::forget('cart.coupon_code');
     }
 
+    /**
+     * Total pieces in the cart, which is what the header badge shows: two
+     * pieces of one product is 2, not 1. Measured items (metres) are rounded
+     * to the nearest whole piece so the badge stays a whole number.
+     */
     public function count(): int
     {
-        return count($this->items());
+        $pieces = 0.0;
+        foreach ($this->items() as $item) {
+            $pieces += (float) ($item['quantity'] ?? 0);
+        }
+
+        return (int) round($pieces);
     }
 
     public function setCouponCode(?string $code): void

@@ -105,6 +105,18 @@ class OrderService
                 }
             }
 
+            if ($bridgeLines === [] && $owned->isNotEmpty()) {
+                // The bridge is on and the order does contain catalogue items,
+                // yet none of them is owned by DukkanOS. That is a silent
+                // "nothing to send" today; record it so the reason is visible
+                // in the log instead of the order just sitting there.
+                Log::info('dukkonos bridge: no dukkanos-owned lines on this order', [
+                    'products' => $owned->map(fn ($p) => [
+                        'id' => $p->id, 'sku' => (string) $p->model_code, 'stock_owner' => (string) ($p->stock_owner ?? 'site'),
+                    ])->values()->all(),
+                ]);
+            }
+
             if ($bridgeLines !== []) {
                 $bridgeRef = (string) Str::uuid();
 
@@ -309,6 +321,46 @@ class OrderService
      *
      * @return array{checked: int, accepted: int, still_pending: int}
      */
+    /**
+     * Retry one order's sale. Used by the admin action so a stuck order can be
+     * re-sent without waiting for the next sweep.
+     *
+     * @return array{ok: bool, error?: string}
+     */
+    public function retryBridgeSale(Order $order): array
+    {
+        if (! $this->bridge->enabled() || ! $order->bridge_ref) {
+            return ['ok' => false, 'error' => 'not_applicable'];
+        }
+
+        $lines = [];
+        $items = $order->items()->get(['product_id', 'sku', 'quantity']);
+        $owner = Product::query()
+            ->whereIn('id', $items->pluck('product_id')->filter()->all())
+            ->pluck('stock_owner', 'id');
+        foreach ($items as $item) {
+            $sku = (string) ($item->sku ?? '');
+            if ($sku === '' || (string) ($owner[$item->product_id] ?? 'site') !== 'dukkonos') {
+                continue;
+            }
+            $lines[] = ['sku' => $sku, 'quantity' => (string) $item->quantity];
+        }
+
+        if ($lines === []) {
+            return ['ok' => false, 'error' => 'no_dukkonos_lines'];
+        }
+
+        $result = $this->bridge->sell((string) $order->bridge_ref, $lines);
+
+        if ($result['ok'] ?? false) {
+            $order->forceFill(['bridge_state' => 'accepted'])->saveQuietly();
+        } else {
+            $order->forceFill(['bridge_state' => 'pending'])->saveQuietly();
+        }
+
+        return $result;
+    }
+
     public function retryPendingBridgeSales(int $limit = 5): array
     {
         $summary = ['checked' => 0, 'accepted' => 0, 'still_pending' => 0];

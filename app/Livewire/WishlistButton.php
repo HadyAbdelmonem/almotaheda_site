@@ -31,6 +31,10 @@ class WishlistButton extends Component
         }
         $this->active = $wishlist->toggle(Auth::user(), $this->productId);
 
+        // The wishlist page lists the products: it has to drop the row now,
+        // not after a reload.
+        $this->dispatch('wishlist-updated', productId: $this->productId);
+
         return null;
     }
 

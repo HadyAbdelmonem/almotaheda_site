@@ -59,6 +59,7 @@ class CartPage extends Component
                     return; // At the minimum: the stepper does not go below it.
                 }
                 $cart->updateQuantity($productId, $variantId, $candidate);
+                $this->dispatch('cart-updated');
                 $this->lineError = null;
             } catch (CartException $e) {
                 $this->lineError = __('store.'.$e->errorKey);
@@ -72,6 +73,7 @@ class CartPage extends Component
     {
         try {
             app(CartService::class)->updateQuantity($productId, $variantId, $quantity);
+            $this->dispatch('cart-updated');
             $this->lineError = null;
         } catch (CartException $e) {
             $this->lineError = __('store.'.$e->errorKey);

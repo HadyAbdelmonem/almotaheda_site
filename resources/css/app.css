@@ -688,3 +688,8 @@ html[data-dark] .ds-stat span { color: #9aa7b6; }
 html[data-dark] .ds-hero__panel { background: #111d2b; }
 html[data-dark] .ds-hero__tag { color: #e8eef7; }
 html[data-dark] .ds-hero__grid a { background: #0b1420; border-color: #22344a; }
+/* Neutral placeholder: one surface for every tile, so a row of them reads as
+   a system rather than four colours. */
+.ph-neutral { background: #f6f6f3; color: #0e2340; }
+html[data-dark] .ph-neutral { background: #0b1420; color: #dfe7f1; }
+.ds-hero__grid a { border-radius: 10px; }

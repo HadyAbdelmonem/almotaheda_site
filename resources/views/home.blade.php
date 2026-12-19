@@ -25,7 +25,7 @@
                             @if($pickImg)
                                 <img src="{{ $pickImg }}" alt="{{ $pick->name }}" width="160" height="160" loading="eager">
                             @else
-                                <x-placeholder-image :product="$pick" class="h-full w-full" />
+                                <x-placeholder-image :product="$pick" tone="neutral" class="h-full w-full rounded-[10px]" />
                             @endif
                         </a>
                     @endforeach

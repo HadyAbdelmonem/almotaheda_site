@@ -520,3 +520,59 @@ html[data-dark] .ds-searchwrap.is-open { background: #111d2b; }
 html[data-dark] .ds-phone { color: #e8eef7; }
 html[data-dark] .ds-ico:hover { background: #17273a; }
 html[data-dark] .ds-theme:hover { background: #17273a; }
+
+/* ── Night mode across the storefront (roadmap 1.5) ───────────────────────
+   One token remap flips every Tailwind colour utility, so pages that were
+   never touched still read correctly in the dark. Anything painted with a
+   literal white is remapped too. */
+html[data-dark] {
+    --color-ink: #e8eef7;
+    --color-body: #c3cfdd;
+    --color-muted: #93a4bb;
+    --color-surface: #111d2b;
+    --color-canvas: #0b1420;
+    --color-wire: #25384d;
+    --color-wire-dark: #3d5673;
+    --color-link: #7fb0ff;
+    color-scheme: dark;
+}
+html[data-dark] body { background: #0b1420; color: #c3cfdd; }
+html[data-dark] .bg-white { background-color: #111d2b; }
+html[data-dark] .shadow-sm,
+html[data-dark] .shadow-md { box-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+html[data-dark] input,
+html[data-dark] textarea,
+html[data-dark] select { background-color: #17273a; color: #e8eef7; border-color: #25384d; }
+html[data-dark] .topbar { background-color: #0a1a31; }
+html[data-dark] footer,
+html[data-dark] .bg-canvas { background-color: #0b1420; }
+html[data-dark] .text-ink { color: #e8eef7; }
+html[data-dark] .border-wire { border-color: #25384d; }
+html[data-dark] .ds {
+    --color-ink: #e8eef7;
+    --color-body: #c3cfdd;
+    --color-muted: #93a4bb;
+    --color-surface: #111d2b;
+    --color-canvas: #0b1420;
+    --color-wire: #25384d;
+}
+html[data-dark] .ds .ds-card { background: #111d2b; border-color: #25384d; }
+html[data-dark] .bg-ink { background-color: #1e3e70; }
+html[data-dark] .bg-ink.text-white,
+html[data-dark] .bg-ink .text-white { color: #ffffff; }
+/* Component classes that paint a literal white/light plate. */
+html[data-dark] .stat-card,
+html[data-dark] .cat-tile,
+html[data-dark] .mq-item { background: #111d2b; color: #e8eef7; box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .65); }
+html[data-dark] .cat-tile:hover { background: #17273a; }
+html[data-dark] .stat-ico,
+html[data-dark] .cat-badge { background: #2a2418; color: #d3a94f; }
+html[data-dark] .wave-div { color: #0b1420; }
+html[data-dark] .hero-wow p { color: #0b2545; }
+html[data-dark] .ui-select { background: #17273a; color: #e8eef7; border-color: #25384d; }
+/* Yellow plates keep navy lettering in dark mode: bg-primary is a light surface. */
+html[data-dark] .bg-primary,
+html[data-dark] .bg-primary.text-ink,
+html[data-dark] .bg-gold { color: #0b2545; }
+html[data-dark] .bg-primary .text-ink { color: #0b2545; }
+html[data-dark] .demo-notice-bar { color: #0b2545; }

@@ -1,4 +1,4 @@
-<div class="ds mx-auto max-w-7xl px-4 py-6 md:px-6">
+<div class="ds mx-auto max-w-7xl px-4 py-6 pb-28 md:px-6 lg:pb-6">
     {{-- 1. Breadcrumbs --}}
     <x-breadcrumbs :items="array_filter([
         $product->category?->parent ? ['label' => $product->category->parent->name, 'url' => route('categories.show', $product->category->parent->slug)] : null,
@@ -70,7 +70,7 @@
         {{-- Buy box --}}
         <div class="rounded-xl bg-surface p-5 shadow-sm">
             {{-- 3. Name, model, brand --}}
-            <h1 class="text-[28px] font-extrabold leading-[1.35] text-ink md:text-[36px]">{{ $product->name }}</h1>
+            <h1 class="text-[23px] font-extrabold leading-[1.45] text-ink sm:text-[28px] md:text-[36px]">{{ $product->name }}</h1>
             <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
                 @if($product->model_code)
                     <span>{{ __('store.model_code') }}: <span dir="ltr" class="font-semibold tabular-nums">{{ $product->model_code }}</span></span>

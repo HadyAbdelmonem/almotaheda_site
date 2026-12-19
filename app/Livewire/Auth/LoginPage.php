@@ -43,7 +43,28 @@ class LoginPage extends Component
         RateLimiter::clear($key);
         session()->regenerate();
 
-        return redirect()->intended(route('account.orders'));
+        // Only honour an intended URL the signed-in account can actually open.
+        // A target stored while someone browsed the admin panel used to send a
+        // customer to /admin/... after login, where they hit a 403.
+        $intended = session()->pull('url.intended');
+        if (is_string($intended) && $intended !== '' && ! $this->canOpenIntended($user, $intended)) {
+            $intended = null;
+        }
+
+        return redirect($intended ?: route('account.orders'));
+    }
+
+    /** Whether this account may be sent to the stored post-login target. */
+    private function canOpenIntended(User $user, string $url): bool
+    {
+        $path = (string) (parse_url($url, PHP_URL_PATH) ?: '/');
+        if (! str_starts_with($path, '/')) {
+            $path = '/'.$path;
+        }
+
+        // The admin panel lives at /admin (AppPanelProvider). Anyone else
+        // signing in on the same browser must not inherit that target.
+        return ! (str_starts_with($path, '/admin') && ! $user->is_admin);
     }
 
     private function findUser(string $identifier): ?User

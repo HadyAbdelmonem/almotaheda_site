@@ -26,4 +26,10 @@ class WishlistService
     {
         return Wishlist::query()->where('user_id', $user->id)->where('product_id', $productId)->exists();
     }
+
+    /** How many products the customer has saved (header counter). */
+    public function count(User $user): int
+    {
+        return Wishlist::query()->where('user_id', $user->id)->count();
+    }
 }

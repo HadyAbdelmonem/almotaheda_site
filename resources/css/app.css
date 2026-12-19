@@ -446,3 +446,77 @@ a:has(> .pc-img):hover{transform:translateY(-4px)}
 
     .ds-card { background: #fff; border: 1px solid #e5e6e2; border-radius: 16px; }
 }
+
+/* ── Design header (roadmap 1.2) ──────────────────────────────────────────
+   Marquee, brand lockup, search, wishlist and cart counters, day/night
+   toggle. Dark styling here covers the header only; page-wide night mode
+   is roadmap 1.5. */
+.ds-marq { background: #0a1a31; color: #fff; }
+.ds-marq__one { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; font-size: 12px; font-weight: 600; text-align: center; margin: 0; }
+.ds-marq__track { display: none; }
+.ds-marq__zap { color: #c49a45; flex: 0 0 auto; }
+.ds-marq__set { display: flex; align-items: center; gap: 32px; padding-inline: 16px; white-space: nowrap; }
+.ds-marq__set span { display: flex; align-items: center; gap: 32px; font-size: 13px; font-weight: 600; }
+@media (min-width: 768px) {
+    .ds-marq__one { display: none; }
+    .ds-marq__track { display: block; overflow: hidden; padding: 9px 0; }
+}
+
+.ds-bar { position: sticky; top: 0; z-index: 40; background: #fff; border-bottom: 1px solid #e5e6e2; box-shadow: 0 8px 20px rgba(10, 26, 49, .07); }
+.ds-bar__in { display: flex; align-items: center; gap: 4px; height: 64px; max-width: 1240px; margin-inline: auto; padding-inline: 12px; }
+@media (min-width: 1024px) { .ds-bar__in { height: 84px; gap: 22px; padding-inline: 24px; } }
+
+.ds-burger { display: inline-flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 44px; min-height: 44px; align-items: center; border-radius: 10px; color: #0e2340; }
+.ds-burger span { display: block; width: 20px; height: 1.8px; background: currentColor; border-radius: 2px; }
+
+.ds-lock { display: flex; align-items: center; gap: 8px; margin-inline: auto; color: #0e2340; }
+.ds-lock__img { width: 30px; height: 30px; object-fit: contain; flex: 0 0 auto; }
+.ds-lock__txt { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.ds-lock__txt b { font-size: 16px; font-weight: 800; }
+.ds-lock__txt i { font-style: normal; font-size: 8px; letter-spacing: 1.4px; color: #6b7280; margin-top: 4px; }
+@media (min-width: 1024px) {
+    .ds-lock { margin-inline: 0; }
+    .ds-lock__img { width: 38px; height: 38px; }
+    .ds-lock__txt { align-items: flex-start; }
+    .ds-lock__txt b { font-size: 21px; }
+    .ds-lock__txt i { font-size: 10px; letter-spacing: 2px; }
+}
+
+.ds-searchwrap { display: none; }
+.ds-searchwrap.is-open { display: block; position: absolute; inset-inline: 0; top: 100%; z-index: 40; background: #fff; padding: 12px; box-shadow: 0 12px 24px rgba(10, 26, 49, .12); }
+@media (min-width: 1024px) {
+    .ds-searchwrap { display: block; position: static; flex: 1 1 auto; max-width: 520px; background: none; padding: 0; box-shadow: none; }
+}
+.ds-search input[type="search"] { height: 42px; border-radius: 999px; background: #f6f6f3; border: 1px solid #e5e6e2; padding-inline: 16px; font-size: 14px; width: 100%; }
+
+.ds-ico { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: 10px; color: #0e2340; }
+.ds-ico:hover { background: #f6f6f3; }
+.ds-count { position: absolute; top: 3px; inset-inline-end: 3px; display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: #c49a45; color: #fff; font-size: 11px; font-weight: 800; line-height: 1; }
+.ds-phone { display: none; }
+@media (min-width: 1280px) { .ds-phone { display: inline-flex; align-items: center; height: 44px; padding-inline: 10px; font-weight: 700; color: #0e2340; } }
+
+.ds-theme__sun { display: none; }
+html[data-dark] .ds-theme__sun { display: block; }
+html[data-dark] .ds-theme__moon { display: none; }
+
+html[data-dark] .ds-marq { background: #0b1420; }
+html[data-dark] .ds-bar { background: #111d2b; border-bottom-color: #3d5673; box-shadow: 0 10px 26px rgba(0, 0, 0, .65); }
+html[data-dark] .ds-ico,
+html[data-dark] .ds-burger,
+html[data-dark] .ds-lock { color: #e8eef7; }
+html[data-dark] .ds-lock__txt i { color: #93a4bb; }
+html[data-dark] .ds-search input[type="search"] { background: #17273a; border-color: #25384d; color: #e8eef7; }
+html[data-dark] .ds-searchwrap.is-open { background: #111d2b; }
+
+/* Mobile header: brand lockup centred, icons on the inline-start edge, the
+   search on its own full-width row underneath (the design's mobile pattern). */
+@media (max-width: 1023.98px) {
+    .ds-bar__in { position: relative; height: auto; flex-wrap: wrap; row-gap: 8px; padding-block: 6px 10px; }
+    .ds-lock { margin-inline: auto; }
+    .ds-ico, .ds-burger { min-width: 40px; min-height: 40px; }
+    .ds-searchwrap { display: block; order: 20; flex: 0 0 100%; position: static; background: none; padding: 0; box-shadow: none; }
+    .ds-search-btn { display: none; }
+}
+html[data-dark] .ds-phone { color: #e8eef7; }
+html[data-dark] .ds-ico:hover { background: #17273a; }
+html[data-dark] .ds-theme:hover { background: #17273a; }

@@ -5,29 +5,22 @@
     $phones = setting('phones', []);
     $phones = is_array($phones) ? array_values(array_filter(array_map(fn ($p) => trim((string) $p), $phones))) : [];
 @endphp
-{{-- Global header (spec §6.5/§10.5, M01/M10-M13/M16): moving topbar,
-     sticky constant-height bar, dark desktop nav strip + mega menu,
-     mobile drawer. All identity data comes from settings. --}}
-<div x-data="{ mobileSearch: false, megaOpen: false, megaTimer: null }">
+{{-- Global header (roadmap 1.2): marquee, brand lockup, live search, wishlist
+     and cart counters, day/night toggle, nav strip and mobile drawer. --}}
+<div x-data="{ mobileSearch: false, megaOpen: false, megaTimer: null }" class="ds-hdr">
 
-    {{-- M11 topbar marquee: pauses on hover/focus/touch; static in lite/off.
-         On mobile the marquee is replaced by one centered static message:
-         the moving track clipped and duplicated fragments there. --}}
     @if($topbarMessages !== [])
-        <div class="topbar bg-ink text-white" x-live>
-            <p class="flex items-center justify-center gap-2 px-4 py-2 text-center text-[13px] font-semibold md:hidden">
+        <div class="ds-marq">
+            <p class="ds-marq__one">
                 {{ $topbarMessages[0] }}
-                <x-icons.zap :size="14" class="shrink-0 text-primary" />
+                <x-icons.zap :size="13" class="ds-marq__zap" />
             </p>
-            <div class="topbar-marquee ambient hidden overflow-hidden py-2 md:block" tabindex="0" aria-label="{{ $topbarMessages[0] }}">
-                <div class="marquee-track flex w-max items-center gap-8 whitespace-nowrap px-4">
+            <div class="ds-marq__track ambient" tabindex="0" aria-label="{{ $topbarMessages[0] }}">
+                <div class="marquee-track">
                     @foreach([0, 1] as $copy)
-                        <div class="flex items-center gap-8" @if($copy === 1) aria-hidden="true" @endif>
+                        <div class="ds-marq__set" @if($copy === 1) aria-hidden="true" @endif>
                             @foreach($topbarMessages as $message)
-                                <span class="flex items-center gap-8 text-sm font-semibold">
-                                    {{ $message }}
-                                    <x-icons.zap :size="14" class="text-primary" />
-                                </span>
+                                <span>{{ $message }}<x-icons.zap :size="13" class="ds-marq__zap" /></span>
                             @endforeach
                         </div>
                     @endforeach
@@ -36,52 +29,49 @@
         </div>
     @endif
 
-    {{-- Sticky main bar: constant height 64px mobile / 72px desktop (M10). --}}
-    <div data-header class="sticky top-0 z-40 bg-surface">
-        <div class="header-scroll-overlay pointer-events-none absolute inset-0 border-b border-wire-dark/25 opacity-0 transition-opacity duration-200" aria-hidden="true"></div>
-        <div class="relative mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 md:h-[72px] md:gap-4 md:px-6">
-            {{-- Mobile hamburger: opens the native dialog drawer (M13). --}}
-            <button type="button" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink lg:hidden"
+    <div data-header class="ds-bar">
+        <div class="ds-bar__in">
+            <button type="button" class="ds-burger lg:hidden"
                     onclick="document.getElementById('mobile-drawer')?.showModal()" aria-label="{{ __('store.menu') }}">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <span></span><span></span><span></span>
             </button>
 
-            <a href="{{ url('/') }}" wire:navigate class="flex min-w-0 items-center gap-2" aria-label="{{ $storeName }}">
-                <img src="{{ store_logo_url() }}" alt="{{ $storeName }}" width="36" height="36" class="h-9 w-9 shrink-0 rounded-lg object-contain">
-                <span class="text-sm font-extrabold leading-tight text-ink sm:text-base md:text-xl">{{ $storeName }}</span>
+            <a href="{{ url('/') }}" wire:navigate class="ds-lock" aria-label="{{ $storeName }}">
+                <img src="{{ store_logo_url() }}" alt="" width="34" height="34" class="ds-lock__img">
+                <span class="ds-lock__txt"><b>الصفا</b><i>AL SAFA ELECTRIC</i></span>
             </a>
 
-            {{-- Desktop live search (single LiveSearch instance; on mobile it
-                 becomes the full-width panel toggled by the search icon). --}}
-            <div class="min-w-0 flex-1 max-md:absolute max-md:inset-x-0 max-md:top-full max-md:z-40 max-md:bg-surface max-md:p-3 max-md:shadow-md"
-                 x-bind:class="mobileSearch ? 'max-md:block' : 'max-md:hidden'">
-                <livewire:live-search />
+            <div class="ds-searchwrap" x-bind:class="mobileSearch ? 'is-open' : ''">
+                <div class="ds-search"><livewire:live-search /></div>
             </div>
 
-            <div class="ms-auto flex items-center gap-1 md:gap-2">
-                @if($phones !== [])
-                    <a href="tel:{{ preg_replace('/\D+/', '', $phones[0]) }}" class="hidden min-h-11 items-center gap-2 rounded-lg px-2 font-bold text-ink xl:flex" dir="ltr">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.13.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.45c.9.34 1.84.57 2.8.7A2 2 0 0 1 22 16.9z"/></svg>
-                        <span class="tabular-nums">{{ $phones[0] }}</span>
-                    </a>
-                @endif
-                <button type="button" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink md:hidden"
-                        x-on:click="mobileSearch = !mobileSearch" aria-label="{{ __('store.search') }}">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-                </button>
-                <a href="{{ auth()->check() ? route('account.orders') : route('login') }}" wire:navigate class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink" aria-label="{{ __('store.account') }}">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>
+            <button type="button" class="ds-ico ds-theme" aria-label="الوضع الليلي" aria-pressed="false">
+                <svg class="ds-theme__moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
+                <svg class="ds-theme__sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+            </button>
+
+            <livewire:wishlist-count />
+
+            <livewire:cart-count />
+
+            <a href="{{ auth()->check() ? route('account.orders') : route('login') }}" wire:navigate
+               class="ds-ico" aria-label="{{ __('store.account') }}">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+            </a>
+
+            @if($phones !== [])
+                <a href="tel:{{ preg_replace('/\D+/', '', $phones[0]) }}" class="ds-phone" dir="ltr">
+                    <span class="tabular-nums">{{ $phones[0] }}</span>
                 </a>
-                <livewire:cart-count />
-            </div>
+            @endif
         </div>
     </div>
 
     {{-- Desktop dark nav strip + mega menu (M12). --}}
-    <nav class="relative z-30 hidden bg-ink lg:block" aria-label="{{ __('store.all_categories') }}">
+    <nav class="relative z-30 hidden bg-ds-navy lg:block" aria-label="{{ __('store.all_categories') }}">
         <div class="mx-auto flex max-w-7xl items-stretch px-6">
             <button type="button"
-                    class="flex min-h-11 items-center gap-2 bg-primary px-4 font-extrabold text-ink"
+                    class="flex min-h-11 items-center gap-2 bg-ds-gold px-4 font-extrabold text-white"
                     x-on:mouseenter="clearTimeout(megaTimer); megaTimer = setTimeout(() => megaOpen = true, 120)"
                     x-on:mouseleave="clearTimeout(megaTimer); megaTimer = setTimeout(() => megaOpen = false, 120)"
                     x-on:click="megaOpen = !megaOpen" x-bind:aria-expanded="megaOpen.toString()">
@@ -90,7 +80,7 @@
             </button>
             @foreach($navCategories as $category)
                 <a href="{{ route('categories.show', $category->slug) }}" wire:navigate
-                   class="flex min-h-11 items-center gap-2 px-3 text-sm font-semibold text-white hover:text-primary">
+                   class="flex min-h-11 items-center gap-2 px-3 text-sm font-semibold text-white hover:text-ds-gold">
                     @if($category->effectiveIcon())
                         <x-electric.tool-icon :name="$category->effectiveIcon()" animate="none" :size="18" class="text-primary" />
                     @endif

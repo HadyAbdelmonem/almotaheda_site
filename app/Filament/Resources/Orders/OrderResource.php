@@ -17,6 +17,7 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -231,6 +232,14 @@ class OrderResource extends Resource
                     self::retryBridgeAction(),
                     ViewAction::make(),
                     EditAction::make(),
+                    // Only for wiping a test order. Real orders are cancelled,
+                    // never deleted: an order carries the invoice and the
+                    // status history the shop may be asked about later.
+                    DeleteAction::make()
+                        ->label('حذف الطلب')
+                        ->requiresConfirmation()
+                        ->modalHeading('حذف الطلب نهائياً')
+                        ->modalDescription('امسح الطلب ده بس لو كان طلب اختبار. الطلبات الحقيقية تتلغي مش تتحذف.'),
                 ])->label('إجراءات')->icon(Heroicon::EllipsisVertical)->iconButton(),
             ]);
     }

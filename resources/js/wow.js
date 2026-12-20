@@ -28,5 +28,12 @@ function init() {
 }
 document.addEventListener('DOMContentLoaded', init);
 document.addEventListener('livewire:navigated', init);
+// A Livewire component update morphs the DOM and can drop the is-visible
+// class from a revealed block while the observer no longer watches it, so a
+// section that was already on screen turns invisible (seen on the product
+// page after adding to cart). Re-arm the reveal after every morph.
+document.addEventListener('livewire:init', () => {
+    window.Livewire.hook('morph.updated', () => setTimeout(revealPlain, 60));
+});
 // Screenshot/preview helper: ?shot=1 reveals everything at once.
 if (location.search.includes('shot=1')) document.addEventListener('DOMContentLoaded', () => setTimeout(() => document.querySelectorAll('[data-reveal]').forEach((e) => e.classList.add('is-visible')), 300));

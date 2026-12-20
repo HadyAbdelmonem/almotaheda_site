@@ -22,6 +22,7 @@ class LowStockWidget extends TableWidget
         $default = (float) setting('low_stock_default', 5);
 
         return $table
+            ->emptyStateHeading('لا توجد بيانات')
             ->query(fn (): Builder => Product::query()
                 ->where('track_stock', true)
                 ->where('is_active', true)

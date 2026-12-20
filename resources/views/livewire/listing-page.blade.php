@@ -4,7 +4,7 @@
         ['label' => $title],
     ])" />
 
-    <h1 class="mt-3 text-[28px] font-extrabold leading-[1.35] text-ink">{{ $title }}</h1>
+    <h1 class="mt-3 text-[44px] font-extrabold leading-[1.15] text-ink">{{ $title }}</h1>
 
     {{-- 3.6: the category's own subcategories as tabs above the results. --}}
     @if($mode === 'category' && $category && $category->children->where('is_active', true)->isNotEmpty())

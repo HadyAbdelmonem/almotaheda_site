@@ -26,6 +26,7 @@ class PendingBankTransfersWidget extends TableWidget
     public function table(Table $table): Table
     {
         return $table
+            ->emptyStateHeading('لا توجد بيانات')
             ->query(fn (): Builder => Order::query()
                 ->where('payment_method', PaymentMethod::BankTransfer)
                 ->where('payment_status', PaymentStatus::Pending)

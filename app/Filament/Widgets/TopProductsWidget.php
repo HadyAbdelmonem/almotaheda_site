@@ -23,6 +23,7 @@ class TopProductsWidget extends TableWidget
     public function table(Table $table): Table
     {
         return $table
+            ->emptyStateHeading('لا توجد بيانات')
             ->query(fn (): Builder => OrderItem::query()
                 ->select('order_items.product_id')
                 ->selectRaw('min(order_items.id) as id')

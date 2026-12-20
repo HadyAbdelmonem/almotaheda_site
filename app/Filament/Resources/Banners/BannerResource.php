@@ -8,6 +8,7 @@ use App\Filament\Resources\Banners\Pages\EditBanner;
 use App\Filament\Resources\Banners\Pages\ListBanners;
 use App\Models\Banner;
 use BackedEnum;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
@@ -77,7 +78,7 @@ class BannerResource extends Resource
                 TextColumn::make('ends_at')->label('ينتهي')->dateTime('Y-m-d'),
                 IconColumn::make('is_active')->label('مفعّل')->boolean(),
             ])
-            ->recordActions([EditAction::make()]);
+            ->recordActions([EditAction::make(), DeleteAction::make()->label('حذف')]);
     }
 
     public static function getPages(): array

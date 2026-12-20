@@ -23,7 +23,6 @@
             <div class="mt-6 border border-[#e5e6e2] bg-white p-6">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <h2 class="text-[22px] font-extrabold leading-[1.3] text-ink"><span dir="ltr" class="whitespace-nowrap">{{ $found->order_number }}</span></h2>
-                    <span class="inline-flex min-h-[30px] items-center border border-[#e5e6e2] px-3 text-xs font-bold text-ink">{{ $found->status->label() }}</span>
                 </div>
 
                 <div class="mt-6"><x-order-timeline :order="$found" /></div>

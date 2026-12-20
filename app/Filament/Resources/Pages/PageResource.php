@@ -43,9 +43,7 @@ class PageResource extends Resource
             TextInput::make('title')
                 ->label('عنوان الصفحة')
                 ->required()
-                ->maxLength(255)
-                ->live(onBlur: true)
-                ->afterStateUpdated(fn ($state, Set $set, $record) => $record === null ? $set('slug', Str::slug((string) $state) ?: 'page-'.substr(hash('sha256', (string) $state), 0, 8)) : null),
+                ->maxLength(255),
             TextInput::make('slug')
                 ->label('الرابط المختصر')
                 ->required()

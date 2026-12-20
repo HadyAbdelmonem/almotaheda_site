@@ -43,9 +43,11 @@
     {{-- Cairo font: self-hosted subset is wired in the storefront phases;
          font-display: swap keeps text visible while it loads (spec §10.3). --}}
     <style>
-        @font-face{font-family:'Cairo';font-weight:400;font-display:swap;src:url('/fonts/cairo-400.woff2') format('woff2')}
-        @font-face{font-family:'Cairo';font-weight:500 700;font-display:swap;src:url('/fonts/cairo-700.woff2') format('woff2')}
-        @font-face{font-family:'Cairo';font-weight:800 900;font-display:swap;src:url('/fonts/cairo-800.woff2') format('woff2')}
+        @font-face{font-family:'Manrope';font-weight:200 800;font-display:swap;src:url('/fonts/manrope.woff2') format('woff2')}
+        @font-face{font-family:'IBM Plex Sans Arabic';font-weight:400;font-display:swap;src:url('/fonts/ibm-plex-sans-arabic-400.woff2') format('woff2')}
+        @font-face{font-family:'IBM Plex Sans Arabic';font-weight:500;font-display:swap;src:url('/fonts/ibm-plex-sans-arabic-500.woff2') format('woff2')}
+        @font-face{font-family:'IBM Plex Sans Arabic';font-weight:600;font-display:swap;src:url('/fonts/ibm-plex-sans-arabic-600.woff2') format('woff2')}
+        @font-face{font-family:'IBM Plex Sans Arabic';font-weight:700;font-display:swap;src:url('/fonts/ibm-plex-sans-arabic-700.woff2') format('woff2')}
     </style>
     {{-- Motion level downgrade only (spec §11.3): the browser may lower the
          owner's level for reduced-motion / Save-Data / weak devices, never raise it. --}}
@@ -67,7 +69,7 @@
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
-    <link rel="preload" href="/fonts/cairo-700.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body class="flex min-h-dvh flex-col bg-canvas text-body font-sans antialiased">
     {{-- Demo notice strip (owner-switchable, settings → المتجر). Above the

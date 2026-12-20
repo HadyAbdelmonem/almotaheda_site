@@ -4,7 +4,7 @@
     <section class="mx-auto max-w-3xl px-4 py-10">
         {{-- M63 success scene: plays once, after the order transaction
              has committed (this page is unreachable before that). --}}
-        <div class="rounded-xl bg-surface px-5 py-8 text-center shadow-sm">
+        <div class="rounded-sm border border-wire bg-white px-5 py-8 text-center">
             <x-electric.scene name="success">
                 <h1 class="text-2xl font-extrabold text-ink">{{ __('store.order_success_title') }}</h1>
                 <p class="text-muted">{{ __('store.order_success_hint') }}</p>

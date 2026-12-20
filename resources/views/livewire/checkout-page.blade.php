@@ -18,7 +18,7 @@
             @endif
 
             {{-- Customer data --}}
-            <section class="rounded-xl bg-surface p-5 shadow-sm" aria-label="{{ __('store.customer_data') }}">
+            <section class="rounded-sm border border-wire bg-white p-5" aria-label="{{ __('store.customer_data') }}">
                 <h2 class="font-extrabold text-ink">{{ __('store.customer_data') }}</h2>
                 <div class="mt-4 grid gap-4 sm:grid-cols-2">
                     <div>
@@ -45,7 +45,7 @@
             </section>
 
             {{-- Address --}}
-            <section class="mt-4 rounded-xl bg-surface p-5 shadow-sm" aria-label="{{ __('store.address_detail') }}">
+            <section class="mt-4 rounded-sm border border-wire bg-white p-5" aria-label="{{ __('store.address_detail') }}">
                 <h2 class="font-extrabold text-ink">{{ __('store.shipping_address') }}</h2>
                 <div class="mt-4 grid gap-4 sm:grid-cols-2">
                     <div>
@@ -83,7 +83,7 @@
             </section>
 
             {{-- Payment methods from settings --}}
-            <section class="mt-4 rounded-xl bg-surface p-5 shadow-sm" aria-label="{{ __('store.payment_methods') }}">
+            <section class="mt-4 rounded-sm border border-wire bg-white p-5" aria-label="{{ __('store.payment_methods') }}">
                 <h2 class="font-extrabold text-ink">{{ __('store.payment_methods') }}</h2>
                 <div class="mt-4 space-y-3">
                     @foreach($methods as $method)
@@ -104,7 +104,7 @@
         </div>
 
         {{-- Summary (M62: totals cross-fade when the governorate changes). --}}
-        <aside class="h-fit rounded-xl bg-surface p-5 shadow-sm lg:sticky lg:top-24">
+        <aside class="h-fit rounded-sm border border-wire bg-white p-5 lg:sticky lg:top-24">
             <h2 class="font-extrabold text-ink">{{ __('store.order_summary') }}</h2>
             <ul class="mt-4 space-y-3">
                 @foreach($lines as $line)

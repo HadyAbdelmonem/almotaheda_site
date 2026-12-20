@@ -5,7 +5,7 @@
          order's payment state; it never changes it. Only the verified
          server callback can mark a card payment paid. --}}
     <section class="mx-auto max-w-3xl px-4 py-10">
-        <div class="rounded-xl bg-surface px-5 py-10 text-center shadow-sm">
+        <div class="rounded-sm border border-wire bg-white px-5 py-10 text-center">
             <h1 class="text-2xl font-extrabold text-ink">{{ __('store.card_payment_title') }}</h1>
             <p class="mt-3 text-muted">
                 {{ __('store.order_number') }}: <span dir="ltr" class="font-bold tabular-nums">{{ $order->order_number }}</span>

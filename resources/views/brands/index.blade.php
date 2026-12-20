@@ -7,7 +7,7 @@
         <p class="mt-2 max-w-2xl text-sm leading-[1.9] text-muted md:text-[15px]">{{ __('store.brands_lede') }}</p>
 
         @if($brands->isEmpty())
-            <p class="mt-8 rounded-xl bg-surface p-6 text-sm font-semibold text-muted">{{ __('store.no_results') }}</p>
+            <p class="mt-8 rounded-sm border border-wire bg-white p-6 text-sm font-semibold text-muted">{{ __('store.no_results') }}</p>
         @else
             <div class="ds-brandgrid mt-7" x-reveal.stagger>
                 @foreach($brands as $brand)

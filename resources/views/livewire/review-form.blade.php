@@ -1,4 +1,4 @@
-<div class="mt-6 rounded-xl bg-surface p-5 shadow-sm">
+<div class="mt-6 rounded-sm border border-wire bg-white p-5">
     @guest
         <p class="text-body">{{ __('store.login_to_review') }}
             <a href="{{ route('login') }}" wire:navigate class="font-bold text-link">{{ __('store.login') }}</a>

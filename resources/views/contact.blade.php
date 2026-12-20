@@ -7,11 +7,11 @@
         <p class="mt-2 max-w-2xl text-muted">{{ __('store.contact_hint') }}</p>
 
         <div class="mt-6 grid gap-5 lg:grid-cols-[1fr_320px]">
-            <div class="rounded-xl bg-surface p-5 shadow-sm md:p-6">
+            <div class="rounded-sm border border-wire bg-white p-5 md:p-6">
                 <livewire:contact-form />
             </div>
 
-            <aside class="h-fit rounded-xl bg-ink p-5 text-white shadow-sm">
+            <aside class="h-fit rounded-sm bg-ink p-5 text-white">
                 <h2 class="text-lg font-extrabold text-primary">{{ __('store.contact_details') }}</h2>
                 @php
                     $contactPhones = setting('phones', []);

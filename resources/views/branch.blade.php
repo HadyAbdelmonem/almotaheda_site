@@ -6,7 +6,7 @@
         <h1 class="mt-4 text-3xl font-extrabold text-ink">الفرع</h1>
         <p class="mt-2 max-w-2xl text-muted">مكان الفرع وبيانات التواصل.</p>
 
-        <div class="mt-6 rounded-xl bg-surface p-5 shadow-sm md:p-6">
+        <div class="mt-6 rounded-sm border border-wire bg-white p-5 md:p-6">
             <h2 class="text-xl font-extrabold text-ink">العنوان</h2>
             @php $branchAddress = trim((string) setting('address', '')); @endphp
             <p class="mt-2 flex items-start gap-2 text-body">
@@ -16,7 +16,7 @@
             <p class="mt-3 text-sm text-muted">قبل ما تيجي، كلمنا على واتساب عشان نتأكد إن الفرع مفتوح ونجهّز طلبك.</p>
         </div>
 
-        <div class="mt-4 rounded-xl bg-surface p-5 shadow-sm md:p-6">
+        <div class="mt-4 rounded-sm border border-wire bg-white p-5 md:p-6">
             <h2 class="text-xl font-extrabold text-ink">التواصل</h2>
             @php
                 $branchPhones = setting('phones', []);

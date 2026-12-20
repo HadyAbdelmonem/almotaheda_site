@@ -75,7 +75,7 @@
 
             @if($products->isEmpty())
                 {{-- M72: empty-results scene (§6.10) --}}
-                <div class="rounded-xl bg-surface p-8 shadow-sm">
+                <div class="rounded-sm border border-wire bg-white p-8">
                     <x-electric.scene name="empty-search">
                         <h2 class="text-xl font-extrabold text-ink">{{ __('store.no_results') }}</h2>
                         <p class="text-muted">{{ __('store.no_results_hint') }}</p>

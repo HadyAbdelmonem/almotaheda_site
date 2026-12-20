@@ -2,7 +2,7 @@
     <h1 class="text-2xl font-extrabold text-ink">{{ __('store.reset_password') }}</h1>
     <p class="mt-2 text-muted">{{ __('store.reset_password_hint') }}</p>
 
-    <form wire:submit="updatePassword" class="mt-6 grid gap-4 rounded-xl bg-surface p-5 shadow-sm">
+    <form wire:submit="updatePassword" class="mt-6 grid gap-4 rounded-sm border border-wire bg-white p-5">
         <div>
             <label for="email" class="mb-1 block font-semibold text-ink">{{ __('store.email') }}</label>
             <input id="email" type="email" wire:model="email" class="min-h-11 w-full rounded-lg border border-wire bg-white px-3" autocomplete="email" dir="ltr">

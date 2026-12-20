@@ -6,7 +6,7 @@
          ON reloads the page (listener below); without JS the home
          link below still works. --}}
     <section class="mx-auto max-w-3xl px-4 py-12">
-        <div class="rounded-xl bg-surface px-5 py-10 shadow-sm"
+        <div class="rounded-sm border border-wire bg-white px-5 py-10"
              x-data x-on:switch:on.window="setTimeout(() => window.location.reload(), 400)">
             <x-electric.scene name="500">
                 <h1 class="text-2xl font-extrabold text-ink">{{ __('store.error_500_title') }}</h1>

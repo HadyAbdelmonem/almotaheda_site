@@ -1,7 +1,7 @@
 <div class="mx-auto max-w-2xl px-4 py-10">
     <h1 class="text-2xl font-extrabold text-ink">{{ __('store.track_order') }}</h1>
     <p class="mt-1 text-muted">{{ __('store.track_order_hint') }}</p>
-    <form wire:submit="track" class="mt-6 grid gap-4 rounded-xl bg-surface p-5 shadow-sm">
+    <form wire:submit="track" class="mt-6 grid gap-4 rounded-sm border border-wire bg-white p-5">
         <div>
             <label for="order_number" class="mb-1 block font-semibold text-ink">{{ __('store.order_number') }}</label>
             <input id="order_number" wire:model="orderNumber" class="min-h-11 w-full rounded-lg border border-wire px-3" dir="ltr" placeholder="ORD-2026-00001">
@@ -17,7 +17,7 @@
 
     @if($searched)
         @if($found)
-            <section class="mt-6 rounded-xl bg-surface p-5 shadow-sm">
+            <section class="mt-6 rounded-sm border border-wire bg-white p-5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <h2 class="font-extrabold text-ink"><span dir="ltr">{{ $found->order_number }}</span></h2>
                     <span class="rounded-full bg-canvas px-3 py-1 font-bold text-ink">{{ $found->status->label() }}</span>

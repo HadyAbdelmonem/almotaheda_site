@@ -5,7 +5,7 @@
 
     @if($lines === [])
         {{-- M53: empty-cart scene (E16). --}}
-        <div class="mt-10 rounded-xl bg-surface px-4 py-12 shadow-sm">
+        <div class="mt-10 rounded-sm border border-wire bg-white px-4 py-12">
             <x-electric.scene name="empty-cart">
                 <p class="text-lg font-bold text-ink">{{ __('store.empty_cart') }}</p>
                 <x-btn :href="url('/')" class="mt-2">{{ __('store.browse_products') }}</x-btn>
@@ -26,7 +26,7 @@
                             $imageUrl = $product ? \App\Support\ProductDisplay::primaryImageUrl($product, 'thumb') : null;
                             $lineKey = 'cart-line-'.$line['product_id'].'-'.($line['variant_id'] ?? 'base');
                         @endphp
-                        <li wire:key="{{ $lineKey }}" class="rounded-xl bg-surface p-4 shadow-sm">
+                        <li wire:key="{{ $lineKey }}" class="rounded-sm border border-wire bg-white p-4">
                             <div class="flex gap-3">
                                 @if($product && $imageUrl)
                                     <img src="{{ $imageUrl }}" alt="{{ $product->name }}" width="96" height="96" loading="lazy" class="h-24 w-24 shrink-0 rounded-lg bg-white object-contain">
@@ -72,7 +72,7 @@
             </div>
 
             {{-- Summary + coupon (M52) + free-shipping cable bar (M50/E11). --}}
-            <aside class="h-fit rounded-xl bg-surface p-5 shadow-sm lg:sticky lg:top-24">
+            <aside class="h-fit rounded-sm border border-wire bg-white p-5 lg:sticky lg:top-24">
                 <div wire:key="cart-summary-{{ $total }}" class="totals-flash relative">
                     <dl class="space-y-2">
                         <div class="flex justify-between"><dt class="text-muted">{{ __('store.subtotal') }}</dt><dd class="font-bold tabular-nums">{{ \App\Support\Money::format($subtotal) }}</dd></div>

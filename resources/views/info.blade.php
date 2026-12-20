@@ -7,7 +7,7 @@
         <p class="mt-2 max-w-2xl text-muted">كل اللي محتاج تعرفه عن الطلب والدفع واستلام الطلب.</p>
 
         <div class="mt-6 space-y-4">
-            <div class="rounded-xl bg-surface p-5 shadow-sm md:p-6">
+            <div class="rounded-sm border border-wire bg-white p-5 md:p-6">
                 <h2 class="text-xl font-extrabold text-ink">طرق الدفع</h2>
                 <ul class="mt-3 space-y-3 text-body">
                     @if(setting('payment_cod_enabled', true))
@@ -20,13 +20,13 @@
                 <p class="mt-3 text-sm text-muted">مش بنطلب أي بيانات بطاقة بنكية على الموقع.</p>
             </div>
 
-            <div class="rounded-xl bg-surface p-5 shadow-sm md:p-6">
+            <div class="rounded-sm border border-wire bg-white p-5 md:p-6">
                 <h2 class="text-xl font-extrabold text-ink">الاستلام من الفرع</h2>
                 <p class="mt-2 text-body">تقدر تستلم طلبك من الفرع في التجمع الخامس، القاهرة. كلمنا على واتساب قبل ما تيجي عشان نجهّز الطلب.</p>
                 <x-whatsapp-button :message="__('store.whatsapp_general_message')" class="mt-4" />
             </div>
 
-            <div class="rounded-xl bg-surface p-5 shadow-sm md:p-6">
+            <div class="rounded-sm border border-wire bg-white p-5 md:p-6">
                 <h2 class="text-xl font-extrabold text-ink">الاستبدال والاسترجاع</h2>
                 <p class="mt-2 text-body">تقدر ترجع أو تستبدل المنتج خلال 7 أيام من الاستلام بشرط إن المنتج بحالته الأصلية وبتغليفه. التفاصيل والحالات المستثناة في <a href="{{ url('/pages/return-policy') }}" class="font-semibold text-link underline">سياسة الاسترجاع</a>.</p>
             </div>

@@ -4,7 +4,7 @@
     {{-- Custom Arabic 404 (spec §6.10, M70). Real content first: the
          scene is a bonus; search and links work with JS disabled. --}}
     <section class="mx-auto max-w-3xl px-4 py-12">
-        <div class="rounded-xl bg-surface px-5 py-10 shadow-sm">
+        <div class="rounded-sm border border-wire bg-white px-5 py-10">
             <x-electric.scene name="404">
                 <h1 class="text-2xl font-extrabold text-ink">{{ __('store.error_404_title') }}</h1>
                 <p class="max-w-md text-muted">{{ __('store.error_404_text') }}</p>

@@ -10,7 +10,7 @@
         </p>
 
         {{-- Admin-authored rich text, sanitized through the allow-list (spec §9). --}}
-        <article class="page-prose prose-store mt-6 rounded-xl bg-surface p-5 leading-[1.9] text-body shadow-sm md:p-7">
+        <article class="page-prose prose-store mt-6 rounded-sm border border-wire bg-white p-5 leading-[1.9] text-body md:p-7">
             {!! \App\Support\HtmlSanitizer::clean($page->content) !!}
         </article>
 

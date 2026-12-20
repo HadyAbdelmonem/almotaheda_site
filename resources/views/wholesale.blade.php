@@ -6,7 +6,7 @@
         <h1 class="mt-4 text-3xl font-extrabold text-ink">{{ __('store.wholesale_title') }}</h1>
         <p class="mt-2 max-w-2xl text-muted">{{ __('store.wholesale_hint') }}</p>
         <div class="mt-6 grid gap-5 lg:grid-cols-[1fr_320px]">
-            <div class="rounded-xl bg-surface p-5 shadow-sm">
+            <div class="rounded-sm border border-wire bg-white p-5">
                 <livewire:wholesale-form />
             </div>
             <aside class="h-fit rounded-xl bg-ink p-5 text-white shadow-sm">

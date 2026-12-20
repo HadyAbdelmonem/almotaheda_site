@@ -7,19 +7,19 @@
         @if($paginator->onFirstPage())
             <span class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-3 font-bold text-muted/50">{{ __('store.previous') }}</span>
         @else
-            <button type="button" wire:click="previousPage" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-surface px-3 font-bold shadow-sm hover:bg-canvas">{{ __('store.previous') }}</button>
+            <button type="button" wire:click="previousPage" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm border border-wire bg-white px-3 font-bold hover:border-ink/30">{{ __('store.previous') }}</button>
         @endif
 
         @foreach(range(max(1, $paginator->currentPage() - 2), min($paginator->lastPage(), $paginator->currentPage() + 2)) as $page)
             @if($page == $paginator->currentPage())
                 <span aria-current="page" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-primary px-3 font-extrabold tabular-nums text-ink">{{ $page }}</span>
             @else
-                <button type="button" wire:click="gotoPage({{ $page }})" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-surface px-3 font-bold tabular-nums shadow-sm hover:bg-canvas">{{ $page }}</button>
+                <button type="button" wire:click="gotoPage({{ $page }})" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm border border-wire bg-white px-3 font-bold tabular-nums hover:border-ink/30">{{ $page }}</button>
             @endif
         @endforeach
 
         @if($paginator->hasMorePages())
-            <button type="button" wire:click="nextPage" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-surface px-3 font-bold shadow-sm hover:bg-canvas">{{ __('store.next') }}</button>
+            <button type="button" wire:click="nextPage" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm border border-wire bg-white px-3 font-bold hover:border-ink/30">{{ __('store.next') }}</button>
         @else
             <span class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-3 font-bold text-muted/50">{{ __('store.next') }}</span>
         @endif

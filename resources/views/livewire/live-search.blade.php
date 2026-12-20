@@ -25,7 +25,7 @@
 
     @if(mb_strlen($query) >= 2)
         <div id="live-search-results" role="listbox" x-show="open" x-cloak
-             class="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-xl bg-surface shadow-md motion-any:animate-fade-in sm:min-w-[380px]">
+             class="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-sm border border-wire bg-white shadow-md motion-any:animate-fade-in sm:min-w-[380px]">
             {{-- M35: skeleton rows while the request is in flight --}}
             <div wire:loading wire:target="query" class="space-y-2 p-3" aria-hidden="true">
                 @for($i = 0; $i < 3; $i++)

@@ -41,7 +41,7 @@
                     wire:click="$toggle('inStock')" aria-label="{{ __('store.in_stock_only') }}"
                     class="inline-flex min-h-11 items-center">
                 <span class="relative inline-block h-[30px] w-[52px] shrink-0 rounded-full border border-wire-dark/30 {{ $inStock ? 'bg-primary' : 'bg-wire' }}">
-                    <span class="switch-knob absolute top-[3px] start-[3px] block h-6 w-6 rounded-md border border-wire-dark/20 bg-surface shadow-sm" style="--knob-travel: -22px"></span>
+                    <span class="switch-knob absolute top-[3px] start-[3px] block h-6 w-6 rounded-md border border-wire-dark/20 bg-surface" style="--knob-travel: -22px"></span>
                 </span>
             </button>
             <span class="font-bold text-ink">{{ __('store.in_stock_only') }}</span>

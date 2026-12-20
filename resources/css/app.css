@@ -322,9 +322,9 @@ html[data-motion="off"] .totals-flash::after { animation: none; }
     -webkit-appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23111827' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: left 0.75rem center;
+    background-position: left 1rem center;
     background-size: 1rem 1rem;
-    padding-inline-end: 2.5rem;
+    padding-inline-end: 2.75rem;
 }
 
 /* Product gallery pagination (owner pass 2): the bullets used to sit
@@ -504,7 +504,7 @@ a:has(> .pc-img):hover{transform:translateY(-4px)}
 @media (min-width: 1024px) {
     .ds-searchwrap { display: block; position: static; flex: 0 0 200px; max-width: 200px; background: none; padding: 0; box-shadow: none; margin-inline-start: auto; }
 }
-.ds-search input[type="search"] { height: 43px; border-radius: 2px; background: #f4f6fa; border: 0; padding-inline: 14px; font-size: 13px; width: 100%; }
+.ds-search input[type="search"] { height: 43px; border-radius: 2px; background: #f4f6fa; border: 0; padding-inline-start: 14px; padding-inline-end: 40px; font-size: 13px; width: 100%; }
 
 .ds-ico { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; border-radius: 10px; color: #0e2340; }
 .ds-ico:hover { background: #f6f6f3; }
@@ -539,6 +539,11 @@ html[data-dark] .ds-strip__links a { color: #e8eef7; }
 html[data-dark] .ds-cats { background: #111d2b; border-bottom-color: #25384d; }
 html[data-dark] .ds-cats__a, html[data-dark] .ds-menu a { color: #e8eef7; }
 html[data-dark] .ds-mega { background: #111d2b; border-bottom-color: #25384d; }
+html[data-dark] .ds-menu > a,
+html[data-dark] .ds-mi__a { color: #e8eef7; }
+html[data-dark] .ds-menu > a:hover,
+html[data-dark] .ds-mi__a:hover { color: #e2b95f; }
+html[data-dark] .ds-mi__all { color: #e8eef7 !important; }
 html[data-dark] .ds-mi__mega { background: #111d2b; border-color: #25384d; }
 html[data-dark] .ds-mi__mega a { color: #c3cfdd; }
 html[data-dark] .ds-mi__mega a:hover { background: #17273a; }
@@ -621,7 +626,9 @@ html[data-dark] .stat-ico,
 html[data-dark] .cat-badge { background: #2a2418; color: #d3a94f; }
 html[data-dark] .wave-div { color: #0b1420; }
 html[data-dark] .hero-wow p { color: #0b2545; }
-html[data-dark] .ui-select { background: #17273a; color: #e8eef7; border-color: #25384d; }
+html[data-dark] .ui-select { background-color: #17273a; color: #e8eef7; border-color: #25384d; }
+html[data-dark] .ui-select,
+html[data-dark] .ds-resultbar__sort select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23e8eef7' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
 /* Yellow plates keep navy lettering in dark mode: bg-primary is a light surface. */
 html[data-dark] .bg-primary,
 html[data-dark] .bg-primary.text-ink,
@@ -1040,8 +1047,12 @@ html[data-dark] .ds-tab:hover, html[data-dark] .ds-tab.is-on { color: #e8eef7; }
     padding-bottom: 12px; border-bottom: 1px solid #e5e6e2; margin-bottom: 16px; }
 .ds-resultbar__count { margin: 0; font-size: 13px; font-weight: 700; color: #6b7684; }
 .ds-resultbar__sort { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #6b7684; }
-.ds-resultbar__sort select { height: 38px; padding: 0 10px; border: 1px solid #d5d9d2; border-radius: 2px;
-    background: #fff; font-size: 13px; font-weight: 600; color: #0e2340; }
+.ds-resultbar__sort select { height: 38px; padding-block: 0; padding-inline: 10px; padding-inline-end: 2.6rem;
+    border: 1px solid #d5d9d2; border-radius: 2px;
+    background-color: #fff; font-size: 13px; font-weight: 600; color: #0e2340;
+    appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23111827' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: left 1rem center; background-size: 1rem 1rem; }
 /* A page with the mobile sticky buy bar needs room at the very bottom, or the
    bar sits on the footer's last line. Scoped to pages that actually have it. */
 @media (max-width: 1023px) {
@@ -1056,13 +1067,13 @@ html[data-dark] .ds-tab:hover, html[data-dark] .ds-tab.is-on { color: #e8eef7; }
 .ds-bar__sort { display: flex; flex: 1 1 auto; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px;
     border: 1px solid #d5d9d2; border-radius: 2px; background: #fff; }
 .ds-bar__sort span { font-size: 12.5px; font-weight: 700; color: #6b7684; }
-.ds-bar__sort select { flex: 1 1 auto; min-height: 40px; border: 0; background: transparent; font-size: 13px;
+.ds-bar__sort select { flex: 1 1 auto; min-height: 40px; border: 0; background-color: transparent; font-size: 13px;
     font-weight: 700; color: #0e2340; }
 html[data-dark] .ds-filter, html[data-dark] .ds-bar__sort { background: #111d2b; border-color: #22344a; }
 html[data-dark] .ds-filter__head { border-color: #22344a; }
 html[data-dark] .ds-filter__head h2, html[data-dark] .ds-filter__legend { color: #e8eef7; }
 html[data-dark] .ds-filter__opt { color: #b9c4d2; }
-html[data-dark] .ds-filter__num, html[data-dark] .ds-resultbar__sort select { background: #0b1420;
+html[data-dark] .ds-filter__num, html[data-dark] .ds-resultbar__sort select { background-color: #0b1420;
     border-color: #22344a; color: #e8eef7; }
 html[data-dark] .ds-chip { background: #0b1420; border-color: #22344a; color: #b9c4d2; }
 html[data-dark] .ds-chip--on { background: #c49a45; border-color: #c49a45; color: #0b2545; }

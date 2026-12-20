@@ -58,7 +58,7 @@
                 <p class="ds-resultbar__count">{{ __('store.products_count', ['count' => $products->total()]) }}</p>
                 <label class="ds-resultbar__sort">
                     <span>{{ __('store.sort') }}</span>
-                    <select wire:model.live="sort" aria-label="{{ __('store.sort') }}">
+                    <select wire:model.live="sort" class="ui-select" aria-label="{{ __('store.sort') }}">
                         <option value="latest">{{ __('store.sort_latest') }}</option>
                         <option value="price_asc">{{ __('store.sort_price_asc') }}</option>
                         <option value="price_desc">{{ __('store.sort_price_desc') }}</option>

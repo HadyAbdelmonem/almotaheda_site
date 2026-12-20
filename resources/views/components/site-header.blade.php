@@ -45,18 +45,6 @@
                 <span></span><span></span><span></span>
             </button>
 
-            <button type="button" class="ds-ico ds-theme" aria-label="الوضع الليلي" aria-pressed="false">
-                <svg class="ds-theme__moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
-                <svg class="ds-theme__sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
-            </button>
-
-            <livewire:cart-count />
-
-            <a href="{{ auth()->check() ? route('account.orders') : route('login') }}" wire:navigate
-               class="ds-ico" aria-label="{{ __('store.account') }}">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
-            </a>
-
             <a href="{{ url('/') }}" wire:navigate class="ds-lock" aria-label="{{ $storeName }}">
                 <img src="{{ store_logo_url() }}" alt="" width="38" height="38" class="ds-lock__img">
                 <span class="ds-lock__txt"><b>الصفا</b><i>AL SAFA ELECTRIC</i></span>
@@ -103,6 +91,19 @@
             <div class="ds-searchwrap" x-bind:class="mobileSearch ? 'is-open' : ''">
                 <div class="ds-search"><livewire:live-search /></div>
             </div>
+
+            <livewire:cart-count />
+
+            <a href="{{ auth()->check() ? route('account.orders') : route('login') }}" wire:navigate
+               class="ds-ico" aria-label="{{ __('store.account') }}">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+            </a>
+
+            <button type="button" class="ds-ico ds-theme" aria-label="الوضع الليلي" aria-pressed="false">
+                <svg class="ds-theme__moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
+                <svg class="ds-theme__sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+            </button>
+
         </div>
     </header>
 

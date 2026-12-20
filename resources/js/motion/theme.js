@@ -16,14 +16,36 @@ function syncButtons() {
     });
 }
 
-function apply(theme) {
+function paint(theme) {
     root.setAttribute('data-theme', theme);
     if (theme === 'dark') {
         root.setAttribute('data-dark', '');
     } else {
         root.removeAttribute('data-dark');
     }
+}
+
+function stored() {
+    try { return localStorage.getItem(KEY); } catch (e) { return null; }
+}
+
+function apply(theme) {
+    // Store first: the observer below re-adds data-dark whenever the saved
+    // choice is dark, so the saved choice must already read light before the
+    // attribute is removed.
     try { localStorage.setItem(KEY, theme); } catch (e) { /* private mode */ }
+    paint(theme);
+    syncButtons();
+}
+
+// wire:navigate morphs the document, and the incoming page's <html> carries no
+// data-dark, so the attribute is dropped on every client-side navigation: the
+// page fell back to light while the saved choice was still dark. Re-paint from
+// the saved choice after each swap, and keep watching the attribute in case a
+// morph drops it mid-flight.
+function restore() {
+    const theme = stored();
+    if (theme === 'dark' || theme === 'light') paint(theme);
     syncButtons();
 }
 
@@ -35,6 +57,14 @@ document.addEventListener('click', (event) => {
     apply(root.hasAttribute('data-dark') ? 'light' : 'dark');
 });
 
-document.addEventListener('DOMContentLoaded', syncButtons);
-document.addEventListener('livewire:navigated', syncButtons);
-syncButtons();
+document.addEventListener('DOMContentLoaded', restore);
+document.addEventListener('livewire:navigated', restore);
+
+new MutationObserver(() => {
+    if (stored() === 'dark' && !root.hasAttribute('data-dark')) {
+        paint('dark');
+        syncButtons();
+    }
+}).observe(root, { attributes: true, attributeFilter: ['data-dark'] });
+
+restore();

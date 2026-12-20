@@ -184,6 +184,26 @@ class CartService
         return (int) round($pieces);
     }
 
+    /**
+     * The count as the header badge states it. A cart can hold fractional
+     * quantities (cable by the metre), and rounding 1.5 up to 2 would state a
+     * number the cart does not contain. Whole totals print as they are,
+     * fractional ones to one decimal, and anything over 99 reads "99+".
+     */
+    public function countLabel(): string
+    {
+        $total = 0.0;
+        foreach ($this->items() as $item) {
+            $total += (float) ($item['quantity'] ?? 0);
+        }
+
+        if ($total > 99) {
+            return '99+';
+        }
+
+        return rtrim(rtrim(number_format($total, 1, '.', ''), '0'), '.') ?: '0';
+    }
+
     public function setCouponCode(?string $code): void
     {
         $this->startNewCheckoutIntent();

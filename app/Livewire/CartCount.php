@@ -22,7 +22,7 @@ class CartCount extends Component
     public function render(): View
     {
         return view('livewire.cart-count', [
-            'count' => app(CartService::class)->count(),
+            'count' => app(CartService::class)->countLabel(),
         ]);
     }
 }

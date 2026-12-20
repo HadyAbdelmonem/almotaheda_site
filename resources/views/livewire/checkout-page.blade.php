@@ -5,8 +5,12 @@
 
     <form wire:submit="submit" class="mt-6 grid gap-6 lg:grid-cols-[1fr_380px]" novalidate>
         <div class="{{ $errors->any() ? 'coupon-shake' : '' }}">
-            <div class="absolute -start-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
-                <label>Website <input type="text" wire:model="website" tabindex="-1" autocomplete="off"></label>
+            {{-- Honeypot. The wrapper is the positioned parent and clips its
+                 child, so the off-screen field can never widen the document
+                 (an absolutely positioned field with no positioned ancestor
+                 stretched the checkout to 10,389px wide). --}}
+            <div class="relative h-0 w-0 overflow-hidden" aria-hidden="true">
+                <label class="absolute start-0 -top-[9999px]">Website <input type="text" wire:model="website" tabindex="-1" autocomplete="off"></label>
             </div>
 
             @if($orderError)

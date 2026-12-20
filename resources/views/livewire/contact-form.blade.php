@@ -7,8 +7,8 @@
         </div>
     @else
         <form wire:submit="submit" class="space-y-4" novalidate>
-            <div class="absolute -start-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
-                <label>Website <input type="text" wire:model="website" tabindex="-1" autocomplete="off"></label>
+            <div class="relative h-0 w-0 overflow-hidden" aria-hidden="true">
+                <label class="absolute start-0 -top-[9999px]">Website <input type="text" wire:model="website" tabindex="-1" autocomplete="off"></label>
             </div>
             <div>
                 <label for="contact-name" class="mb-1 block font-semibold text-ink">{{ __('store.full_name') }}</label>

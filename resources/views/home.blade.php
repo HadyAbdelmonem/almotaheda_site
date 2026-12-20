@@ -27,7 +27,7 @@
                         // from products whose category has a photo, so the panel
                         // reads as four different products like the design's.
                         $heroPicks = $bestSellers->take(12)
-                            ->filter(fn ($p) => $photo($p) !== null && ! in_array(basename($photo($p)), ['wall-socket.webp', 'multimeter.webp'], true))
+                            ->filter(fn ($p) => $photo($p) !== null && ! in_array(basename($photo($p)), ['wall-socket.webp', 'multimeter.webp', 'bug-zapper.webp', 'industrial-fan.webp', 'exhaust-fan.webp'], true))
                             ->unique($photo)
                             ->take(4);
                         if ($heroPicks->count() < 4) {
@@ -41,7 +41,7 @@
                                 ->get()
                                 ->filter(fn ($p) => $photo($p) !== null
                                     && ! in_array($photo($p), $used, true)
-                                    && ! in_array(basename($photo($p)), ['wall-socket.webp', 'multimeter.webp'], true))
+                                    && ! in_array(basename($photo($p)), ['wall-socket.webp', 'multimeter.webp', 'bug-zapper.webp', 'industrial-fan.webp', 'exhaust-fan.webp'], true))
                                 ->unique($photo)
                                 ->take(4 - $heroPicks->count());
                             $heroPicks = $heroPicks->concat($spare);
@@ -166,7 +166,7 @@
                                 @if($catPhoto)
                                     <img src="{{ $catPhoto }}" alt="{{ $category->name }}" loading="lazy" decoding="async">
                                 @else
-                                    <x-placeholder-image :icon="$category->effectiveIcon()" :name="$category->name"
+                                    <x-placeholder-image :icon="$category->effectiveIcon()" :name="$category->name" :category="$category"
                                                          tone="neutral" class="h-full w-full" />
                                 @endif
                             </span>

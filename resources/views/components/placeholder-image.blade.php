@@ -1,4 +1,4 @@
-@props(['product' => null, 'icon' => null, 'name' => '', 'ratio' => 'square', 'tone' => 'tint'])
+@props(['product' => null, 'category' => null, 'icon' => null, 'name' => '', 'ratio' => 'square', 'tone' => 'tint'])
 {{-- Generated placeholder (spec §5 placeholders): tinted background + the
      category's electric icon. Never a plain gray box, never external images. --}}
 @php
@@ -13,7 +13,7 @@
     // colour. Used where several placeholders sit side by side (hero picks).
     $surface = $tone === 'neutral' ? 'ph-neutral' : $tint.' text-ink/60';
     // Stand-in photography for the product's subcategory, when one is mapped.
-    $photo = \App\Support\ProductDisplay::categoryPhotoUrl($product?->category);
+    $photo = \App\Support\ProductDisplay::categoryPhotoUrl($product?->category ?? $category);
 @endphp
 <div {{ $attributes->merge(['class' => "flex items-center justify-center overflow-hidden {$surface} ".($ratio === 'square' ? 'aspect-square' : 'aspect-[4/3]')]) }}
      role="img" aria-label="{{ $name ?: $product?->name }}">

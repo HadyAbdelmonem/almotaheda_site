@@ -93,6 +93,8 @@
     <div class="border-t border-white/10">
         <div class="mx-auto flex max-w-7xl items-center justify-center px-4 py-4 text-center text-xs text-white/60 md:px-6">
             <span>© {{ now()->format('Y') }} {{ $storeName }}</span>
+            <a href="{{ route('photo-credits') }}" wire:navigate
+               class="ms-3 text-white/45 underline decoration-white/20 underline-offset-4 hover:text-white/75">مصادر الصور</a>
         </div>
     </div>
 </div>

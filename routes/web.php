@@ -72,6 +72,9 @@ Route::get('/branch', fn () => view('branch', [
 Route::get('/contact', fn () => view('contact', [
     'title' => __('store.contact_us').' — '.setting('store_short_name', 'الصفا'),
 ]))->name('contact');
+Route::get('/photo-credits', fn () => view('pages.photo-credits', [
+    'title' => 'مصادر الصور — '.setting('store_short_name', 'الصفا'),
+]))->name('photo-credits');
 Route::get('/wholesale', fn () => view('wholesale', [
     'title' => __('store.wholesale_title').' — '.setting('store_short_name', 'الصفا'),
 ]))->name('wholesale');

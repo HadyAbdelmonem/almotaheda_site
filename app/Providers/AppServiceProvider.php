@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Page;
 use App\Models\Product;
 use App\Models\Setting;
+use Filament\Tables\Table;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\ServiceProvider;
 
@@ -32,6 +33,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Every admin list turns its rows into stacked cards on a phone. A
+        // six-column table is wider than a 390px screen, and its row actions
+        // (edit / delete / change status) end up scrolled off to the side, so
+        // the buttons look broken. Stacking keeps them on screen.
+        Table::configureUsing(fn (Table $table): Table => $table->stackedOnMobile());
+
         // Cache invalidation (spec §3): settings, category tree, brands
         // list and home sections are cached and must refresh on change.
         Setting::saved(fn (Setting $setting) => Cache::forget("setting.{$setting->key}"));

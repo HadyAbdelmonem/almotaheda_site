@@ -6,10 +6,10 @@
         ['label' => $product->name],
     ])" />
 
-    <div class="mt-4 grid gap-6 lg:grid-cols-2">
+    <div class="mt-6 grid gap-6 lg:grid-cols-2 lg:gap-10">
         {{-- 2. Gallery: Swiper Thumbs + Zoom inside wire:ignore (§11.9).
              Primary image is eager + fetchpriority=high and never animated in (§9 LCP). --}}
-        <div wire:ignore data-gallery class="overflow-hidden rounded-xl bg-surface shadow-sm">
+        <div wire:ignore data-gallery class="overflow-hidden rounded-2xl border border-wire bg-white">
             @php
                 $slides = collect();
                 if ($variantImage) {
@@ -68,20 +68,24 @@
         </div>
 
         {{-- Buy box --}}
-        <div class="rounded-xl bg-surface p-5 shadow-sm">
-            {{-- 3. Name, model, brand --}}
-            <h1 class="text-[23px] font-extrabold leading-[1.45] text-ink sm:text-[28px] md:text-[36px]">{{ $product->name }}</h1>
-            <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-                @if($product->model_code)
-                    <span>{{ __('store.model_code') }}: <span dir="ltr" class="font-semibold tabular-nums">{{ $product->model_code }}</span></span>
-                @endif
+        {{-- Buy box: no surface panel. The design's product page sets the
+             name, price, quantity and CTAs straight on the page and separates
+             them with hairlines, so this column carries hairlines instead of
+             a card. --}}
+        <div class="lg:pt-1">
+            {{-- 3. Name, brand, model --}}
+            <h1 class="text-[24px] font-extrabold leading-[1.55] text-ink sm:text-[28px] md:text-[32px] md:leading-[1.6]">{{ $product->name }}</h1>
+            <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted">
                 @if($product->brand)
                     <a href="{{ route('brands.show', $product->brand->slug) }}" wire:navigate class="font-semibold text-link hover:underline">{{ $product->brand->name }}</a>
                     @if($product->brand->is_authorized_dealer)
-                        <span class="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-xs font-bold text-success">
-                            <x-icons.badge-check :size="14" />{{ __('store.authorized_dealer') }}
+                        <span class="inline-flex items-center gap-1 rounded-full border border-wire px-2 py-0.5 text-[11px] font-bold text-success">
+                            <x-icons.badge-check :size="13" />{{ __('store.authorized_dealer') }}
                         </span>
                     @endif
+                @endif
+                @if($product->model_code)
+                    <span>{{ __('store.model_code') }}: <span dir="ltr" class="font-semibold tabular-nums">{{ $product->model_code }}</span></span>
                 @endif
             </div>
 
@@ -90,9 +94,9 @@
             @endif
 
             {{-- 4. Price block + availability --}}
-            <div class="mt-4 flex flex-wrap items-center gap-3" wire:key="price-{{ $variantId ?? 'base' }}-{{ $quantity }}">
+            <div class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-wire pt-5" wire:key="price-{{ $variantId ?? 'base' }}-{{ $quantity }}">
                 <span class="motion-any:transition-opacity" @if(!$startsFrom) x-data x-init="$el.classList.add('animate-fade-in')" @endif>
-                    <x-price :pricing="$pricing" :product="$product" :starts-from="$startsFrom" />
+                    <x-price :pricing="$pricing" :product="$product" :starts-from="$startsFrom" size="lg" />
                 </span>
                 @if($pricing['discount_percent'])
                     <x-sale-badge :percent="$pricing['discount_percent']" />
@@ -100,18 +104,18 @@
                 <x-stock-badge :state="$stockState" />
             </div>
             @if($variant)
-                <p class="mt-1 text-sm text-muted">{{ __('store.sku') }}: <span dir="ltr" class="tabular-nums">{{ $variant->sku }}</span></p>
+                <p class="mt-1 text-[13px] text-muted">{{ __('store.sku') }}: <span dir="ltr" class="tabular-nums">{{ $variant->sku }}</span></p>
             @endif
 
             {{-- 5. Variant picker (M41) --}}
             @if($product->has_variants && $product->variants->isNotEmpty())
                 <fieldset class="mt-5">
-                    <legend class="mb-2 font-bold text-ink">{{ __('store.choose_variant') }}</legend>
+                    <legend class="mb-2 text-[13px] font-bold text-muted">{{ __('store.choose_variant') }}</legend>
                     <div class="flex flex-wrap gap-2">
                         @foreach($product->variants as $option)
                             <button type="button" wire:click="selectVariant({{ $option->id }})"
                                     aria-pressed="{{ $variantId === $option->id ? 'true' : 'false' }}"
-                                    class="min-h-11 rounded-full border px-4 font-semibold motion-any:transition-transform motion-any:active:scale-95 {{ $variantId === $option->id ? 'border-primary bg-primary/15 text-ink' : 'border-wire-dark/30 bg-surface text-body' }}">
+                                    class="min-h-11 rounded-full border px-4 text-sm font-semibold motion-any:transition-transform motion-any:active:scale-95 {{ $variantId === $option->id ? 'border-primary bg-primary/10 text-ink' : 'border-wire bg-white text-body' }}">
                                 {{ $option->name }}
                             </button>
                         @endforeach
@@ -119,44 +123,64 @@
                 </fieldset>
             @endif
 
-            {{-- 8+9. Quantity stepper + buy actions. The stepper is pointless
-                 when there is nothing to buy: out-of-stock shows the disabled
-                 buy button and the ask-availability WhatsApp link only. --}}
-            @if($stockState !== 'out')
-            <div class="mt-6 flex flex-wrap items-center gap-3">
-                <div class="inline-flex items-center rounded-lg border border-wire-dark/30" role="group" aria-label="{{ __('store.quantity') }}">
-                    <button type="button" wire:click="decrement" class="flex min-h-11 min-w-11 items-center justify-center text-xl font-bold" aria-label="−">−</button>
+            {{-- 8. Quantity stepper, unit and running total, beside the quiet
+                 save/compare controls (design: .pdpfav + .qtyrow). The
+                 stepper is pointless when there is nothing to buy, so an
+                 out-of-stock product shows only the two quiet controls. --}}
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-1 rounded-sm border border-wire px-1">
+                    <livewire:wishlist-button :product-id="$product->id" :key="'wish-'.$product->id" />
+                    <livewire:compare-button :product-id="$product->id" :key="'cmp-'.$product->id" />
+                </div>
+                @if($stockState !== 'out')
+                <div class="inline-flex items-center rounded-sm border border-wire" role="group" aria-label="{{ __('store.quantity') }}">
+                    <button type="button" wire:click="decrement" class="flex min-h-[51px] min-w-11 items-center justify-center text-xl font-bold" aria-label="−">−</button>
                     <input type="text" inputmode="decimal" wire:model.lazy="quantity" aria-label="{{ __('store.quantity') }}"
-                           class="min-h-11 w-16 border-x border-wire-dark/30 text-center font-bold tabular-nums">
-                    <button type="button" wire:click="increment" class="flex min-h-11 min-w-11 items-center justify-center text-xl font-bold" aria-label="+">+</button>
+                           class="min-h-[51px] w-16 border-x border-wire text-center font-bold tabular-nums">
+                    <button type="button" wire:click="increment" class="flex min-h-[51px] min-w-11 items-center justify-center text-xl font-bold" aria-label="+">+</button>
                 </div>
                 <span class="text-sm font-semibold text-muted">{{ unit_label($product->unit_code) }}</span>
                 <span class="text-sm text-muted">{{ __('store.total') }}: <span class="font-extrabold tabular-nums text-ink">{{ \App\Support\Money::format($lineTotal) }}</span></span>
+                @endif
             </div>
-            @endif
 
             <div class="mt-4 flex flex-col gap-2 sm:flex-row" data-fly-source>
                 {{-- Add-to-cart (Phase 5A): server-validated via CartService;
                      cart-added/fly-to-cart fire only after success (M43). --}}
-                <x-btn id="main-buy-button" class="flex-1" wire:click="addToCart" wire:loading.attr="disabled" wire:target="addToCart" :disabled="$stockState === 'out'">
+                <x-btn id="main-buy-button" class="flex-1 rounded-sm" wire:click="addToCart" wire:loading.attr="disabled" wire:target="addToCart" :disabled="$stockState === 'out'">
                     {{ $stockState === 'out' ? __('store.out_of_stock') : __('store.add_to_cart') }}
                 </x-btn>
                 <x-whatsapp-button :message="$whatsAppMessage" :label="$stockState === 'out' ? __('store.ask_availability') : __('store.order_via_whatsapp')" class="flex-1" />
-                {{-- 4.10: save this product. Compare stays Phase 8. --}}
-                <div class="flex items-center justify-center gap-1 rounded-lg border border-wire-dark/30 bg-surface px-2">
-                    <livewire:wishlist-button :product-id="$product->id" :key="'wish-'.$product->id" />
-                    <livewire:compare-button :product-id="$product->id" :key="'cmp-'.$product->id" />
-                </div>
             </div>
 
-            {{-- 10. Free-shipping red strip (M45) --}}
-            <x-free-shipping-strip class="mt-4" />
+            {{-- 10. Shipping note (M45), quiet hairline row rather than a dark
+                 bar: the design keeps this column free of heavy blocks. --}}
+            <x-free-shipping-strip class="mt-4" quiet />
 
             {{-- 11. Delivery estimate --}}
-            <p class="mt-3 flex items-center gap-2 text-sm text-muted">
+            <p class="mt-3 flex items-center gap-2 text-[13px] text-muted">
                 <x-icons.truck :size="18" aria-hidden="true" />
                 {{ setting('delivery_estimate_text', 'التوصيل خلال 2–5 أيام عمل') }}
             </p>
+
+            {{-- 12. Spec row (design: .specrow): the facts a buyer checks
+                 first, in one hairline box. --}}
+            <div class="mt-5 flex flex-wrap gap-x-8 gap-y-3 rounded-sm border border-wire px-4 py-3.5">
+                @if($product->model_code)
+                    <div class="flex flex-col gap-0.5">
+                        <span class="text-[11px] font-semibold tracking-wide text-muted">{{ __('store.model_code') }}</span>
+                        <b dir="ltr" class="text-[15px] font-extrabold tabular-nums text-ink">{{ $product->model_code }}</b>
+                    </div>
+                @endif
+                <div class="flex flex-col gap-0.5">
+                    <span class="text-[11px] font-semibold tracking-wide text-muted">{{ __('store.price') }}</span>
+                    <b class="text-[15px] font-extrabold tabular-nums text-ink">{{ \App\Support\Money::format($pricing['unit_price']) }}</b>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                    <span class="text-[11px] font-semibold tracking-wide text-muted">{{ __('store.unit') }}</span>
+                    <b class="text-[15px] font-extrabold text-ink">{{ unit_label($product->unit_code) }}</b>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -165,7 +189,7 @@
          them behind an accordion would hide the only specs there are); the
          accordion only appears for the remainder beside a real table. --}}
     @if($technicalSpecs->isNotEmpty() || $extraSpecs->isNotEmpty())
-        <section class="mt-8 rounded-xl bg-surface p-5 shadow-sm">
+        <section class="mt-10 border-t border-wire pt-6">
             <x-section-title :title="__('store.specifications')" />
             @php $visibleSpecs = $technicalSpecs->isNotEmpty() ? $technicalSpecs : $extraSpecs; @endphp
             <dl class="divide-y divide-wire">
@@ -198,7 +222,7 @@
 
     {{-- 7. Quantity tiers (M42) --}}
     @if($tiers->isNotEmpty())
-        <section class="mt-8 rounded-xl bg-surface p-5 shadow-sm">
+        <section class="mt-10 border-t border-wire pt-6">
             <x-section-title :title="__('store.buy_more_save')" />
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[420px] text-start">
@@ -234,7 +258,7 @@
         $safeDescription = trim(preg_replace('#<p>(\s|&nbsp;|<br\s*/?>)*</p>#u', '', $safeDescription));
     @endphp
     @if($safeDescription !== '')
-        <section class="mt-8 rounded-xl bg-surface p-5 shadow-sm">
+        <section class="mt-10 border-t border-wire pt-6">
             <x-section-title :title="__('store.description')" />
             <div class="prose-store leading-[1.7] text-body">{!! $safeDescription !!}</div>
         </section>
@@ -246,11 +270,11 @@
     <section class="mt-10">
         <x-section-title :title="__('store.customer_reviews')" />
         @if($reviews->isEmpty())
-            <p class="rounded-xl bg-surface p-5 text-muted shadow-sm">{{ __('store.no_reviews_yet') }}</p>
+            <p class="rounded-sm border border-wire p-5 text-muted">{{ __('store.no_reviews_yet') }}</p>
         @else
             <div class="grid gap-3 md:grid-cols-2">
                 @foreach($reviews as $review)
-                    <article class="rounded-xl bg-surface p-4 shadow-sm">
+                    <article class="rounded-sm border border-wire p-4">
                         <div class="flex items-center justify-between gap-2">
                             <span class="font-bold text-ink">{{ $review->user?->name }}</span>
                             <x-rating-stars :rating="$review->rating" />
@@ -283,7 +307,7 @@
 
     {{-- 15. Mobile sticky buy bar (M44) --}}
     <div data-sticky-bar data-sticky-target="#main-buy-button"
-         class="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-wire bg-surface px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden">
+         class="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-wire bg-white px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden">
         <span class="font-extrabold tabular-nums text-ink">{{ \App\Support\Money::format($pricing['unit_price']) }}</span>
         <x-btn class="flex-1" wire:click="addToCart" wire:loading.attr="disabled" wire:target="addToCart" :disabled="$stockState === 'out'">{{ $stockState === 'out' ? __('store.out_of_stock') : __('store.add_to_cart') }}</x-btn>
     </div>

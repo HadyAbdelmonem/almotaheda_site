@@ -73,11 +73,9 @@
 <body class="flex min-h-dvh flex-col bg-canvas text-body font-sans antialiased">
     {{-- Demo notice strip (owner-switchable, settings → المتجر). Above the
          header on purpose: it is the first thing a visitor reads. --}}
-    <x-demo-notice variant="bar" />
+    {{-- The demo notice is rendered inside the header's cream strip. --}}
 
-    <header>
-        <x-site-header />
-    </header>
+    <x-site-header />
 
     <main class="w-full flex-1">
         {{ $slot ?? '' }}

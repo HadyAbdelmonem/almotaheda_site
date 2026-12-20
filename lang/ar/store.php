@@ -63,6 +63,7 @@ return [
     'motion_off' => 'متوقفة',
     // Phase 3A: product page and shared components.
     'home' => 'الرئيسية',
+    'catalog' => 'الكتالوج',
     'starts_from' => 'تبدأ من',
     'model_code' => 'كود الموديل',
     'sku' => 'كود المنتج',

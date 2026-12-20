@@ -1069,3 +1069,17 @@ html[data-dark] .ds-resultbar { border-color: #22344a; }
 html[data-dark] .ds-resultbar__count, html[data-dark] .ds-resultbar__sort, html[data-dark] .ds-bar__sort span { color: #9aa7b6; }
 html[data-dark] .ds-bar__btn { background: #c49a45; color: #0b2545; }
 html[data-dark] .ds-bar__sort select { color: #e8eef7; }
+
+/* Brand strip: supplied logos, self-scrolling, sized by height only. */
+.ds-brands__view { overflow: hidden; position: relative; padding: 6px 0 10px; }
+.ds-brands__track { display: flex; align-items: center; gap: 44px; width: max-content; direction: ltr; animation: ds-brand-scroll 34s linear infinite; }
+.ds-brands__view:hover .ds-brands__track { animation-play-state: paused; }
+@keyframes ds-brand-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ds-brand { display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 0 6px; }
+.ds-brand__img { height: 34px; width: auto; max-width: none; object-fit: contain; }
+.ds-brand--plate { background: #fff; border: 1px solid #e5e6e2; border-radius: 6px; padding: 6px 14px; }
+.ds-brand--plate .ds-brand__img { height: 42px; }
+.ds-brand__img--dark { display: none; }
+html[data-dark] .ds-brand__img { display: none; }
+html[data-dark] .ds-brand__img--dark { display: block; }
+@media (prefers-reduced-motion: reduce) { .ds-brands__track { animation: none; flex-wrap: wrap; justify-content: center; width: auto; } }

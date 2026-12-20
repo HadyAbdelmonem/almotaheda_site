@@ -27,7 +27,7 @@
                         // from products whose category has a photo, so the panel
                         // reads as four different products like the design's.
                         $heroPicks = $bestSellers->take(12)
-                            ->filter(fn ($p) => $photo($p) !== null)
+                            ->filter(fn ($p) => $photo($p) !== null && ! in_array(basename($photo($p)), ['wall-socket.webp', 'multimeter.webp'], true))
                             ->unique($photo)
                             ->take(4);
                         if ($heroPicks->count() < 4) {
@@ -39,7 +39,9 @@
                                 ->orderByDesc('id')
                                 ->limit(30)
                                 ->get()
-                                ->filter(fn ($p) => $photo($p) !== null && ! in_array($photo($p), $used, true))
+                                ->filter(fn ($p) => $photo($p) !== null
+                                    && ! in_array($photo($p), $used, true)
+                                    && ! in_array(basename($photo($p)), ['wall-socket.webp', 'multimeter.webp'], true))
                                 ->unique($photo)
                                 ->take(4 - $heroPicks->count());
                             $heroPicks = $heroPicks->concat($spare);
@@ -180,30 +182,34 @@
             </section>
         @endif
 
-        {{-- Brands rail (owner pass, 2026-11-23): Swiper with 5s autoplay
-             at full motion only, looping when there are enough brands;
-             manual swipe always works and autoplay resumes afterwards.
-             M25 (Phase 9B): logos sit on a thin wire rail with a single
-             pulse while visible (E01, ambient + x-live). --}}
-        @if($brands->isNotEmpty())
+        {{-- Brand strip: the supplied logos, scrolling by themselves, each
+             sized by height with its width following. MK's file has a white
+             background baked in, so it sits on a white plate. --}}
+        @php
+            $brandLogos = config('brand-logos', []);
+            $stripBrands = $brands->filter(fn ($b) => isset($brandLogos[strtoupper(trim($b->name))]))->values();
+        @endphp
+        @if($stripBrands->isNotEmpty())
             <section aria-label="{{ __('store.brands') }}">
                 <x-section-title :title="__('store.brands_we_deal_with')"
                                  :href="route('brands.index')" :link-text="__('store.all_brands')" />
                 <x-electric.wire orientation="h" :pulse="true" class="mb-1 opacity-70" />
-                <div class="swiper" data-brands-rail dir="rtl">
-                    <div class="swiper-wrapper">
-                        @foreach($brands as $brand)
-                            <div class="swiper-slide">
+                <div class="ds-brands__view">
+                    <div class="ds-brands__track">
+                        @foreach([0, 1] as $pass)
+                            @foreach($stripBrands as $brand)
+                                @php $files = $brandLogos[strtoupper(trim($brand->name))]; @endphp
                                 <a href="{{ route('brands.show', $brand->slug) }}" wire:navigate
-                                   class="flex min-h-16 w-36 items-center justify-center rounded-xl bg-surface px-4 shadow-sm">
-                                    @php $logo = $brand->getFirstMedia('logo'); @endphp
-                                    @if($logo)
-                                        <img src="{{ $logo->getUrl() }}" alt="{{ $brand->name }}" width="120" height="48" loading="lazy" class="max-h-12 object-contain md:grayscale md:hover:grayscale-0">
-                                    @else
-                                        <span class="font-extrabold text-ink">{{ $brand->name }}</span>
+                                   class="ds-brand {{ strtoupper(trim($brand->name)) === 'MK' ? 'ds-brand--plate' : '' }}"
+                                   @if($pass === 1) aria-hidden="true" tabindex="-1" @endif>
+                                    <img src="{{ asset('img/brands/'.$files['light']) }}" alt="{{ $pass === 0 ? $brand->name : '' }}"
+                                         class="ds-brand__img" loading="lazy" decoding="async">
+                                    @if(! empty($files['dark']))
+                                        <img src="{{ asset('img/brands/'.$files['dark']) }}" alt=""
+                                             class="ds-brand__img ds-brand__img--dark" loading="lazy" decoding="async">
                                     @endif
                                 </a>
-                            </div>
+                            @endforeach
                         @endforeach
                     </div>
                 </div>

@@ -755,17 +755,8 @@ html[data-dark] [data-site-footer] { background: #0d1927; }
 .ds-hero__btn--gold:hover { background: #d8ab52; }
 .ds-hero__btn--line { border: 1px solid rgba(255, 255, 255, .55); color: #fff; }
 .ds-hero__btn--line:hover { background: rgba(255, 255, 255, .12); }
-.ds-hero__panel { position: absolute; left: 44px; top: 50%; transform: translateY(-50%); width: 352px;
-    height: 352px; padding: 22px; border-radius: 4px; background: #fff; box-shadow: 0 20px 44px rgba(10, 26, 49, .22);
-    display: flex; flex-direction: column; }
-.ds-hero__tag { margin-bottom: 12px; font-size: 11px; font-weight: 700; letter-spacing: .2px; color: #0e2340; }
-.ds-hero__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: 1; }
-.ds-hero__grid a { display: flex; align-items: center; justify-content: center; min-height: 0; min-width: 0; padding: 10px;
-    background: #fafaf8; border: 1px solid #e5e6e2; overflow: hidden; }
-.ds-hero__grid img { width: 100%; height: 100%; object-fit: contain; }
 @media (max-width: 1199px) { .ds-hero { height: auto; min-height: 560px; } .ds-hero__in { align-items: flex-start; padding-block: 64px; } .ds-hero__copy { width: 56%; } .ds-hero h1 { font-size: 44px; letter-spacing: -1.1px; } }
 @media (max-width: 1023px) {
-    .ds-hero__panel { display: none; }
     .ds-hero { min-height: 0; } .ds-hero__in { padding-block: 48px; align-items: flex-start; }
     .ds-hero__copy { width: 100%; }
     .ds-hero h1 { font-size: 36px; letter-spacing: -.9px; }
@@ -792,14 +783,10 @@ html[data-dark] .ds-stats { background: #111d2b; border-color: #22344a; }
 html[data-dark] .ds-stat { border-color: #22344a; }
 html[data-dark] .ds-stat b { color: #e8eef7; }
 html[data-dark] .ds-stat span { color: #9aa7b6; }
-html[data-dark] .ds-hero__panel { background: #111d2b; }
-html[data-dark] .ds-hero__tag { color: #e8eef7; }
-html[data-dark] .ds-hero__grid a { background: #0b1420; border-color: #22344a; }
 /* Neutral placeholder: one surface for every tile, so a row of them reads as
    a system rather than four colours. */
 .ph-neutral { background: #f6f6f3; color: #0e2340; }
 html[data-dark] .ph-neutral { background: #0b1420; color: #dfe7f1; }
-.ds-hero__grid a { border-radius: 10px; }
 
 /* ── Category tiles and brand index (roadmap 2.3, 2.6) ──────────────────── */
 .ds-cats__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }

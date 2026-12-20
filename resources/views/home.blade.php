@@ -15,61 +15,6 @@
                 </div>
             </div>
         </div>
-        @if($bestSellers->isNotEmpty())
-            <aside class="ds-hero__panel">
-                <span class="ds-hero__tag">مختارات الصفا</span>
-                <div class="ds-hero__grid">
-                    {{-- Four picks, one per stand-in photo, so the panel reads as
-                         four different products rather than four of the same. --}}
-                    @php
-                        $photo = fn ($p) => \App\Support\ProductDisplay::categoryPhotoUrl($p?->category);
-                        // The panel reads as one set: light, plain-background product
-                        // shots first, and four different ones. Pool is the products
-                        // the page already has; no extra query.
-                        $heroBanned = ['wall-socket.webp', 'multimeter.webp', 'bug-zapper.webp', 'industrial-fan.webp', 'exhaust-fan.webp', 'cutting-disc.webp'];
-                        $heroPrefer = ['circuit-breaker.webp', 'socket-and-switch.webp', 'light-switch.webp', 'led-bulb.webp', 'led-ceiling-light.webp', 'distribution-board.webp', 'drill.webp'];
-                        $heroRank = function ($p) use ($photo, $heroPrefer) {
-                            $file = basename((string) $photo($p));
-                            $i = array_search($file, $heroPrefer, true);
-
-                            return $i === false ? 99 : $i;
-                        };
-                        $heroPool = $bestSellers->concat($newArrivals ?? collect())->unique('id')
-                            ->filter(fn ($p) => $photo($p) !== null && ! in_array(basename($photo($p)), $heroBanned, true));
-                        $heroPicks = $heroPool->sortBy($heroRank)->unique($photo)->take(4);
-                        if ($heroPicks->count() < 4) {
-                            // One query, only when the page's own products cannot
-                            // fill the panel with four light shots.
-                            $prefCats = collect(config('category-photos', []))
-                                ->filter(fn ($file) => in_array($file, $heroPrefer, true))
-                                ->keys()->all();
-                            $extra = \App\Models\Product::query()
-                                ->where('is_active', true)
-                                ->whereHas('category', fn ($q) => $q->whereIn('name', $prefCats))
-                                ->orderByDesc('id')
-                                ->limit(60)
-                                ->get()
-                                ->filter(fn ($p) => $photo($p) !== null && ! in_array(basename($photo($p)), $heroBanned, true))
-                                ->reject(fn ($p) => $heroPicks->contains('id', $p->id))
-                                ->sortBy($heroRank)
-                                ->unique($photo)
-                                ->take(4 - $heroPicks->count());
-                            $heroPicks = $heroPicks->concat($extra);
-                        }
-                    @endphp
-                    @foreach($heroPicks as $pick)
-                        @php $pickImg = \App\Support\ProductDisplay::primaryImageUrl($pick, 'thumb'); @endphp
-                        <a href="{{ route('products.show', $pick->slug) }}" wire:navigate aria-label="{{ $pick->name }}">
-                            @if($pickImg)
-                                <img src="{{ $pickImg }}" alt="{{ $pick->name }}" width="160" height="160" loading="eager">
-                            @else
-                                <x-placeholder-image :product="$pick" tone="neutral" class="h-full w-full rounded-[10px]" />
-                            @endif
-                        </a>
-                    @endforeach
-                </div>
-            </aside>
-        @endif
     </section>
     @if(($stats['products'] ?? 0) > 0)
         <section class="ds-stats">

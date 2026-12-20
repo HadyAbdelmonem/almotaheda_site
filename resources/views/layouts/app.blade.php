@@ -17,7 +17,7 @@
     <meta property="og:type" content="{{ $ogType ?? 'website' }}">
     <meta property="og:url" content="{{ $canonicalUrl }}">
     <meta property="og:locale" content="ar_EG">
-    @php $ogImageUrl = $ogImage ?? store_logo_url(); @endphp
+    @php $ogImageUrl = $ogImage ?? url('/branding/og-card.png'); @endphp
     <meta property="og:image" content="{{ $ogImageUrl }}">
     <meta name="twitter:image" content="{{ $ogImageUrl }}">
     <meta name="twitter:card" content="summary_large_image">

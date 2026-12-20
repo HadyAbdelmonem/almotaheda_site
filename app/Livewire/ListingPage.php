@@ -63,7 +63,14 @@ class ListingPage extends Component
         $this->mode = $mode;
         $this->slug = $slug;
         if ($mode === 'search') {
-            $this->searchQuery = (string) request()->query('q', $slug);
+            // The search route has no slug segment: read the query string
+            // only. A missing query means there is nothing to search for, so
+            // serve the whole catalogue instead of a dead end.
+            $this->slug = '';
+            $this->searchQuery = trim((string) request()->query('q', ''));
+            if ($this->searchQuery === '') {
+                $this->mode = 'all';
+            }
         }
     }
 

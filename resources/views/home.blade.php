@@ -10,7 +10,7 @@
                 <h1>كهرباء تُبنى صح<br>من أول سلك</h1>
                 <p class="ds-hero__lede">أسلاك وقواطع وإنارة وعدد — بالماركة والكود والمواصفة، من معرض واحد في القاهرة.</p>
                 <div class="ds-hero__cta">
-                    <a class="ds-hero__btn ds-hero__btn--gold" href="{{ url('/search') }}" wire:navigate>تصفح الكتالوج</a>
+                    <a class="ds-hero__btn ds-hero__btn--gold" href="{{ route('products.index') }}" wire:navigate>تصفح الكتالوج</a>
                     @if($wa)<a class="ds-hero__btn ds-hero__btn--line" href="https://wa.me/{{ $wa }}">اتكلم مع الفريق</a>@endif
                 </div>
             </div>
@@ -167,7 +167,7 @@
         @if($categories->isNotEmpty())
             <section aria-label="{{ __('store.all_categories') }}">
                 <x-section-title :title="__('store.shop_by_category')"
-                                 :href="url('/search')" :link-text="__('store.all_categories')" />
+                                 :href="route('products.index')" :link-text="__('store.all_categories')" />
                 <div class="ds-cats__grid" x-reveal.stagger>
                     @foreach($categories as $category)
                         @php $catPhoto = $category->getFirstMediaUrl('image'); @endphp
@@ -283,7 +283,7 @@
             <div class="ds-band__in" data-reveal>
                 <h2>إضاءة تفرّق في بيتك</h2>
                 <p>لمبات LED موفرة، أباجورات وإنارة ديكور بأحسن الأسعار، مع توصيل لحد الباب.</p>
-                <a href="{{ url('/search') }}" wire:navigate class="ds-band__btn">شوف العروض</a>
+                <a href="{{ route('products.index') }}" wire:navigate class="ds-band__btn">شوف العروض</a>
             </div>
         </section>
 

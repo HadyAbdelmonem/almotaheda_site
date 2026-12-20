@@ -71,7 +71,7 @@
     <nav class="relative z-30 hidden bg-ds-navy lg:block" aria-label="{{ __('store.all_categories') }}">
         <div class="mx-auto flex max-w-7xl items-stretch px-6">
             <button type="button"
-                    class="flex min-h-11 items-center gap-2 bg-ds-gold px-4 font-extrabold text-white"
+                    class="flex min-h-11 items-center gap-2 bg-ds-gold px-4 font-extrabold text-[#0b2545]"
                     x-on:mouseenter="clearTimeout(megaTimer); megaTimer = setTimeout(() => megaOpen = true, 120)"
                     x-on:mouseleave="clearTimeout(megaTimer); megaTimer = setTimeout(() => megaOpen = false, 120)"
                     x-on:click="megaOpen = !megaOpen" x-bind:aria-expanded="megaOpen.toString()">

@@ -30,7 +30,9 @@ function initHero(root) {
     // the hero kept it frozen for the whole visit, which read as "the
     // images never move". It advances every 10s, period; the visible
     // pause/play button remains for anyone who wants it stopped.
-    const autoplay = autoplayAllowed()
+    // One banner is a still image: no timer to run and nothing to pause.
+    const single = root.querySelectorAll('.swiper-slide').length <= 1;
+    const autoplay = !single && autoplayAllowed()
         ? { delay: 10000, disableOnInteraction: false }
         : false;
     const swiper = new Swiper(root.querySelector('[data-hero-main]'), {
@@ -102,3 +104,12 @@ window.addEventListener('load', () => {
 
 document.addEventListener('DOMContentLoaded', initHome);
 document.addEventListener('livewire:navigated', initHome);
+
+// This module is imported dynamically, so on a fast page its chunk can
+// resolve AFTER DOMContentLoaded has already fired - the listener above then
+// never runs and the hero/brands sliders stay uninitialised (seen on the live
+// host: data-hero-init never set, banners stacked instead of sliding).
+// Run once straight away when the document is already parsed.
+if (document.readyState !== 'loading') {
+    initHome();
+}

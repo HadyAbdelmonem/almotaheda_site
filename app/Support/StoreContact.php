@@ -96,6 +96,26 @@ final class StoreContact
         return ltrim(self::tel(), '+');
     }
 
+    /**
+     * Replace the {phone}, {tel} and {whatsapp} tokens in owner-written text
+     * (CMS pages, settings prose) with the live numbers, so a number typed
+     * once in a page body still follows the store settings.
+     */
+    public static function tokens(?string $text): string
+    {
+        $text = (string) $text;
+
+        if (! str_contains($text, '{')) {
+            return $text;
+        }
+
+        return str_replace(
+            ['{phone}', '{tel}', '{whatsapp}'],
+            [self::phone(), self::tel(), self::whatsapp()],
+            $text,
+        );
+    }
+
     /** Ready-made wa.me URL, with the message pre-filled when given. */
     public static function whatsappUrl(?string $message = null): string
     {

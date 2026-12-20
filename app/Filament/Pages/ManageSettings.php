@@ -61,6 +61,14 @@ class ManageSettings extends Page
         foreach (self::KEYS as $key) {
             $values[$key] = setting($key, $this->defaultFor($key));
         }
+
+        // The displayed phone numbers are the store's own, so the field opens
+        // on a real number even when the setting was saved empty: the default
+        // lives here, in the settings form, not only in the code that renders
+        // the header.
+        if (blank($values['phones'] ?? null)) {
+            $values['phones'] = $this->defaultFor('phones');
+        }
         $this->form->fill($values);
     }
 
@@ -75,7 +83,8 @@ class ManageSettings extends Page
             'demo_notice_enabled' => true,
             'motion_level' => 'full',
             'catalog_filter_max_options' => 12,
-            'phones', 'social_links' => [],
+            'phones' => [\App\Support\StoreContact::DEFAULT_PHONE],
+            'social_links' => [],
             'why_us_blocks' => [],
             default => '',
         };
@@ -104,8 +113,10 @@ class ManageSettings extends Page
                     ]),
                     Tab::make('التواصل')->schema([
                         TextInput::make('whatsapp_number')->label('رقم واتساب (بصيغة دولية، أرقام فقط)')
-                            ->helperText('مثال: 201001234567 — اتركه فارغًا لإخفاء أزرار واتساب.'),
-                        TagsInput::make('phones')->label('أرقام التليفونات المعروضة'),
+                            ->helperText('مثال: 201001234567 — اتركه فارغًا لإخفاء أزرار واتساب. ده رقم الواتساب بس: مش بيغيّر الرقم اللي في الهيدر والفوتر.'),
+                        TagsInput::make('phones')
+                            ->label('أرقام التليفونات المعروضة')
+                            ->helperText('الرقم اللي يظهر في الهيدر والفوتر وفي لينك الاتصال. أول رقم هو اللي يظهر في الشريط العلوي، وكل الأرقام تظهر في الفوتر. لو سيبته فاضي، الموقع يستخدم رقم الواتساب، ولو ده كمان فاضي يستخدم الرقم الافتراضي.'),
                         Textarea::make('map_embed')->label('كود تضمين الخريطة'),
                         KeyValue::make('social_links')->label('روابط التواصل الاجتماعي')
                             ->keyLabel('المنصة')->valueLabel('الرابط'),

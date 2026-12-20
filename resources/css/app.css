@@ -543,7 +543,12 @@ html[data-motion-owner="off"] .ds-strip__half:not(:first-child) { display: none;
     .ds-burger { display: none; }
     .ds-ico { min-width: 34px; min-height: 34px; border-radius: 8px; }
 }
-.ds-count { display: inline-flex; align-items: center; justify-content: center; min-width: 17px; height: 16px; padding: 0 5px; border-radius: 2px; background: #c49a45; color: #fff; font-size: 10px; font-weight: 700; line-height: 1; }
+/* The count sits on the icon's corner as a small round badge with a ring in
+   the bar's own colour, so the glyph underneath stays whole and readable. */
+.ds-count { position: absolute; top: -4px; inset-inline-end: -5px; display: inline-flex; align-items: center; justify-content: center;
+    min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: #c49a45; color: #fff;
+    font-size: 10px; font-weight: 700; line-height: 1; box-shadow: 0 0 0 2px #fff; }
+html[data-dark] .ds-count { box-shadow: 0 0 0 2px #111d2b; }
 .ds-cats { position: relative; background: #fff; border-bottom: 1px solid #e5e6e2; }
 .ds-cats__in { display: flex; align-items: center; gap: 2px; height: 48px; max-width: 1240px; margin-inline: auto; padding-inline: 24px; }
 .ds-cats__a { display: flex; align-items: center; height: 48px; padding: 0 11px; font-size: 13.5px; font-weight: 600; color: #0e2340; white-space: nowrap; }
@@ -595,9 +600,11 @@ html[data-dark] .ds-searchwrap.is-open { background: #111d2b; }
     .ds-burger { order: 1; }
     .ds-lock { order: 2; margin-inline-start: 0; margin-inline-end: auto; }
     .ds-ico { order: 3; }
-    .ds-ico, .ds-burger { min-width: 36px; min-height: 36px; }
-    /* Badges go back to a corner dot so five icons and the logo fit one row. */
-    .ds-count { position: absolute; top: -3px; inset-inline-end: -7px; min-width: 15px; height: 15px; padding: 0 4px; font-size: 9px; }
+    .ds-ico, .ds-burger { min-width: 34px; min-height: 34px; }
+    /* Five icons, the logo and the menu in one 390px row: 18px glyphs in a
+       34px target, and the count shrinks to a corner dot. */
+    .ds-ico svg { width: 18px; height: 18px; }
+    .ds-count { min-width: 14px; height: 14px; padding: 0 3px; font-size: 9px; top: -3px; inset-inline-end: -4px; }
     .ds-lock__img { width: 26px; height: 26px; }
     .ds-lock__txt b { font-size: 15px; }
     .ds-lock__txt i { font-size: 6px; letter-spacing: 1.4px; margin-top: 3px; }

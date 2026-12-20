@@ -141,8 +141,11 @@
              sized by height with its width following. MK's file has a white
              background baked in, so it sits on a white plate. --}}
         @php
+            // The strip follows the admin: any active brand with an uploaded
+            // logo shows here, in the admin's own order. Brands that shipped
+            // with a logo file keep it until one is uploaded.
             $brandLogos = config('brand-logos', []);
-            $stripBrands = $brands->filter(fn ($b) => isset($brandLogos[strtoupper(trim($b->name))]))->values();
+            $stripBrands = $brands->filter(fn ($b) => $b->hasMedia('logo') || isset($brandLogos[strtoupper(trim($b->name))]))->values();
         @endphp
         @if($stripBrands->isNotEmpty())
             <section aria-label="{{ __('store.brands') }}">
@@ -153,14 +156,19 @@
                     <div class="ds-brands__track">
                         @foreach([0, 1, 2, 3] as $pass)
                             @foreach($stripBrands as $brand)
-                                @php $files = $brandLogos[strtoupper(trim($brand->name))]; @endphp
+                                @php
+                                    $files = $brandLogos[strtoupper(trim($brand->name))] ?? [];
+                                    $uploaded = $brand->hasMedia('logo') ? $brand->getFirstMediaUrl('logo') : null;
+                                    $logoUrl = $uploaded ?: asset('img/brands/'.$files['light']);
+                                    $darkUrl = (! $uploaded && ! empty($files['dark'])) ? asset('img/brands/'.$files['dark']) : null;
+                                @endphp
                                 <a href="{{ route('brands.show', $brand->slug) }}" wire:navigate
-                                   class="ds-brand {{ strtoupper(trim($brand->name)) === 'MK' ? 'ds-brand--plate' : '' }} {{ ! empty($files['dark']) ? 'ds-brand--swap' : '' }}"
+                                   class="ds-brand {{ strtoupper(trim($brand->name)) === 'MK' ? 'ds-brand--plate' : '' }} {{ $darkUrl ? 'ds-brand--swap' : '' }}"
                                    @if($pass > 1) aria-hidden="true" tabindex="-1" @endif>
-                                    <img src="{{ asset('img/brands/'.$files['light']) }}" alt="{{ $pass === 0 ? $brand->name : '' }}"
+                                    <img src="{{ $logoUrl }}" alt="{{ $pass === 0 ? $brand->name : '' }}"
                                          class="ds-brand__img" loading="eager" decoding="async">
-                                    @if(! empty($files['dark']))
-                                        <img src="{{ asset('img/brands/'.$files['dark']) }}" alt=""
+                                    @if($darkUrl)
+                                        <img src="{{ $darkUrl }}" alt=""
                                              class="ds-brand__img ds-brand__img--dark" loading="eager" decoding="async">
                                     @endif
                                 </a>

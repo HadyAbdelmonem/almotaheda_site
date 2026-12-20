@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Brands\Tables;
 
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\IconColumn;
@@ -44,6 +45,7 @@ class BrandsTable
             ])
             ->recordActions([
                 EditAction::make(),
+                DeleteAction::make()->label('حذف'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

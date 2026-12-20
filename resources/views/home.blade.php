@@ -227,12 +227,12 @@
             </div>
         </section>
 
-        <section class="relative overflow-hidden rounded-xl bg-ink p-6 text-white md:p-10" aria-label="{{ __('store.wholesale_title') }}">
-            <x-electric.circuit variant="banner" :pulses="3" class="absolute inset-0 opacity-70" />
-            <div class="relative max-w-xl">
-                <h2 class="text-2xl font-extrabold">{{ __('store.wholesale_banner_title') }}</h2>
-                <p class="mt-2 leading-8 text-white/80">{{ __('store.wholesale_banner_text') }}</p>
-                <div class="mt-5 flex flex-wrap gap-3">
+        <section class="ds-wholesale" aria-label="{{ __('store.wholesale_title') }}">
+            <x-electric.circuit variant="banner" :pulses="3" class="absolute inset-0 opacity-20" />
+            <div class="ds-wholesale__in">
+                <h2>{{ __('store.wholesale_banner_title') }}</h2>
+                <p>{{ __('store.wholesale_banner_text') }}</p>
+                <div class="ds-wholesale__cta">
                     <x-btn :href="url('/wholesale')">{{ __('store.send_request') }}</x-btn>
                     <x-whatsapp-button :message="__('store.whatsapp_wholesale_message')" :label="__('store.order_via_whatsapp')" />
                 </div>

@@ -831,3 +831,20 @@ html[data-dark] .ds-feat p { color: #9aa7b6; }
 .ds-slider__slide--plain { aspect-ratio: auto; min-height: 220px; align-items: center; }
 .ds-slider__slide--plain::after { background: linear-gradient(100deg, rgba(6, 17, 33, .96), rgba(6, 17, 33, .72)); }
 @media (max-width: 767px) { .ds-slider__slide--plain { min-height: 168px; } }
+
+/* ── Wholesale banner (roadmap 2.7) ──────────────────────────────────────── */
+.ds-wholesale { position: relative; overflow: hidden; border-radius: 4px; background: #0a1a31;
+    border: 1px solid rgba(255, 255, 255, .08); padding: 40px 44px; color: #fff; }
+.ds-wholesale__in { position: relative; z-index: 2; max-width: 640px; }
+.ds-wholesale h2 { margin: 0; font-size: 30px; font-weight: 800; line-height: 1.35; letter-spacing: -.6px; color: #fff; }
+.ds-wholesale p { margin: 10px 0 0; font-size: 15px; line-height: 1.9; color: #b9c4d2; }
+.ds-wholesale__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.ds-wholesale__cta a, .ds-wholesale__cta button { border-radius: 2px; }
+@media (max-width: 767px) {
+    .ds-wholesale { padding: 26px 22px; }
+    .ds-wholesale h2 { font-size: 22px; letter-spacing: -.3px; }
+    .ds-wholesale p { font-size: 13.5px; line-height: 1.85; }
+}
+/* The circuit decoration sits behind the wholesale copy; keep it quiet so a
+   pulse never lands under a word. */
+.ds-wholesale .ambient { opacity: .18; }

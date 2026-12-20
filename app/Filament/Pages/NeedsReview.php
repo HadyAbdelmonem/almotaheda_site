@@ -112,7 +112,11 @@ class NeedsReview extends Page implements HasTable
                         };
                     })
                     ->badge()
-                    ->color(fn (string $state): string => str_contains($state, 'و') ? 'danger' : 'warning'),
+                    ->color(fn (string $state): string => match ($state) {
+                        'بدون صورة وبدون مخزون' => 'danger',
+                        'بدون صورة' => 'warning',
+                        default => 'gray',
+                    }),
             ])
             ->filters([
                 SelectFilter::make('problem')

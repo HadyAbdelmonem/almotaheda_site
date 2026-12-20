@@ -58,20 +58,23 @@ class ProductsTable
                 IconColumn::make('is_active')
                     ->label('مفعّل')
                     ->boolean(),
-                TextColumn::make('dukkonos_source')
-                    ->label('المصدر')
-                    ->badge()
-                    ->formatStateUsing(fn ($state, Product $record): string => $state
-                        ? ($record->is_active ? 'DukkanOS · منشور' : 'DukkanOS · مسودة')
-                        : '—')
-                    ->color(fn ($state, Product $record): string => $state
-                        ? ($record->is_active ? 'info' : 'warning')
-                        : 'gray'),
-                TextColumn::make('stock_owner')
-                    ->label('ملكية المخزون')
-                    ->badge()
-                    ->formatStateUsing(fn ($state): string => (string) $state === 'dukkonos' ? 'دفتر المحل' : 'الموقع')
-                    ->color(fn ($state): string => (string) $state === 'dukkonos' ? 'info' : 'success'),
+                // Phase 12: DukkanOS plumbing. Hidden on purpose until the sale push
+                // exists — a shop owner looking at his catalogue should see the
+                // catalogue, not the sync. The data stays on the model.
+    //                 TextColumn::make('dukkonos_source')
+    //                     ->label('المصدر')
+    //                     ->badge()
+    //                     ->formatStateUsing(fn ($state, Product $record): string => $state
+    //                         ? ($record->is_active ? 'DukkanOS · منشور' : 'DukkanOS · مسودة')
+    //                         : '—')
+    //                     ->color(fn ($state, Product $record): string => $state
+    //                         ? ($record->is_active ? 'info' : 'warning')
+    //                         : 'gray'),
+    //                 TextColumn::make('stock_owner')
+    //                     ->label('ملكية المخزون')
+    //                     ->badge()
+    //                     ->formatStateUsing(fn ($state): string => (string) $state === 'dukkonos' ? 'دفتر المحل' : 'الموقع')
+    //                     ->color(fn ($state): string => (string) $state === 'dukkonos' ? 'info' : 'success'),
                 IconColumn::make('is_featured')
                     ->label('مميز')
                     ->boolean(),
@@ -84,9 +87,7 @@ class ProductsTable
                     ->label('الماركة')
                     ->relationship('brand', 'name'),
                 TernaryFilter::make('is_active')->label('مفعّل'),
-                Filter::make('bridge_draft')
-                    ->label('وارد من DukkanOS ولم يُنشر')
-                    ->query(fn (Builder $query) => $query->where('dukkonos_source', true)->where('is_active', false)),
+                // Phase 12: the DukkanOS import filter hides with its columns.
                 Filter::make('low_stock')
                     ->label('مخزون منخفض')
                     ->query(function (Builder $query) {

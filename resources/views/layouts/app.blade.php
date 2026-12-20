@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @isset($robots)<meta name="robots" content="{{ $robots }}">@endisset
-    @isset($canonical)<link rel="canonical" href="{{ $canonical }}">@endisset
+    @php $canonicalUrl = $canonical ?? url()->current(); @endphp
+    <link rel="canonical" href="{{ $canonicalUrl }}">
     <title>{{ ($title ?? null) ? $title.($titleSuffix ?? '') : setting('store_name', __('store.name')) }}</title>
     {{-- SEO (spec §9): per-page meta description with a store fallback,
          Open Graph / Twitter cards, and owner-configured verification
@@ -14,9 +15,11 @@
     <meta property="og:title" content="{{ $title ?? setting('store_name', __('store.name')) }}">
     <meta property="og:description" content="{{ $metaDescription ?? (setting('store_name', __('store.name')).' — '.__('store.tagline')) }}">
     <meta property="og:type" content="{{ $ogType ?? 'website' }}">
-    <meta property="og:url" content="{{ $canonical ?? url()->current() }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
     <meta property="og:locale" content="ar_EG">
-    @isset($ogImage)<meta property="og:image" content="{{ $ogImage }}">@endisset
+    @php $ogImageUrl = $ogImage ?? store_logo_url(); @endphp
+    <meta property="og:image" content="{{ $ogImageUrl }}">
+    <meta name="twitter:image" content="{{ $ogImageUrl }}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $title ?? setting('store_name', __('store.name')) }}">
     <meta name="twitter:description" content="{{ $metaDescription ?? (setting('store_name', __('store.name')).' — '.__('store.tagline')) }}">

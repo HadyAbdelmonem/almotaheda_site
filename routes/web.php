@@ -35,6 +35,10 @@ Route::get('/_ui', function () {
 
 Route::get('/products', ListingPage::class)->defaults('mode', 'all')->name('products.index');
 Route::get('/compare', [\App\Http\Controllers\CompareController::class, 'index'])->name('compare');
+// Old links and bookmarks pointed at the account-scoped path while the
+// compare page did not exist. It lands on the real page now, for guests and
+// signed-in customers alike (the list is a cookie, not an account record).
+Route::redirect('/account/compare', '/compare', 301);
 Route::get('/products/{slug}', ProductPage::class)->name('products.show');
 
 Route::get('/categories/{slug}', ListingPage::class)->defaults('mode', 'category')->name('categories.show');

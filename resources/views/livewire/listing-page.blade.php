@@ -5,15 +5,14 @@
     ])" />
 
     <h1 class="mt-3 text-[28px] font-extrabold leading-[1.35] text-ink">{{ $title }}</h1>
-    <p class="mt-1 text-sm text-muted">{{ __('store.products_count', ['count' => $products->total()]) }}</p>
 
     {{-- Mobile filter/sort bar (sticky under the header, §6.3) --}}
-    <div class="sticky top-16 z-30 mt-4 flex gap-2 lg:hidden" x-data>
-        <button type="button" class="min-h-11 flex-1 rounded-lg bg-ink font-bold text-white"
+    <div class="ds-bar sticky top-16 z-30 mt-4 flex gap-2 lg:hidden" x-data>
+        <button type="button" class="ds-bar__btn"
                 x-on:click="document.getElementById('filter-sheet').showModal()">
             {{ __('store.filters') }}
         </button>
-        <label class="flex min-h-11 flex-1 items-center gap-2 rounded-lg bg-surface px-3 shadow-sm">
+        <label class="ds-bar__sort">
             <span class="font-bold">{{ __('store.sort') }}</span>
             <select wire:model.live="sort" class="ui-select min-h-11 w-full bg-transparent font-semibold" aria-label="{{ __('store.sort') }}">
                 <option value="latest">{{ __('store.sort_latest') }}</option>
@@ -25,13 +24,24 @@
     </div>
 
     <div class="mt-4 grid gap-6 lg:grid-cols-[260px_1fr]">
-        {{-- Desktop sidebar --}}
-        <aside class="hidden rounded-xl bg-surface p-4 shadow-sm lg:block self-start">
-            <div class="mb-4 flex items-center justify-between">
-                <h2 class="font-extrabold text-ink">{{ __('store.filters') }}</h2>
-                <label class="flex items-center gap-2 text-sm">
-                    <span class="font-bold">{{ __('store.sort') }}</span>
-                    <select wire:model.live="sort" class="ui-select min-h-11 rounded-lg border border-wire-dark/30 px-2 font-semibold" aria-label="{{ __('store.sort') }}">
+        {{-- Desktop sidebar (roadmap 3.1): the same filters, on the new surface. --}}
+        <aside class="ds-filter hidden lg:block self-start">
+            <div class="ds-filter__head">
+                <h2>{{ __('store.filters') }}</h2>
+                @if($hasActiveFilters)
+                    <button type="button" wire:click="clearFilters" class="ds-filter__clear">{{ __('store.clear_filters') }}</button>
+                @endif
+            </div>
+            @include('livewire.partials.listing-filters', ['prefix' => 'd'])
+        </aside>
+
+        {{-- Results. M34: the grid dims and shows skeletons while loading. --}}
+        <section class="relative" wire:loading.class="opacity-50" wire:target="brandIds,priceMin,priceMax,inStock,sort,attr,childId,page">
+            <div class="ds-resultbar">
+                <p class="ds-resultbar__count">{{ __('store.products_count', ['count' => $products->total()]) }}</p>
+                <label class="ds-resultbar__sort">
+                    <span>{{ __('store.sort') }}</span>
+                    <select wire:model.live="sort" aria-label="{{ __('store.sort') }}">
                         <option value="latest">{{ __('store.sort_latest') }}</option>
                         <option value="price_asc">{{ __('store.sort_price_asc') }}</option>
                         <option value="price_desc">{{ __('store.sort_price_desc') }}</option>
@@ -39,11 +49,6 @@
                     </select>
                 </label>
             </div>
-            @include('livewire.partials.listing-filters', ['prefix' => 'd'])
-        </aside>
-
-        {{-- Results. M34: the grid dims and shows skeletons while loading. --}}
-        <section class="relative" wire:loading.class="opacity-50" wire:target="brandIds,priceMin,priceMax,inStock,sort,attr,childId,page">
             <div wire:loading wire:target="brandIds,priceMin,priceMax,inStock,sort,attr,childId,page"
                  class="pointer-events-none absolute inset-0 z-10 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4" aria-hidden="true">
                 @for($i = 0; $i < 4; $i++)

@@ -3,18 +3,18 @@
      component's #[Url] properties. $prefix keeps element ids unique. --}}
 @props(['prefix' => 'f'])
 
-<div class="space-y-6">
+<div class="ds-filter__body">
     @if($mode === 'category' && $category && $category->children->where('is_active', true)->isNotEmpty())
         <fieldset>
-            <legend class="mb-2 font-bold text-ink">{{ __('store.all_categories') }}</legend>
+            <legend class="ds-filter__legend">{{ __('store.all_categories') }}</legend>
             <div class="flex flex-wrap gap-2" data-auto-animate>
                 <button type="button" wire:click="$set('childId', null)"
-                        class="min-h-11 rounded-full border px-4 font-semibold {{ $childId === null ? 'border-primary bg-primary/15' : 'border-wire-dark/30' }}">
+                        class="ds-chip {{ $childId === null ? 'ds-chip--on' : '' }}">
                     {{ $category->name }}
                 </button>
                 @foreach($category->children->where('is_active', true) as $child)
                     <button type="button" wire:click="$set('childId', {{ $child->id }})"
-                            class="min-h-11 rounded-full border px-4 font-semibold {{ $childId === $child->id ? 'border-primary bg-primary/15' : 'border-wire-dark/30' }}">
+                            class="ds-chip {{ $childId === $child->id ? 'ds-chip--on' : '' }}">
                         {{ $child->name }}
                     </button>
                 @endforeach
@@ -24,10 +24,10 @@
 
     @if($availableBrands->isNotEmpty() && $mode !== 'brand')
         <fieldset>
-            <legend class="mb-2 font-bold text-ink">{{ __('store.brands') }}</legend>
+            <legend class="ds-filter__legend">{{ __('store.brands') }}</legend>
             <div class="space-y-1">
                 @foreach($availableBrands as $availableBrand)
-                    <label class="flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
+                    <label class="ds-filter__opt">
                         <input type="checkbox" value="{{ $availableBrand->id }}" wire:model.live="brandIds" class="h-5 w-5 accent-[#E0A800]">
                         {{ $availableBrand->name }}
                     </label>
@@ -37,15 +37,15 @@
     @endif
 
     <fieldset>
-        <legend class="mb-2 font-bold text-ink">{{ __('store.price_range') }}</legend>
+        <legend class="ds-filter__legend">{{ __('store.price_range') }}</legend>
         <div class="flex items-center gap-2">
             <label class="sr-only" for="{{ $prefix }}-min">{{ __('store.price_from') }}</label>
             <input id="{{ $prefix }}-min" type="number" min="0" wire:model.live.debounce.500ms="priceMin"
-                   placeholder="{{ __('store.price_from') }}" class="min-h-11 w-full rounded-lg border border-wire-dark/30 px-3 tabular-nums">
+                   placeholder="{{ __('store.price_from') }}" class="ds-filter__num">
             <span aria-hidden="true">—</span>
             <label class="sr-only" for="{{ $prefix }}-max">{{ __('store.price_to') }}</label>
             <input id="{{ $prefix }}-max" type="number" min="0" wire:model.live.debounce.500ms="priceMax"
-                   placeholder="{{ __('store.price_to') }}" class="min-h-11 w-full rounded-lg border border-wire-dark/30 px-3 tabular-nums">
+                   placeholder="{{ __('store.price_to') }}" class="ds-filter__num">
         </div>
         @if($priceBounds['min'] !== null)
             <p class="mt-1 text-xs text-muted tabular-nums">{{ \App\Support\Money::format((string) $priceBounds['min']) }} — {{ \App\Support\Money::format((string) $priceBounds['max']) }}</p>
@@ -68,18 +68,18 @@
 
     @foreach($attrOptions as $key => $option)
         <fieldset>
-            <legend class="mb-2 font-bold text-ink">
+            <legend class="ds-filter__legend">
                 {{ $option['attribute']->name_ar }}@if($option['attribute']->unit_label) <span class="text-sm text-muted">({{ $option['attribute']->unit_label }})</span>@endif
             </legend>
             <div class="flex flex-wrap gap-2" data-auto-animate>
                 <button type="button" wire:click="setAttr('{{ $key }}', '')"
-                        class="min-h-11 rounded-full border px-4 font-semibold {{ !isset($attr[$key]) ? 'border-primary bg-primary/15' : 'border-wire-dark/30' }}">
+                        class="ds-chip {{ !isset($attr[$key]) ? 'ds-chip--on' : '' }}">
                     {{ __('store.view_all') }}
                 </button>
                 @foreach($option['values'] as $value)
                     <button type="button" wire:click="setAttr('{{ $key }}', '{{ $value }}')"
                             aria-pressed="{{ ($attr[$key] ?? null) === $value ? 'true' : 'false' }}"
-                            class="min-h-11 rounded-full border px-4 font-semibold {{ ($attr[$key] ?? null) === $value ? 'border-primary bg-primary/15' : 'border-wire-dark/30' }}">
+                            class="ds-chip {{ ($attr[$key] ?? null) === $value ? 'ds-chip--on' : '' }}">
                         {{ $option['labels'][$value] }}
                     </button>
                 @endforeach

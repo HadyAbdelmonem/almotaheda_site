@@ -928,3 +928,49 @@ html[data-dark] .ds-serve__card p, html[data-dark] .ds-serve__line { color: #9aa
     .ds-serve__card { padding: 20px 18px 22px; }
     .ds-serve__card h3 { font-size: 17px; }
 }
+
+/* ── Listing filters and result bar (roadmap 3.1-3.3) ────────────────────── */
+.ds-filter { background: #fff; border: 1px solid #e5e6e2; border-radius: 4px; padding: 18px 18px 22px; }
+.ds-filter__head { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding-bottom: 12px; border-bottom: 1px solid #eef0ec; margin-bottom: 16px; }
+.ds-filter__head h2 { margin: 0; font-size: 16px; font-weight: 800; color: #0e2340; }
+.ds-filter__clear { font-size: 12.5px; font-weight: 700; color: #c49a45; }
+.ds-filter__clear:hover { text-decoration: underline; }
+.ds-filter__body { display: flex; flex-direction: column; gap: 22px; }
+.ds-filter__legend { display: block; margin-bottom: 10px; font-size: 13px; font-weight: 800; color: #0e2340; }
+.ds-filter__opt { display: flex; align-items: center; gap: 10px; min-height: 38px; font-size: 13.5px;
+    font-weight: 600; color: #3f4a58; cursor: pointer; }
+.ds-filter__opt input { width: 17px; height: 17px; accent-color: #c49a45; }
+.ds-filter__num { width: 100%; height: 40px; padding: 0 10px; border: 1px solid #d5d9d2; border-radius: 2px;
+    background: #fff; font-size: 13px; color: #0e2340; font-variant-numeric: tabular-nums; }
+.ds-filter__num:focus { outline: 2px solid #c49a45; outline-offset: 1px; }
+.ds-chip { display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border-radius: 2px;
+    border: 1px solid #d5d9d2; background: #fff; font-size: 12.5px; font-weight: 700; color: #3f4a58;
+    transition: border-color .2s, background .2s, color .2s; }
+.ds-chip:hover { border-color: #c49a45; color: #0e2340; }
+.ds-chip--on { background: #0e2340; border-color: #0e2340; color: #fff; }
+.ds-resultbar { display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding-bottom: 12px; border-bottom: 1px solid #e5e6e2; margin-bottom: 16px; }
+.ds-resultbar__count { margin: 0; font-size: 13px; font-weight: 700; color: #6b7684; }
+.ds-resultbar__sort { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #6b7684; }
+.ds-resultbar__sort select { height: 38px; padding: 0 10px; border: 1px solid #d5d9d2; border-radius: 2px;
+    background: #fff; font-size: 13px; font-weight: 600; color: #0e2340; }
+.ds-bar__btn { flex: 1 1 auto; min-height: 44px; border-radius: 2px; background: #0e2340; color: #fff;
+    font-size: 14px; font-weight: 800; }
+.ds-bar__sort { display: flex; flex: 1 1 auto; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px;
+    border: 1px solid #d5d9d2; border-radius: 2px; background: #fff; }
+.ds-bar__sort span { font-size: 12.5px; font-weight: 700; color: #6b7684; }
+.ds-bar__sort select { flex: 1 1 auto; min-height: 40px; border: 0; background: transparent; font-size: 13px;
+    font-weight: 700; color: #0e2340; }
+html[data-dark] .ds-filter, html[data-dark] .ds-bar__sort { background: #111d2b; border-color: #22344a; }
+html[data-dark] .ds-filter__head { border-color: #22344a; }
+html[data-dark] .ds-filter__head h2, html[data-dark] .ds-filter__legend { color: #e8eef7; }
+html[data-dark] .ds-filter__opt { color: #b9c4d2; }
+html[data-dark] .ds-filter__num, html[data-dark] .ds-resultbar__sort select { background: #0b1420;
+    border-color: #22344a; color: #e8eef7; }
+html[data-dark] .ds-chip { background: #0b1420; border-color: #22344a; color: #b9c4d2; }
+html[data-dark] .ds-chip--on { background: #c49a45; border-color: #c49a45; color: #0b2545; }
+html[data-dark] .ds-resultbar { border-color: #22344a; }
+html[data-dark] .ds-resultbar__count, html[data-dark] .ds-resultbar__sort, html[data-dark] .ds-bar__sort span { color: #9aa7b6; }
+html[data-dark] .ds-bar__btn { background: #c49a45; color: #0b2545; }
+html[data-dark] .ds-bar__sort select { color: #e8eef7; }

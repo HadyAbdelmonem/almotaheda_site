@@ -33,6 +33,7 @@ Route::get('/_ui', function () {
     return view('ui.index');
 });
 
+Route::get('/products', ListingPage::class)->defaults('mode', 'all')->name('products.index');
 Route::get('/products/{slug}', ProductPage::class)->name('products.show');
 
 Route::get('/categories/{slug}', ListingPage::class)->defaults('mode', 'category')->name('categories.show');

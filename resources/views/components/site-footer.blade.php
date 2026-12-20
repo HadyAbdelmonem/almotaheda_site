@@ -45,6 +45,8 @@
                 <li><a href="{{ url('/') }}" wire:navigate class="flex min-h-11 items-center text-white/85 hover:text-primary">{{ __('store.home') }}</a></li>
                 <li><a href="{{ url('/track-order') }}" wire:navigate class="flex min-h-11 items-center text-white/85 hover:text-primary">{{ __('store.track_order') }}</a></li>
                 <li><a href="{{ url('/contact') }}" wire:navigate class="flex min-h-11 items-center text-white/85 hover:text-primary">{{ __('store.contact_us') }}</a></li>
+                <li><a href="{{ route('products.index') }}" wire:navigate class="flex min-h-11 items-center text-white/85 hover:text-primary">{{ __('store.all_products') }}</a></li>
+                <li><a href="{{ route('brands.index') }}" wire:navigate class="flex min-h-11 items-center text-white/85 hover:text-primary">{{ __('store.all_brands') }}</a></li>
                 <li><a href="{{ url('/wholesale') }}" wire:navigate class="flex min-h-11 items-center text-white/85 hover:text-primary">{{ __('store.wholesale_title') }}</a></li>
                 <li><a href="{{ url('/cart') }}" wire:navigate class="flex min-h-11 items-center text-white/85 hover:text-primary">{{ __('store.cart') }}</a></li>
             </ul>

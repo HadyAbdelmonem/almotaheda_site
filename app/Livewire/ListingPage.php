@@ -275,6 +275,7 @@ class ListingPage extends Component
         $title = match ($this->mode) {
             'brand' => $brand?->name,
             'search' => __('store.search_results_for', ['q' => $this->searchQuery]),
+            'all' => __('store.all_products'),
             default => $category?->name,
         };
 
@@ -300,7 +301,10 @@ class ListingPage extends Component
                 default => $category?->meta_description ?: ($category !== null
                     ? $category->name.self::countLabel($products->total())
                         .' — '.setting('store_name', __('store.name')).'، توصيل لكل محافظات مصر.'
-                    : null),
+                    : ($this->mode === 'all'
+                        ? __('store.all_products').self::countLabel($products->total())
+                            .' — '.setting('store_name', __('store.name')).'، توصيل لكل محافظات مصر.'
+                        : null)),
             },
         ]);
     }
@@ -327,6 +331,7 @@ class ListingPage extends Component
         return match ($this->mode) {
             'brand' => url('brands/'.$this->slug),
             'search' => url('search'),
+            'all' => url('products'),
             default => url('categories/'.$this->slug),
         };
     }
@@ -337,6 +342,11 @@ class ListingPage extends Component
         $service = app(CatalogAttributeService::class);
         if ($category !== null) {
             return $service->filterableForCategory($category);
+        }
+        // All-products scope spans every category, so a technical filter has
+        // no single meaning there; brands, price and stock are the ones that do.
+        if ($this->mode === 'all') {
+            return collect();
         }
         // Brand/search scope: attributes of the categories present in scope.
         $categoryIds = (clone $scope)->distinct()->pluck('category_id')->filter()->all();

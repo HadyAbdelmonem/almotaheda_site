@@ -14,7 +14,7 @@
             {!! \App\Support\HtmlSanitizer::clean($page->content) !!}
         </article>
 
-        <div class="mt-5 rounded-xl bg-ink p-5 text-white shadow-sm">
+        <div class="mt-5 rounded-sm bg-ink p-5 text-white">
             <p class="font-extrabold text-primary">محتاج مساعدة؟</p>
             <p class="mt-1 text-sm text-white/80">كلمنا على واتساب أو ابعتلنا من صفحة تواصل معنا.</p>
             <div class="mt-3 flex flex-wrap gap-2">

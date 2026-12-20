@@ -9,7 +9,7 @@
             <div class="rounded-sm border border-wire bg-white p-5">
                 <livewire:wholesale-form />
             </div>
-            <aside class="h-fit rounded-xl bg-ink p-5 text-white shadow-sm">
+            <aside class="h-fit rounded-sm bg-ink p-5 text-white">
                 <h2 class="text-lg font-extrabold">ليه تطلب جملة مننا؟</h2>
                 <ul class="mt-3 space-y-3 text-sm font-semibold text-white/85">
                     <li class="flex gap-2"><span class="text-primary">•</span> أسعار خاصة للكميات والمشاريع</li>

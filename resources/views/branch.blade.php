@@ -40,7 +40,7 @@
             <x-whatsapp-button :message="__('store.whatsapp_general_message')" class="mt-4" />
         </div>
 
-        <div class="mt-5 rounded-xl bg-ink p-5 text-white shadow-sm">
+        <div class="mt-5 rounded-sm bg-ink p-5 text-white">
             <p class="font-extrabold text-primary">محتاج توصيل؟</p>
             <p class="mt-1 text-sm text-white/80">بنوصل لكل محافظات مصر، والشحن بيظهر قبل تأكيد الطلب.</p>
             <div class="mt-3 flex flex-wrap gap-2">

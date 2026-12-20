@@ -32,7 +32,7 @@
             </div>
         </div>
 
-        <div class="mt-5 rounded-xl bg-ink p-5 text-white shadow-sm">
+        <div class="mt-5 rounded-sm bg-ink p-5 text-white">
             <p class="font-extrabold text-primary">عندك سؤال عن طلبك؟</p>
             <p class="mt-1 text-sm text-white/80">تابع طلبك برقم الطلب ورقم الموبايل، أو كلمنا على واتساب.</p>
             <div class="mt-3 flex flex-wrap gap-2">

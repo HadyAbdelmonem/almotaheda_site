@@ -1047,9 +1047,10 @@ html[data-dark] .ds-tab:hover, html[data-dark] .ds-tab.is-on { color: #e8eef7; }
     padding-bottom: 12px; border-bottom: 1px solid #e5e6e2; margin-bottom: 16px; }
 .ds-resultbar__count { margin: 0; font-size: 13px; font-weight: 700; color: #6b7684; }
 .ds-resultbar__sort { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #6b7684; }
-.ds-resultbar__sort select { height: 38px; padding-block: 0; padding-inline: 10px; padding-inline-end: 2.6rem;
+.ds-resultbar__sort select { height: 38px; padding-block: 0; padding-inline: 2rem;
     border: 1px solid #d5d9d2; border-radius: 2px;
-    background-color: #fff; font-size: 13px; font-weight: 600; color: #0e2340;
+    background-color: transparent; font-size: 13px; font-weight: 600; color: #0e2340;
+    text-align: center; text-align-last: center;
     appearance: none; -webkit-appearance: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23111827' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: left 1rem center; background-size: 1rem 1rem; }
@@ -1068,7 +1069,7 @@ html[data-dark] .ds-tab:hover, html[data-dark] .ds-tab.is-on { color: #e8eef7; }
     border: 1px solid #d5d9d2; border-radius: 2px; background: #fff; }
 .ds-bar__sort span { font-size: 12.5px; font-weight: 700; color: #6b7684; }
 .ds-bar__sort select { flex: 1 1 auto; min-height: 40px; border: 0; background-color: transparent; font-size: 13px;
-    font-weight: 700; color: #0e2340; }
+    font-weight: 700; color: #0e2340; padding-inline: 2rem; text-align: center; text-align-last: center; }
 html[data-dark] .ds-filter, html[data-dark] .ds-bar__sort { background: #111d2b; border-color: #22344a; }
 html[data-dark] .ds-filter__head { border-color: #22344a; }
 html[data-dark] .ds-filter__head h2, html[data-dark] .ds-filter__legend { color: #e8eef7; }
@@ -1080,7 +1081,7 @@ html[data-dark] .ds-chip--on { background: #c49a45; border-color: #c49a45; color
 html[data-dark] .ds-resultbar { border-color: #22344a; }
 html[data-dark] .ds-resultbar__count, html[data-dark] .ds-resultbar__sort, html[data-dark] .ds-bar__sort span { color: #9aa7b6; }
 html[data-dark] .ds-bar__btn { background: #c49a45; color: #0b2545; }
-html[data-dark] .ds-bar__sort select { color: #e8eef7; }
+html[data-dark] .ds-bar__sort select { color: #e8eef7; background-color: transparent; }
 
 /* Brand strip: supplied logos, self-scrolling, sized by height only. */
 .ds-brands__view { overflow: hidden; position: relative; padding: 6px 0 10px; direction: ltr;

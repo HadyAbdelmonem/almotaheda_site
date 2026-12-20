@@ -944,6 +944,18 @@ html[data-dark] .ds-feat p { color: #9aa7b6; }
 .ds-slider__slide--plain::after { background: linear-gradient(100deg, rgba(6, 17, 33, .96), rgba(6, 17, 33, .72)); }
 @media (max-width: 767px) { .ds-slider__slide--plain { min-height: 168px; } }
 
+/* A banner the owner has not given a photo yet keeps the hero's own
+   photograph behind its caption, so the hero never shows as an empty navy
+   band. The moment a banner carries an image, the image is what you see. */
+.ds-slider--hero .ds-slider__slide--plain {
+    background: #0a1a31 url('/img/hero-arch.jpg') center/cover no-repeat;
+}
+.ds-slider--hero .ds-slider__slide--plain::after {
+    background:
+        linear-gradient(to left, rgba(10, 26, 49, .90) 0%, rgba(10, 26, 49, .55) 45%, rgba(10, 26, 49, .32) 100%),
+        linear-gradient(180deg, rgba(10, 26, 49, .34), rgba(10, 26, 49, .34));
+}
+
 /* ── Wholesale banner (roadmap 2.7) ──────────────────────────────────────── */
 .ds-wholesale { position: relative; overflow: hidden; border-radius: 4px; background: #0a1a31;
     border: 1px solid rgba(255, 255, 255, .08); padding: 40px 44px; color: #fff; }

@@ -36,15 +36,18 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        // A signed-in customer who opens /admin gets a bare 403 from Filament's
-        // panel check. Sign them out and send them to the admin login with a
-        // reason instead of a dead end.
+        // /admin access matrix (decided by the owner, 20 Dec 2026):
+        //   guest                -> Filament redirects to the admin login (302)
+        //   signed-in customer    -> 404, with nothing that hints the panel exists
+        //   admin (is_admin)      -> 200
+        //   staff with a limited role -> 403 (not built yet; the role model is
+        //                                still an open decision)
         //
-        // Matched on the status code, not the class: this Laravel version's
-        // abort() throws a plain HttpException for 403, so a handler typed to
-        // AccessDeniedHttpException never ran and the visitor saw the bare
-        // page. Verified on the live site (20 Dec 2026) by signing in as a
-        // customer and opening /admin.
+        // A customer is refused by Filament's panel check with a 403; this turns
+        // that into the site's ordinary not-found page instead of a redirect,
+        // so a customer never learns there is a panel here. Matched on the status
+        // code, not the class: this Laravel version's abort() throws a plain
+        // HttpException for 403.
         $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e, Request $request) {
             if ($e->getStatusCode() !== 403) {
                 return null;
@@ -59,22 +62,6 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
 
-            auth()->guard()->logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-
-            // The notice is a nicety; the redirect must happen even if the
-            // notification cannot be queued outside a Livewire request.
-            try {
-                \Filament\Notifications\Notification::make()
-                    ->title('هذا الحساب ليس حساب إدارة')
-                    ->body('سجّل الدخول بحساب الإدارة للوصول إلى لوحة التحكم.')
-                    ->warning()
-                    ->send();
-            } catch (\Throwable $notice) {
-                report($notice);
-            }
-
-            return redirect('/admin/login');
+            return response()->view('errors.404', [], 404);
         });
     })->create();

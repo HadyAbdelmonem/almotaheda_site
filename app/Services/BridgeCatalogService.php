@@ -90,6 +90,10 @@ final class BridgeCatalogService
                     if ($product->trashed()) {
                         $product->restore();
                     }
+                    // A product the shop already carries keeps its brand: a
+                    // rename in the admin must never be undone by the next
+                    // pull, and must never orphan the product either.
+                    $fields['brand_id'] = $product->brand_id ?? $fields['brand_id'];
                     $product->fill($fields);
                     $product->dukkonos_source = true;
                     $product->save();
@@ -166,6 +170,25 @@ final class BridgeCatalogService
                 return $brand;
             }
         }
+        // Same brand under a different script (a rename in the admin): the
+        // slug is the stable key, so an Arabic name that transliterates to an
+        // existing brand's slug resolves to that brand instead of a duplicate.
+        $slug = Str::slug($brandName);
+        if ($slug !== '') {
+            $bySlug = Brand::query()->where('slug', $slug)->first();
+            if ($bySlug !== null) {
+                return $bySlug;
+            }
+        }
+        // The Arabic name the brand is known by in DukkanOS. This is what
+        // keeps a brand renamed to its international name from being
+        // duplicated on the next pull.
+        $byAlias = Brand::query()->whereNotNull('name_ar')->get()
+            ->first(fn (Brand $b) => ArabicNormalizer::normalize((string) $b->name_ar) === $normalized);
+        if ($byAlias !== null) {
+            return $byAlias;
+        }
+
         // Same rule as the importer: a brand the site did not have is created
         // inactive, so nothing appears in the storefront brand menu unasked.
         $slug = Str::slug($brandName) ?: 'brand-'.substr(hash('sha256', $brandName), 0, 8);

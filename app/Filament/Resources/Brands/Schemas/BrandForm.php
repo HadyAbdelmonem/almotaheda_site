@@ -27,6 +27,10 @@ class BrandForm
                     ->maxLength(255)
                     ->unique(ignoreRecord: true)
                     ->helperText('حروف إنجليزية وشرطات فقط.'),
+                TextInput::make('name_ar')
+                    ->label('الاسم العربي (للمطابقة من دكان أوس)')
+                    ->maxLength(255)
+                    ->helperText('اسم الماركة كما يصل من دكان أوس بالعربي. يستخدم للمطابقة فقط، ولا يظهر في المتجر.'),
                 SpatieMediaLibraryFileUpload::make('logo')
                     ->label('شعار الماركة')
                     ->collection('logo')

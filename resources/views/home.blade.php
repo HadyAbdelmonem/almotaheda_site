@@ -206,17 +206,17 @@
                 <x-electric.wire orientation="h" :pulse="true" class="mb-1 opacity-70" />
                 <div class="ds-brands__view">
                     <div class="ds-brands__track">
-                        @foreach([0, 1] as $pass)
+                        @foreach([0, 1, 2, 3] as $pass)
                             @foreach($stripBrands as $brand)
                                 @php $files = $brandLogos[strtoupper(trim($brand->name))]; @endphp
                                 <a href="{{ route('brands.show', $brand->slug) }}" wire:navigate
                                    class="ds-brand {{ strtoupper(trim($brand->name)) === 'MK' ? 'ds-brand--plate' : '' }}"
-                                   @if($pass === 1) aria-hidden="true" tabindex="-1" @endif>
+                                   @if($pass > 1) aria-hidden="true" tabindex="-1" @endif>
                                     <img src="{{ asset('img/brands/'.$files['light']) }}" alt="{{ $pass === 0 ? $brand->name : '' }}"
-                                         class="ds-brand__img" loading="lazy" decoding="async">
+                                         class="ds-brand__img" loading="eager" decoding="async">
                                     @if(! empty($files['dark']))
                                         <img src="{{ asset('img/brands/'.$files['dark']) }}" alt=""
-                                             class="ds-brand__img ds-brand__img--dark" loading="lazy" decoding="async">
+                                             class="ds-brand__img ds-brand__img--dark" loading="eager" decoding="async">
                                     @endif
                                 </a>
                             @endforeach
@@ -233,10 +233,20 @@
         @if($bestSellers->isNotEmpty())
             <section aria-label="{{ __('store.best_sellers') }}">
                 <x-section-title :title="__('store.best_sellers')" />
-                <div class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4 xl:gap-8" x-reveal.stagger>
-                    @foreach($bestSellers->take(4) as $product)
-                        <div><x-product-card :product="$product" /></div>
-                    @endforeach
+                {{-- Endless loop: two identical halves, the track shifts by
+                     exactly half its width, so the seam never shows. --}}
+                <div class="ds-pmarq">
+                    <div class="ds-pmarq__track">
+                        @foreach([0, 1] as $half)
+                            <div class="ds-pmarq__half" @if($half === 1) inert @endif>
+                                @foreach($bestSellers->take(10) as $product)
+                                    <div class="ds-pmarq__item" wire:key="bs-{{ $half }}-{{ $product->id }}">
+                                        <x-product-card :product="$product" />
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
             </section>
         @endif
@@ -245,10 +255,18 @@
         @if($newArrivals->isNotEmpty())
             <section aria-label="{{ __('store.new_arrivals') }}">
                 <x-section-title :title="__('store.new_arrivals')" />
-                <div class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4 xl:gap-8" x-reveal.stagger>
-                    @foreach($newArrivals->take(4) as $product)
-                        <div><x-product-card :product="$product" /></div>
-                    @endforeach
+                <div class="ds-pmarq">
+                    <div class="ds-pmarq__track">
+                        @foreach([0, 1] as $half)
+                            <div class="ds-pmarq__half" @if($half === 1) inert @endif>
+                                @foreach($newArrivals->take(10) as $product)
+                                    <div class="ds-pmarq__item" wire:key="na-{{ $half }}-{{ $product->id }}">
+                                        <x-product-card :product="$product" />
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
             </section>
         @endif

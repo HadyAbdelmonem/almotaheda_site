@@ -785,7 +785,8 @@ html[data-dark] .ds-cat__ph [role="img"] { opacity: .55; }
 html[data-dark] .ds-cat__cap { background: #111d2b; border-color: #22344a; }
 html[data-dark] .ds-cat__cap h3 { color: #e8eef7; }
 html[data-dark] .ds-cat__cap p { color: #9aa7b6; }
-@media (max-width: 1023px) { .ds-cats__grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+@media (max-width: 1023px) { .ds-cats__grid { grid-template-columns: repeat(2, 1fr); gap: 16px; } }
+@media (min-width: 1024px) { .ds-cats__grid { grid-template-columns: repeat(5, 1fr); } }
 @media (max-width: 639px) {
     .ds-cats__grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .ds-cat__cap { padding: 9px 11px 11px; }
@@ -1071,11 +1072,13 @@ html[data-dark] .ds-bar__btn { background: #c49a45; color: #0b2545; }
 html[data-dark] .ds-bar__sort select { color: #e8eef7; }
 
 /* Brand strip: supplied logos, self-scrolling, sized by height only. */
-.ds-brands__view { overflow: hidden; position: relative; padding: 6px 0 10px; }
-.ds-brands__track { display: flex; align-items: center; gap: 44px; width: max-content; direction: ltr; animation: ds-brand-scroll 34s linear infinite; }
+.ds-brands__view { overflow: hidden; position: relative; padding: 6px 0 10px; direction: ltr;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%); }
+.ds-brands__track { display: flex; align-items: center; gap: 0; width: max-content; direction: ltr; animation: ds-brand-scroll 34s linear infinite; }
 .ds-brands__view:hover .ds-brands__track { animation-play-state: paused; }
 @keyframes ds-brand-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.ds-brand { display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 0 6px; }
+.ds-brand { display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 0 6px; margin-inline: 22px; }
 .ds-brand__img { height: 34px; width: auto; max-width: none; object-fit: contain; }
 .ds-brand--plate { background: #fff; border: 1px solid #e5e6e2; border-radius: 6px; padding: 6px 14px; }
 .ds-brand--plate .ds-brand__img { height: 42px; }
@@ -1088,3 +1091,17 @@ html[data-dark] .ds-brand__img--dark { display: block; }
 .ds-cmp { table-layout: fixed; }
 .ds-cmp th:first-child, .ds-cmp td:first-child { width: 150px; }
 .ds-cmp thead th { vertical-align: top; }
+
+/* Endless product rows: two identical halves, translated by exactly half. */
+.ds-pmarq { overflow: hidden; padding-block: 4px; direction: ltr;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 3%, #000 97%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 3%, #000 97%, transparent 100%); }
+.ds-pmarq__track { display: flex; width: max-content; animation: ds-pmarq-scroll 70s linear infinite; }
+.ds-pmarq:hover .ds-pmarq__track, .ds-pmarq:focus-within .ds-pmarq__track { animation-play-state: paused; }
+.ds-pmarq__half { display: flex; align-items: stretch; }
+.ds-pmarq__item { flex: 0 0 auto; width: clamp(168px, 21vw, 286px); margin-inline-end: 20px; direction: rtl; }
+@keyframes ds-pmarq-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+    .ds-pmarq__track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; }
+    .ds-pmarq__item { width: 45%; }
+}

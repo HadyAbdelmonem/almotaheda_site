@@ -61,6 +61,10 @@ class RegisterPage extends Component
 
         $user = User::create($attrs);
         Auth::login($user);
+
+        // 7.9: sign-up also signs you in, so the guest wishlist moves here too
+        // (LoginPage does the same after Auth::attempt).
+        app(\App\Services\WishlistService::class)->mergeGuestInto($user);
         session()->regenerate();
 
         // Email confirmation: optional email, so only send when one was given.

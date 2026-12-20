@@ -8,6 +8,7 @@ use App\Filament\Resources\Customers\Pages\ViewCustomer;
 use App\Models\User;
 use App\Support\Money;
 use BackedEnum;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
@@ -76,7 +77,17 @@ class CustomerResource extends Resource
                 TextColumn::make('orders_count')->label('عدد الطلبات')->counts('orders'),
                 TextColumn::make('created_at')->label('التسجيل')->dateTime('Y-m-d')->sortable(),
             ])
-            ->recordActions([ViewAction::make()]);
+            ->recordActions([
+                ViewAction::make(),
+                // Deleting a customer was impossible from the admin, which is
+                // why test accounts could not be cleaned up. A customer with
+                // orders is refused by the foreign key, which is the right
+                // outcome: cancel or anonymise, never orphan an order.
+                DeleteAction::make()
+                    ->requiresConfirmation()
+                    ->modalHeading('حذف العميل')
+                    ->modalDescription('ده بيمسح حساب العميل نهائياً. الحساب اللي عليه طلبات مش هيتحذف.'),
+            ]);
     }
 
     public static function getPages(): array

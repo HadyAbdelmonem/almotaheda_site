@@ -66,12 +66,38 @@
                 <span class="ds-lock__txt"><b>الصفا</b><i>AL SAFA ELECTRIC</i></span>
             </a>
 
+            {{-- The design's nav: home, the categories (each opening a panel of
+                 its subcategories), then «المزيد» for the four pages. --}}
             <nav class="ds-menu" aria-label="{{ __('store.menu') }}">
                 <a href="{{ url('/') }}" wire:navigate>{{ __('store.home') }}</a>
-                <a href="{{ route('products.index') }}" wire:navigate>{{ __('store.catalog') }}</a>
-                <a href="{{ route('brands.index') }}" wire:navigate>{{ __('store.brands') }}</a>
-                <a href="{{ route('wholesale') }}" wire:navigate>{{ __('store.wholesale_title') }}</a>
-                <a href="{{ route('contact') }}" wire:navigate>{{ __('store.contact_us') }}</a>
+                @foreach($navCategories->take(5) as $category)
+                    <div class="ds-mi">
+                        <a href="{{ route('categories.show', $category->slug) }}" wire:navigate class="ds-mi__a">
+                            {{ $category->name }}
+                            <svg class="ds-mi__chev" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                        </a>
+                        @if($category->children->isNotEmpty())
+                            <div class="ds-mi__mega">
+                                @foreach($category->children as $child)
+                                    <a href="{{ route('categories.show', $child->slug) }}" wire:navigate>{{ $child->name }}</a>
+                                @endforeach
+                                <a href="{{ route('categories.show', $category->slug) }}" wire:navigate class="ds-mi__all">{{ __('store.view_all') }}</a>
+                            </div>
+                        @endif
+                    </div>
+                @endforeach
+                <div class="ds-mi">
+                    <button type="button" class="ds-mi__a" aria-haspopup="true">
+                        {{ __('store.more') }}
+                        <svg class="ds-mi__chev" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                    </button>
+                    <div class="ds-mi__mega">
+                        <a href="{{ route('products.index') }}" wire:navigate>{{ __('store.catalog') }}</a>
+                        <a href="{{ route('brands.index') }}" wire:navigate>{{ __('store.brands') }}</a>
+                        <a href="{{ route('wholesale') }}" wire:navigate>{{ __('store.wholesale_title') }}</a>
+                        <a href="{{ route('contact') }}" wire:navigate>{{ __('store.contact_us') }}</a>
+                    </div>
+                </div>
             </nav>
 
             <div class="ds-searchwrap" x-bind:class="mobileSearch ? 'is-open' : ''">
@@ -157,6 +183,8 @@
                 @endforeach
             </ul>
             <div class="mt-4 space-y-1 border-t border-wire pt-4">
+                <a href="{{ route('products.index') }}" wire:navigate class="flex min-h-11 items-center px-2 font-semibold text-body">{{ __('store.catalog') }}</a>
+                <a href="{{ route('brands.index') }}" wire:navigate class="flex min-h-11 items-center px-2 font-semibold text-body">{{ __('store.brands') }}</a>
                 <a href="{{ url('/track-order') }}" wire:navigate class="flex min-h-11 items-center px-2 font-semibold text-body">{{ __('store.track_order') }}</a>
                 <a href="{{ route('contact') }}" wire:navigate class="flex min-h-11 items-center px-2 font-semibold text-body">{{ __('store.contact_us') }}</a>
                 <a href="{{ route('wholesale') }}" wire:navigate class="flex min-h-11 items-center px-2 font-semibold text-body">{{ __('store.wholesale_title') }}</a>

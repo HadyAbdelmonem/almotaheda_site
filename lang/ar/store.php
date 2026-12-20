@@ -6,6 +6,16 @@ return [
     'name' => 'متجر الأدوات الكهربائية',
     'tagline' => 'كل ما تحتاجه للتأسيس والتشطيب الكهربائي',
     'add_to_cart' => 'أضف للسلة',
+
+    // Design strip (cream bar): the design's five items, in its order.
+    'strip_items' => [
+        'معرض الصفا — القاهرة، التجمع الخامس',
+        'ابعت طلبك على واتساب وفريقنا يرد عليك',
+        'أسعار جملة للمحلات والمقاولين',
+        'الدفع عند الاستلام أو تحويل بنكي',
+        'اطلب على التليفون',
+    ],
+    'whatsapp' => 'واتساب',
     'order_via_whatsapp' => 'اطلب عبر واتساب',
     'ask_availability' => 'اسأل عن التوفر',
     'out_of_stock' => 'غير متوفر',
@@ -64,6 +74,7 @@ return [
     // Phase 3A: product page and shared components.
     'home' => 'الرئيسية',
     'catalog' => 'الكتالوج',
+    'more' => 'المزيد',
     'starts_from' => 'تبدأ من',
     'model_code' => 'كود الموديل',
     'sku' => 'كود المنتج',

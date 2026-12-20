@@ -61,6 +61,14 @@ Route::get('/search', ListingPage::class)->defaults('mode', 'search')
 
 Route::get('/pages/{slug}', [PageController::class, 'show'])->name('pages.show');
 
+Route::get('/info', fn () => view('info', [
+    'title' => 'الطلبات والدفع — '.setting('store_short_name', 'الصفا'),
+]))->name('info');
+
+Route::get('/branch', fn () => view('branch', [
+    'title' => 'الفرع — '.setting('store_short_name', 'الصفا'),
+]))->name('branch');
+
 Route::get('/contact', fn () => view('contact', [
     'title' => __('store.contact_us').' — '.setting('store_short_name', 'الصفا'),
 ]))->name('contact');

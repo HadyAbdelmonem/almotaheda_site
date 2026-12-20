@@ -16,8 +16,12 @@ Schedule::command('payments:expire-card-orders')->hourly();
 // idempotency key; a retry that DukkanOS already saw returns its stored
 // outcome instead of selling twice.
 Artisan::command('bridge:retry-sales {--limit=10}', function () {
-    $summary = app(\App\Services\OrderService::class)->retryPendingBridgeSales((int) $this->option('limit'));
-    $this->info(json_encode($summary, JSON_UNESCAPED_UNICODE));
-})->purpose('Retry DukkanOS sales the bridge did not accept');
+    $service = app(\App\Services\OrderService::class);
+    $sales = $service->retryPendingBridgeSales((int) $this->option('limit'));
+    // A cancellation that could not reach DukkanOS leaves a posted invoice
+    // behind; the same pass clears it.
+    $releases = $service->retryPendingBridgeReleases((int) $this->option('limit'));
+    $this->info(json_encode(['sales' => $sales, 'releases' => $releases], JSON_UNESCAPED_UNICODE));
+})->purpose('Retry DukkanOS sales the bridge did not accept, and releases it did not cancel');
 
 Schedule::command('bridge:retry-sales')->everyFifteenMinutes();

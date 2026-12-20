@@ -126,12 +126,16 @@ class OrderResource extends Resource
                     ->formatStateUsing(fn ($state): string => match ((string) $state) {
                         'accepted' => 'تمت في دفتر المحل',
                         'pending' => 'معلّقة — الطلب اتحفظ والفاتورة ما اتعملتش',
+                        'released' => 'اتلغت في دفتر المحل',
+                        'release_pending' => 'مستنية تتلغي في دفتر المحل',
                         default => 'مش محتاجة (منتج من الموقع)',
                     })
                     ->badge()
                     ->color(fn ($state): string => match ((string) $state) {
                         'accepted' => 'success',
                         'pending' => 'danger',
+                        'released' => 'gray',
+                        'release_pending' => 'warning',
                         default => 'gray',
                     }),
                 TextEntry::make('bridge_ref')->label('مرجع الربط')->copyable()
@@ -195,11 +199,15 @@ class OrderResource extends Resource
                     ->formatStateUsing(fn ($state): string => match ((string) $state) {
                         'accepted' => 'تمت الفاتورة',
                         'pending' => 'معلّق — مش اتعملت',
+                        'released' => 'اتلغت',
+                        'release_pending' => 'مستنية الإلغاء',
                         default => '—',
                     })
                     ->color(fn ($state): string => match ((string) $state) {
                         'accepted' => 'success',
                         'pending' => 'danger',
+                        'released' => 'gray',
+                        'release_pending' => 'warning',
                         default => 'gray',
                     })
                     ->toggleable(isToggledHiddenByDefault: true),

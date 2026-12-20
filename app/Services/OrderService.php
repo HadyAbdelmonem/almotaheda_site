@@ -523,7 +523,7 @@ class OrderService
             throw new InvalidArgumentException("Transition {$from->value} -> {$to->value} is not allowed.");
         }
 
-        return DB::transaction(function () use ($order, $from, $to, $actor, $note) {
+        $updated = DB::transaction(function () use ($order, $from, $to, $actor, $note) {
             $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
             if ($locked->status !== $from) {
                 throw new InvalidArgumentException('Order status changed concurrently.');
@@ -560,6 +560,90 @@ class OrderService
 
             return $locked->refresh();
         });
+
+        // A cancelled order must not leave a posted sale in DukkanOS: its
+        // invoice is cancelled there and the units go back on its warehouse,
+        // so the shop's stock and DukkanOS's never drift apart. Only an order
+        // that actually posted a sale has anything to release, and the
+        // reference makes a repeated call harmless.
+        if ($to === OrderStatus::Cancelled) {
+            $this->releaseBridgeSale($updated);
+        }
+
+        return $updated;
+    }
+
+    /**
+     * Tell DukkanOS that a cancelled order's sale is off.
+     *
+     * Runs outside the order transaction. A refusal is kept as
+     * `release_pending` and retried by bridge:retry-sales, so a DukkanOS
+     * outage at cancellation time does not silently leave a posted invoice.
+     */
+    private function releaseBridgeSale(Order $order): void
+    {
+        if (! $this->bridge->enabled()
+            || $order->bridge_ref === null
+            || $order->bridge_state !== 'accepted') {
+            return;
+        }
+
+        try {
+            $result = $this->bridge->release((string) $order->bridge_ref);
+        } catch (\Throwable $e) {
+            $result = ['ok' => false, 'error' => $e->getMessage()];
+        }
+
+        if ($result['ok'] ?? false) {
+            $order->forceFill(['bridge_state' => 'released'])->saveQuietly();
+
+            return;
+        }
+
+        $order->forceFill(['bridge_state' => 'release_pending'])->saveQuietly();
+        Log::warning('dukkonos bridge: release on cancellation not accepted', [
+            'reference' => (string) $order->bridge_ref,
+            'error' => (string) ($result['error'] ?? 'unknown'),
+        ]);
+    }
+
+    /**
+     * Retry the releases a cancellation could not deliver.
+     */
+    public function retryPendingBridgeReleases(int $limit = 5): array
+    {
+        $summary = ['checked' => 0, 'released' => 0, 'still_pending' => 0];
+
+        if (! $this->bridge->enabled()) {
+            return $summary;
+        }
+
+        $orders = Order::query()
+            ->where('bridge_state', 'release_pending')
+            ->whereNotNull('bridge_ref')
+            ->orderBy('id')
+            ->limit($limit)
+            ->get();
+
+        foreach ($orders as $order) {
+            $summary['checked']++;
+            $result = $this->bridge->release((string) $order->bridge_ref);
+
+            if ($result['ok'] ?? false) {
+                $order->forceFill(['bridge_state' => 'released'])->saveQuietly();
+                $summary['released']++;
+
+                continue;
+            }
+
+            $summary['still_pending']++;
+
+            if (($result['error'] ?? '') === 'unreachable') {
+                break;
+            }
+        }
+
+        return $summary;
     }
 
     /**
@@ -601,18 +685,14 @@ class OrderService
     }
 
     /**
-     * KNOWN GAP — DukkanOS release on cancellation is NOT wired.
+     * Cancelling restores this site's stock and releases the coupon. The
+     * DukkanOS side is told separately, after the transaction commits (see
+     * changeStatus): a bridge call must not hold row locks.
      *
-     * Placing an order posts a sale to DukkanOS for DukkanOS-owned lines and
-     * stores the reference on the order (bridge_ref). Cancelling that order
-     * restores this site's stock and releases the coupon, but nothing tells
-     * DukkanOS, so for those lines the two sides drift apart.
-     *
-     * Do not guess the fix. DukkanosBridgeService::release() exists, but the
-     * bridge's release endpoint has never been observed from here: whether it
-     * voids the sale, reverses it, or does something else is unknown. Observe
-     * its behaviour against a test order first, then call it here, guarded by
-     * bridge_ref and by the order having actually posted a sale.
+     * Observed on a test order, 20 Dec 2026: release answers
+     * {"ok":true,"released":true,"invoice_cancelled":true} and the DukkanOS
+     * invoice for that reference turns cancelled, with the units back on its
+     * warehouse. Same reference twice is a no-op ("already_released").
      */
     private function handleCancellation(Order $order, OrderStatus $from): void
     {

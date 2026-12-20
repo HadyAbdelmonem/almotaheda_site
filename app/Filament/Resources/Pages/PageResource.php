@@ -67,6 +67,7 @@ class PageResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->emptyStateHeading('لا توجد نتائج')
             ->columns([
                 TextColumn::make('title')->label('العنوان')->searchable()->sortable(),
                 TextColumn::make('slug')->label('الرابط المختصر')->searchable(),

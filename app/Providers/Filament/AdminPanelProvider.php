@@ -34,6 +34,17 @@ class AdminPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::Amber,
             ])
+            // The panel's fields carry the browser's own `required` markers, so
+            // Chrome pops its English bubble ("Please fill out this field")
+            // before Filament can show an Arabic message. novalidate turns the
+            // native bubble off; the fields stay required and the panel's own
+            // validation still runs, in Arabic.
+            ->renderHook(
+                PanelsRenderHook::SCRIPTS_AFTER,
+                fn (): \Illuminate\Support\HtmlString => new \Illuminate\Support\HtmlString(
+                    '<script>(function(){var f=function(){document.querySelectorAll("form:not([novalidate])").forEach(function(x){x.setAttribute("novalidate","")})};f();new MutationObserver(f).observe(document.documentElement,{childList:true,subtree:true})})();</script>'
+                ),
+            )
             // A table always renders a screen-reader "جارٍ التحميل..." status,
             // and Livewire's own rule does not hide it for this modifier chain,
             // so an empty table announced loading forever next to «لا توجد

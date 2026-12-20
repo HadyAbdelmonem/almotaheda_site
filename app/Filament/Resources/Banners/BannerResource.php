@@ -66,6 +66,7 @@ class BannerResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->emptyStateHeading('لا توجد نتائج')
             ->defaultSort('sort_order')
             ->columns([
                 ImageColumn::make('image_desktop')->label('الصورة')->disk('public'),

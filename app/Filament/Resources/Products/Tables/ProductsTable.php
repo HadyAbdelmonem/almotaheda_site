@@ -29,6 +29,7 @@ class ProductsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->emptyStateHeading('لا توجد نتائج')
             ->columns([
                 SpatieMediaLibraryImageColumn::make('gallery')
                     ->label('الصورة')

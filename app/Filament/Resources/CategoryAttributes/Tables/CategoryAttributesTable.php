@@ -16,6 +16,7 @@ class CategoryAttributesTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->emptyStateHeading('لا توجد نتائج')
             ->defaultSort('sort_order')
             ->columns([
                 TextColumn::make('category.name')

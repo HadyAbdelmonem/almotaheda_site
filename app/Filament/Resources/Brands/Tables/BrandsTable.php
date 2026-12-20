@@ -17,6 +17,7 @@ class BrandsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->emptyStateHeading('لا توجد نتائج')
             ->columns([
                 SpatieMediaLibraryImageColumn::make('logo')
                     ->label('الشعار')

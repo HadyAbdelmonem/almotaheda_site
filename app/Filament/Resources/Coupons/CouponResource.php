@@ -78,6 +78,7 @@ class CouponResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->emptyStateHeading('لا توجد نتائج')
             ->columns([
                 TextColumn::make('code')->label('الكود')->searchable(),
                 TextColumn::make('type')->label('النوع')->badge()

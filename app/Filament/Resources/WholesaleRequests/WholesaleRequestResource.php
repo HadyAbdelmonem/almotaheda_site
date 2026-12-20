@@ -59,6 +59,7 @@ class WholesaleRequestResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->emptyStateHeading('لا توجد نتائج')
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('name')->label('الاسم')->searchable(),

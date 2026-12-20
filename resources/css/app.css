@@ -1083,3 +1083,8 @@ html[data-dark] .ds-bar__sort select { color: #e8eef7; }
 html[data-dark] .ds-brand__img { display: none; }
 html[data-dark] .ds-brand__img--dark { display: block; }
 @media (prefers-reduced-motion: reduce) { .ds-brands__track { animation: none; flex-wrap: wrap; justify-content: center; width: auto; } }
+
+/* Compare table: a fixed label column, product columns share the rest. */
+.ds-cmp { table-layout: fixed; }
+.ds-cmp th:first-child, .ds-cmp td:first-child { width: 150px; }
+.ds-cmp thead th { vertical-align: top; }

@@ -1,40 +1,43 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="mx-auto max-w-7xl px-4 py-6 md:px-6">
+<div class="ds mx-auto max-w-7xl px-4 pb-14 pt-7 md:px-6">
     <x-breadcrumbs :items="[['label' => __('store.compare')]]" />
-    <h1 class="mt-3 text-[28px] font-extrabold leading-[1.35] text-ink">{{ __('store.compare') }}</h1>
+    <p class="ds-lbl mt-4">{{ __("store.compare") }}</p>
+    <h1 class="mt-2 text-[32px] font-extrabold leading-[1.2] text-ink">{{ __('store.compare') }}</h1>
+
+    <div class="mt-4 border-b border-[#e5e6e2]"></div>
 
     @if($products->isEmpty())
-        <div class="mt-6 rounded-xl bg-surface p-8 text-center shadow-sm">
+        <div class="mt-8 border border-[#e5e6e2] bg-white px-6 py-14 text-center">
             <p class="text-lg font-bold text-ink">{{ __('store.compare_empty') }}</p>
-            <p class="mt-1 text-muted">{{ __('store.compare_empty_hint') }}</p>
-            <a href="{{ route('products.index') }}" wire:navigate class="mt-4 inline-flex min-h-11 items-center rounded-lg bg-primary px-5 font-bold text-ink">{{ __('store.all_products') }}</a>
+            <p class="mt-1 text-[#6b7280]">{{ __('store.compare_empty_hint') }}</p>
+            <a href="{{ route('products.index') }}" wire:navigate class="ds-btn ds-btn--gold mt-6">{{ __('store.all_products') }}</a>
         </div>
     @else
-        <p class="mt-2 text-sm text-muted">{{ __('store.compare_count', ['count' => $products->count()]) }}</p>
+        <p class="mt-3 text-sm font-semibold text-[#6b7280]">{{ __('store.compare_count', ['count' => $products->count()]) }}</p>
 
         {{-- Wide table on purpose: four products side by side need the room, and
              the first column stays put while the rest scrolls. --}}
         {{-- The wide table must scroll inside this box, never widen the page:
              on a phone an unbounded min-width widens the layout viewport
              itself (measured: 494px page on a 390px device). --}}
-        <div class="mt-4 w-full max-w-full overflow-x-auto rounded-xl bg-surface shadow-sm"
+        <div class="mt-6 w-full max-w-full overflow-x-auto border border-[#e5e6e2] bg-white"
              style="max-width: calc(100vw - 2rem)">
-            <table class="w-full border-collapse text-start md:min-w-[640px]">
+            <table class="ds-cmp w-full border-collapse text-start md:min-w-[640px]">
                 <thead>
                     <tr>
-                        <th class="w-32 border-b border-wire p-3 text-start text-sm font-bold text-muted">{{ __('store.product') }}</th>
+                        <th class="w-32 border-b border-[#e5e6e2] p-3 text-start text-sm font-bold text-[#6b7280]">{{ __('store.product') }}</th>
                         @foreach($products as $product)
-                            <th class="border-b border-s border-wire p-3 align-top">
+                            <th class="border-b border-s border-[#e5e6e2] p-3 align-top">
                                 <div class="flex flex-col items-center gap-2 text-center">
                                     @php $thumb = \App\Support\ProductDisplay::primaryImageUrl($product, 'thumb'); @endphp
                                     @if($thumb)
-                                        <img src="{{ $thumb }}" alt="" width="120" height="120" loading="lazy" class="h-[120px] w-[120px] rounded-lg bg-white object-contain">
+                                        <img src="{{ $thumb }}" alt="" width="120" height="120" loading="lazy" class="h-[120px] w-[120px] border border-[#e5e6e2] bg-white object-contain p-2">
                                     @else
-                                        <x-placeholder-image :product="$product" tone="neutral" class="h-[120px] w-[120px] rounded-lg [&_svg]:h-10 [&_svg]:w-10" />
+                                        <x-placeholder-image :product="$product" tone="neutral" class="h-[120px] w-[120px] border border-[#e5e6e2] [&_svg]:h-10 [&_svg]:w-10" />
                                     @endif
-                                    <a href="{{ route('products.show', $product->slug) }}" wire:navigate class="font-bold text-ink hover:text-link">{{ $product->name }}</a>
+                                    <a href="{{ route('products.show', $product->slug) }}" wire:navigate class="text-[15px] font-bold text-ink hover:text-[#c49a45]">{{ $product->name }}</a>
                                     <livewire:compare-button :product-id="$product->id" :key="'cmp-page-'.$product->id" />
                                 </div>
                             </th>
@@ -43,35 +46,35 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <th class="border-b border-wire p-3 text-start text-sm font-bold text-muted">{{ __('store.brand') }}</th>
+                        <th class="border-b border-[#e5e6e2] p-3 text-start text-sm font-bold text-[#6b7280]">{{ __('store.brand') }}</th>
                         @foreach($products as $product)
-                            <td class="border-b border-s border-wire p-3 text-center text-sm font-semibold text-ink">
+                            <td class="border-b border-s border-[#e5e6e2] p-3 text-center text-sm font-semibold text-ink">
                                 {{ $product->brand?->name ?? '—' }}
                             </td>
                         @endforeach
                     </tr>
                     <tr>
-                        <th class="border-b border-wire p-3 text-start text-sm font-bold text-muted">{{ __('store.price') }}</th>
+                        <th class="border-b border-[#e5e6e2] p-3 text-start text-sm font-bold text-[#6b7280]">{{ __('store.price') }}</th>
                         @foreach($products as $product)
                             @php $card = \App\Support\ProductDisplay::cardPricing($product); @endphp
-                            <td class="border-b border-s border-wire p-3 text-center">
+                            <td class="border-b border-s border-[#e5e6e2] p-3 text-center">
                                 <x-price :pricing="$card['pricing']" :product="$product" :starts-from="$card['starts_from'] ?? false" />
                             </td>
                         @endforeach
                     </tr>
                     <tr>
-                        <th class="border-b border-wire p-3 text-start text-sm font-bold text-muted">{{ __('store.availability') }}</th>
+                        <th class="border-b border-[#e5e6e2] p-3 text-start text-sm font-bold text-[#6b7280]">{{ __('store.availability') }}</th>
                         @foreach($products as $product)
-                            <td class="border-b border-s border-wire p-3 text-center">
+                            <td class="border-b border-s border-[#e5e6e2] p-3 text-center">
                                 <x-stock-badge :state="\App\Support\ProductDisplay::stockState($product)" />
                             </td>
                         @endforeach
                     </tr>
                     @foreach($specLabels as $label)
                         <tr>
-                            <th class="border-b border-wire p-3 text-start text-sm font-bold text-muted">{{ $label }}</th>
+                            <th class="border-b border-[#e5e6e2] p-3 text-start text-sm font-bold text-[#6b7280]">{{ $label }}</th>
                             @foreach($products as $product)
-                                <td class="border-b border-s border-wire p-3 text-center text-sm text-body">
+                                <td class="border-b border-s border-[#e5e6e2] p-3 text-center text-sm text-body">
                                     {{ $specRows[$product->id][$label] ?? '—' }}
                                 </td>
                             @endforeach
@@ -80,11 +83,11 @@
                     <tr>
                         <th class="p-3"></th>
                         @foreach($products as $product)
-                            <td class="border-s border-wire p-3 text-center">
+                            <td class="border-s border-[#e5e6e2] p-3 text-center">
                                 @if(\App\Support\ProductDisplay::stockState($product) === 'out')
                                     {{-- The stock row above already says غير متوفر; saying it
                                          twice in the same column reads like a bug. --}}
-                                    <span class="text-sm text-muted">—</span>
+                                    <span class="text-sm text-[#6b7280]">—</span>
                                 @else
                                     <livewire:add-to-cart-button :product-id="$product->id" :key="'cmp-cart-'.$product->id" />
                                 @endif

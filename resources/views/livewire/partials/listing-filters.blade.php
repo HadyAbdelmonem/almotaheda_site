@@ -4,24 +4,6 @@
 @props(['prefix' => 'f'])
 
 <div class="ds-filter__body">
-    @if($mode === 'category' && $category && $category->children->where('is_active', true)->isNotEmpty())
-        <fieldset>
-            <legend class="ds-filter__legend">{{ __('store.all_categories') }}</legend>
-            <div class="flex flex-wrap gap-2" data-auto-animate>
-                <button type="button" wire:click="$set('childId', null)"
-                        class="ds-chip {{ $childId === null ? 'ds-chip--on' : '' }}">
-                    {{ $category->name }}
-                </button>
-                @foreach($category->children->where('is_active', true) as $child)
-                    <button type="button" wire:click="$set('childId', {{ $child->id }})"
-                            class="ds-chip {{ $childId === $child->id ? 'ds-chip--on' : '' }}">
-                        {{ $child->name }}
-                    </button>
-                @endforeach
-            </div>
-        </fieldset>
-    @endif
-
     @if($availableBrands->isNotEmpty() && $mode !== 'brand')
         <fieldset>
             <legend class="ds-filter__legend">{{ __('store.brands') }}</legend>

@@ -949,12 +949,29 @@ html[data-dark] .ds-serve__card p, html[data-dark] .ds-serve__line { color: #9aa
     transition: border-color .2s, background .2s, color .2s; }
 .ds-chip:hover { border-color: #c49a45; color: #0e2340; }
 .ds-chip--on { background: #0e2340; border-color: #0e2340; color: #fff; }
+/* 3.6 subcategory tabs above the listing */
+.ds-tabs { display: flex; gap: 6px; overflow-x: auto; margin-top: 14px; border-bottom: 1px solid #e5e6e2;
+    scrollbar-width: none; }
+.ds-tabs::-webkit-scrollbar { display: none; }
+.ds-tab { position: relative; flex: 0 0 auto; min-height: 42px; padding: 0 14px; border: 0; background: transparent;
+    font-size: 13.5px; font-weight: 700; color: #6b7684; white-space: nowrap; }
+.ds-tab:hover { color: #0e2340; }
+.ds-tab.is-on { color: #0e2340; }
+.ds-tab.is-on::after { content: ""; position: absolute; inset-inline: 10px; bottom: -1px; height: 2px;
+    background: #c49a45; }
+html[data-dark] .ds-tabs { border-color: #22344a; }
+html[data-dark] .ds-tab { color: #9aa7b6; }
+html[data-dark] .ds-tab:hover, html[data-dark] .ds-tab.is-on { color: #e8eef7; }
 .ds-resultbar { display: flex; align-items: center; justify-content: space-between; gap: 16px;
     padding-bottom: 12px; border-bottom: 1px solid #e5e6e2; margin-bottom: 16px; }
 .ds-resultbar__count { margin: 0; font-size: 13px; font-weight: 700; color: #6b7684; }
 .ds-resultbar__sort { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #6b7684; }
 .ds-resultbar__sort select { height: 38px; padding: 0 10px; border: 1px solid #d5d9d2; border-radius: 2px;
     background: #fff; font-size: 13px; font-weight: 600; color: #0e2340; }
+/* Mobile already carries sort in the sticky bar: the result bar keeps only the count. */
+@media (max-width: 1023px) {
+    .ds-resultbar__sort { display: none; }
+}
 .ds-bar__btn { flex: 1 1 auto; min-height: 44px; border-radius: 2px; background: #0e2340; color: #fff;
     font-size: 14px; font-weight: 800; }
 .ds-bar__sort { display: flex; flex: 1 1 auto; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px;

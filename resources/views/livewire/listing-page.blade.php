@@ -6,6 +6,23 @@
 
     <h1 class="mt-3 text-[28px] font-extrabold leading-[1.35] text-ink">{{ $title }}</h1>
 
+    {{-- 3.6: the category's own subcategories as tabs above the results. --}}
+    @if($mode === 'category' && $category && $category->children->where('is_active', true)->isNotEmpty())
+        <div class="ds-tabs" role="tablist" aria-label="{{ __('store.all_categories') }}">
+            <button type="button" role="tab" aria-selected="{{ $childId === null ? 'true' : 'false' }}"
+                    wire:click="$set('childId', null)" class="ds-tab {{ $childId === null ? 'is-on' : '' }}">
+                {{ __('store.all_categories') }}
+            </button>
+            @foreach($category->children->where('is_active', true) as $child)
+                <button type="button" role="tab" aria-selected="{{ $childId === $child->id ? 'true' : 'false' }}"
+                        wire:click="$set('childId', {{ $child->id }})"
+                        class="ds-tab {{ $childId === $child->id ? 'is-on' : '' }}">
+                    {{ $child->name }}
+                </button>
+            @endforeach
+        </div>
+    @endif
+
     {{-- Mobile filter/sort bar (sticky under the header, §6.3) --}}
     <div class="ds-bar sticky top-16 z-30 mt-4 flex gap-2 lg:hidden" x-data>
         <button type="button" class="ds-bar__btn"

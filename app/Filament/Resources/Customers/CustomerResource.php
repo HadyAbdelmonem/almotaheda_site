@@ -54,7 +54,7 @@ class CustomerResource extends Resource
                 TextEntry::make('created_at')->label('تاريخ التسجيل')->dateTime('Y-m-d'),
             ])->columns(2),
             Section::make('طلبات العميل')->schema([
-                RepeatableEntry::make('orders')->label('')
+                RepeatableEntry::make('orders')->label('الطلبات')
                     ->schema([
                         TextEntry::make('order_number')->label('رقم الطلب'),
                         TextEntry::make('status')->label('الحالة')

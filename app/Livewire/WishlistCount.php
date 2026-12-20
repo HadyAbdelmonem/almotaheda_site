@@ -22,9 +22,10 @@ class WishlistCount extends Component
     public function render(): View
     {
         $user = auth()->user();
+        $wishlist = app(WishlistService::class);
 
         return view('livewire.wishlist-count', [
-            'count' => $user === null ? null : app(WishlistService::class)->count($user),
+            'count' => $user === null ? count($wishlist->guestIds()) : $wishlist->count($user),
         ]);
     }
 }

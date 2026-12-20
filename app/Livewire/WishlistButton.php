@@ -21,13 +21,20 @@ class WishlistButton extends Component
     public function mount(int $productId, WishlistService $wishlist): void
     {
         $this->productId = $productId;
-        $this->active = Auth::check() && $wishlist->contains(Auth::user(), $productId);
+        $this->active = Auth::check()
+            ? $wishlist->contains(Auth::user(), $productId)
+            : in_array($productId, $wishlist->guestIds(), true);
     }
 
     public function toggle(WishlistService $wishlist): mixed
     {
         if (! Auth::check()) {
-            return redirect()->route('login');
+            // 7.9: a guest keeps the wishlist in the browser; it moves into
+            // the account at sign-in (WishlistService::mergeGuestInto).
+            $this->active = $wishlist->toggleGuest($this->productId);
+            $this->dispatch('wishlist-updated', productId: $this->productId);
+
+            return null;
         }
         $this->active = $wishlist->toggle(Auth::user(), $this->productId);
 

@@ -43,6 +43,9 @@ class LoginPage extends Component
         RateLimiter::clear($key);
         session()->regenerate();
 
+        // 7.9: whatever the guest saved in this browser becomes account rows.
+        app(\App\Services\WishlistService::class)->mergeGuestInto($user);
+
         // Only honour an intended URL the signed-in account can actually open.
         // A target stored while someone browsed the admin panel used to send a
         // customer to /admin/... after login, where they hit a 403.

@@ -600,6 +600,20 @@ class OrderService
         });
     }
 
+    /**
+     * KNOWN GAP — DukkanOS release on cancellation is NOT wired.
+     *
+     * Placing an order posts a sale to DukkanOS for DukkanOS-owned lines and
+     * stores the reference on the order (bridge_ref). Cancelling that order
+     * restores this site's stock and releases the coupon, but nothing tells
+     * DukkanOS, so for those lines the two sides drift apart.
+     *
+     * Do not guess the fix. DukkanosBridgeService::release() exists, but the
+     * bridge's release endpoint has never been observed from here: whether it
+     * voids the sale, reverses it, or does something else is unknown. Observe
+     * its behaviour against a test order first, then call it here, guarded by
+     * bridge_ref and by the order having actually posted a sale.
+     */
     private function handleCancellation(Order $order, OrderStatus $from): void
     {
         $beforeShipping = in_array($from, [OrderStatus::New, OrderStatus::Confirmed, OrderStatus::Processing], true);

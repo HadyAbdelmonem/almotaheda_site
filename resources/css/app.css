@@ -1164,12 +1164,22 @@ html[data-dark] .pw__eye:hover { color: #e2b95f; background: rgba(226, 185, 95, 
 .ds-brand--plate { background: #fff; border: 1px solid #e5e6e2; border-radius: 6px; padding: 6px 14px; }
 .ds-brand--plate .ds-brand__img { height: 42px; }
 .ds-brand__img--dark { display: none; }
+/* A brand whose logo changes ink with the theme: one element, one download.
+   A display:none <img> is still fetched; a background on the visible element
+   is not. */
+.ds-brand__swap-img { display: block; height: 34px; width: 203px; max-width: none;
+    background-image: var(--brand-logo-light); background-size: contain; background-position: center; background-repeat: no-repeat; }
+html[data-dark] .ds-brand__swap-img { background-image: var(--brand-logo-dark); }
 html[data-dark] .ds-brands__track .ds-brand--swap .ds-brand__img { display: none; }
 html[data-dark] .ds-brands__track .ds-brand--swap .ds-brand__img--dark { display: block; }
 /* Only one brand ships a night file; every other supplied logo is the light
    one, so in night mode it sits on the same white plate MK already uses
    instead of being hidden. */
 html[data-dark] .ds-brands__track .ds-brand:not(.ds-brand--swap) { background: #fff; border: 1px solid #e5e6e2; border-radius: 6px; padding: 6px 14px; }
+/* A brand with no logo file shows its name in the theme's ink colour: near
+   white on the white plate above, which made it invisible. It keeps the
+   dark plate instead. */
+html[data-dark] .ds-brands__track .ds-brand:not(.ds-brand--swap):has(> span) { background: #111d2b; border-color: #22344a; }
 html[data-dark] .ds-brand:not(.ds-brand--swap) .ds-brand__img { height: 42px; }
 
 /* Compare table: a fixed label column, product columns share the rest. */

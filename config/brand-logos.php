@@ -8,5 +8,7 @@ return [
     'SCHNEIDER ELECTRIC' => ['light' => 'schneider.svg'],
     'SINGER' => ['light' => 'singer.svg'],
     'MK' => ['light' => 'mk-electric.png'],
-    'SANCHI' => ['light' => 'sanshe-japan-dark.png', 'dark' => 'sanshe-japan.png'],
+    // One brand needs a different ink on a dark bar. Both files are 400px
+    // WebP now (they were 1513px PNGs, 73 KB for a 204px logo).
+    'SANCHI' => ['light' => 'sanshe-japan-dark.webp', 'dark' => 'sanshe-japan.webp'],
 ];

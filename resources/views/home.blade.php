@@ -142,13 +142,16 @@
                                 <a href="{{ route('brands.show', $brand->slug) }}" wire:navigate
                                    class="ds-brand {{ strtoupper(trim($brand->name)) === 'MK' ? 'ds-brand--plate' : '' }} {{ $darkUrl ? 'ds-brand--swap' : '' }}"
                                    @if($pass > 1) aria-hidden="true" tabindex="-1" @endif>
-                                    @if($logoUrl)
+                                    @if($logoUrl && $darkUrl)
+                                        {{-- Two inks for two themes. Painted as a
+                                             background so the browser only fetches
+                                             the one on screen. --}}
+                                        <span class="ds-brand__swap-img" role="img"
+                                              aria-label="{{ $pass === 0 ? $brand->name : '' }}"
+                                              style="--brand-logo-light: url('{{ $logoUrl }}'); --brand-logo-dark: url('{{ $darkUrl }}');"></span>
+                                    @elseif($logoUrl)
                                         <img src="{{ $logoUrl }}" alt="{{ $pass === 0 ? $brand->name : '' }}"
-                                             class="ds-brand__img" loading="eager" decoding="async">
-                                        @if($darkUrl)
-                                            <img src="{{ $darkUrl }}" alt=""
-                                                 class="ds-brand__img ds-brand__img--dark" loading="eager" decoding="async">
-                                        @endif
+                                             class="ds-brand__img" loading="lazy" decoding="async">
                                     @else
                                         <span class="text-[15px] font-extrabold tracking-wide text-ink" @if($pass > 0) aria-hidden="true" @endif>{{ $brand->name }}</span>
                                     @endif

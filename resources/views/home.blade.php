@@ -214,16 +214,16 @@
         {{-- Why us (settings-driven blocks) + wholesale banner (M27/M28). --}}
         <x-trust-block />
 
-        <section class="band px-6 py-14 md:px-14 md:py-20" aria-label="عروض">
+        <section class="ds-band" aria-label="عروض">
             <picture>
                 <source srcset="{{ asset('img/bulbs.avif') }}" type="image/avif">
                 <source srcset="{{ asset('img/bulbs.webp') }}" type="image/webp">
-                <img src="{{ asset('img/bulbs.jpg') }}" alt="" class="band-img" data-parallax>
+                <img src="{{ asset('img/bulbs.jpg') }}" alt="" class="ds-band__img" data-parallax>
             </picture>
-            <div class="max-w-xl" data-reveal>
-                <h2 class="text-3xl font-extrabold md:text-5xl">إضاءة تفرّق في بيتك</h2>
-                <p class="mt-3 text-lg leading-8 text-white/85">لمبات LED موفرة، أباجورات وإنارة ديكور بأحسن الأسعار، مع توصيل لحد الباب.</p>
-                <a href="{{ url('/search') }}" wire:navigate class="btn-sheen relative mt-6 inline-flex min-h-12 items-center overflow-hidden rounded-xl bg-primary px-7 text-lg font-bold text-ink transition-transform hover:-translate-y-1">شوف العروض</a>
+            <div class="ds-band__in" data-reveal>
+                <h2>إضاءة تفرّق في بيتك</h2>
+                <p>لمبات LED موفرة، أباجورات وإنارة ديكور بأحسن الأسعار، مع توصيل لحد الباب.</p>
+                <a href="{{ url('/search') }}" wire:navigate class="ds-band__btn">شوف العروض</a>
             </div>
         </section>
 

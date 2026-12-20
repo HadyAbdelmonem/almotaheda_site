@@ -88,7 +88,7 @@
                     </x-electric.scene>
                 </div>
             @else
-                <div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4" data-auto-animate>
+                <div class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4 xl:gap-8" data-auto-animate>
                     @foreach($products as $product)
                         <x-product-card :product="$product" />
                     @endforeach

@@ -191,8 +191,8 @@
         @if($bestSellers->isNotEmpty())
             <section aria-label="{{ __('store.best_sellers') }}">
                 <x-section-title :title="__('store.best_sellers')" />
-                <div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5" x-reveal.stagger>
-                    @foreach($bestSellers->take(5) as $product)
+                <div class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4 xl:gap-8" x-reveal.stagger>
+                    @foreach($bestSellers->take(4) as $product)
                         <div><x-product-card :product="$product" /></div>
                     @endforeach
                 </div>
@@ -203,8 +203,8 @@
         @if($newArrivals->isNotEmpty())
             <section aria-label="{{ __('store.new_arrivals') }}">
                 <x-section-title :title="__('store.new_arrivals')" />
-                <div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5" x-reveal.stagger>
-                    @foreach($newArrivals->take(5) as $product)
+                <div class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4 xl:gap-8" x-reveal.stagger>
+                    @foreach($newArrivals->take(4) as $product)
                         <div><x-product-card :product="$product" /></div>
                     @endforeach
                 </div>

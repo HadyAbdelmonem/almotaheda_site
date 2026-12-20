@@ -1,16 +1,26 @@
 @props(['product'])
-{{-- Product card (roadmap 1.6): image window, brand, name, code, price,
-     stock and one action. Used by the home rows, category and search
-     listings, the wishlist and the related row on a product page.
-     Compare is Phase 8, so there is no compare control here.
-     Add-to-cart is wired to the real cart; variant products link to the
-     product page to pick a variant first. --}}
+{{-- Product card (roadmap 1.6). Layout follows the design demo's card
+     (/design/adnext, .card in style.css): image window with a hairline,
+     brand, name, price, a spec line, the compare and wishlist glyphs in a
+     row, then one full-width outline button.
+     Two behaviours are deliberately left as they were, pending the owner's
+     decision: the out-of-stock state and quick add-to-cart. Both live in one
+     place each (.pcard__stock and .pcard__foot) so they can be swapped
+     without touching the rest of the card. --}}
 @php
     $card = \App\Support\ProductDisplay::cardPricing($product);
     $pricing = $card['pricing'];
     $state = \App\Support\ProductDisplay::stockState($product, null);
     $imageUrl = \App\Support\ProductDisplay::primaryImageUrl($product, 'thumb');
     $url = route('products.show', $product->slug);
+    // The design's spec line: the product's own spec values joined with a
+    // middle dot. Nothing is invented — a product with no specs has no line.
+    $cardSpecs = collect($product->specs ?? [])
+        ->filter(fn ($spec) => is_array($spec) && trim((string) ($spec['value'] ?? '')) !== '')
+        ->map(fn ($spec) => trim((string) $spec['value']))
+        ->unique()
+        ->take(3)
+        ->implode(' · ');
 @endphp
 <article {{ $attributes->merge(['class' => 'pcard']) }} wire:key="product-card-{{ $product->id }}">
     <div class="pcard__ph">
@@ -18,7 +28,7 @@
             @if($imageUrl)
                 @php $cardMedia = $product->getFirstMedia('gallery'); @endphp
                 <img src="{{ $imageUrl }}" alt="{{ $product->name }}" width="400" height="400" loading="lazy"
-                     @if($cardMedia) srcset="{{ $cardMedia->getUrl('thumb') }} 400w, {{ $cardMedia->getUrl('medium') }} 800w, {{ $cardMedia->getUrl('large') }} 1200w" sizes="(max-width: 767px) 44vw, (max-width: 1279px) 30vw, 240px" @endif
+                     @if($cardMedia) srcset="{{ $cardMedia->getUrl('thumb') }} 400w, {{ $cardMedia->getUrl('medium') }} 800w, {{ $cardMedia->getUrl('large') }} 1200w" sizes="(max-width: 640px) 44vw, (max-width: 1100px) 30vw, 286px" @endif
                      class="pcard__img">
             @else
                 <x-placeholder-image :product="$product" tone="neutral" class="w-full rounded-[8px]" />
@@ -27,21 +37,23 @@
         @if($pricing['discount_percent'])
             <span class="pcard__sale"><x-sale-badge :percent="$pricing['discount_percent']" /></span>
         @endif
-        <span class="pcard__fav"><livewire:wishlist-button :product-id="$product->id" :key="'wishlist-'.$product->id" /></span>
-        <span class="pcard__cmp"><livewire:compare-button :product-id="$product->id" :key="'compare-'.$product->id" /></span>
     </div>
     <div class="pcard__in">
         @if($product->brand)
             <p class="pcard__brand" dir="ltr">{{ $product->brand->name }}</p>
         @endif
         <h3 class="pcard__name"><a href="{{ $url }}" wire:navigate>{{ $product->name }}</a></h3>
-        @if($product->model_code)
-            <p class="pcard__code" dir="ltr">{{ $product->model_code }}</p>
-        @endif
         <div class="pcard__price">
-            <x-price :pricing="$pricing" :product="$product" :starts-from="$card['starts_from']" />
+            <x-price :pricing="$pricing" :product="$product" :starts-from="$card['starts_from']" :show-per-unit="false" />
         </div>
+        @if($cardSpecs !== '')
+            <p class="pcard__meta">{{ $cardSpecs }}</p>
+        @endif
         <div class="pcard__stock"><x-stock-badge :state="$state" /></div>
+    </div>
+    <div class="pcard__tools">
+        <livewire:wishlist-button :product-id="$product->id" :key="'wishlist-'.$product->id" />
+        <livewire:compare-button :product-id="$product->id" :key="'compare-'.$product->id" />
     </div>
     <div class="pcard__foot">
         @if($state === 'out')

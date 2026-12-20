@@ -101,4 +101,12 @@
         </div>
     @endif
 </div>
+
+<script>
+// Each column carries its own toggle; when one is pressed the product leaves
+// the compare list, and this page is rendered from that list. Re-read it, or the
+// removed column stays on screen under a count that no longer matches, and the
+// empty state only appears after a manual reload.
+document.addEventListener('compare-updated', () => window.location.reload());
+</script>
 @endsection

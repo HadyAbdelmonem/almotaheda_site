@@ -39,9 +39,9 @@
         @endif
     </div>
     <div class="pcard__in">
-        @if($product->brand)
-            <p class="pcard__brand" dir="ltr">{{ $product->brand->name }}</p>
-        @endif
+        {{-- Always rendered: the brand line keeps its height when a product
+             has no brand, so names and prices stay level across a row. --}}
+        <p class="pcard__brand" dir="ltr">{{ $product->brand?->name }}</p>
         <h3 class="pcard__name"><a href="{{ $url }}" wire:navigate>{{ $product->name }}</a></h3>
         <div class="pcard__price">
             <x-price :pricing="$pricing" :product="$product" :starts-from="$card['starts_from']" :show-per-unit="false" />

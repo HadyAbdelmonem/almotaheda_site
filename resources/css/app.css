@@ -453,16 +453,20 @@ a:has(> .pc-img):hover{transform:translateY(-4px)}
    is roadmap 1.5. */
 .ds-hdr { display: contents; }
 .ds-strip { background: #f6f6f3; border-bottom: 1px solid #e5e6e2; color: #0e2340; }
-.ds-strip__in { display: flex; align-items: center; gap: 26px; min-height: 34px; max-width: 1240px;
+.ds-strip__in { display: flex; align-items: center; height: 34px; max-width: 1240px;
     margin-inline: auto; padding-inline: 24px; font-size: 12px; font-weight: 600; }
-.ds-strip__note { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ds-strip__links { display: flex; align-items: center; gap: 20px; margin-inline-start: auto; white-space: nowrap; }
+.ds-strip__items { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; height: 34px;
+    overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+.ds-strip__items::-webkit-scrollbar { display: none; }
+.ds-strip__i { padding-inline: 26px; }
+.ds-strip__i:first-child { padding-inline-start: 0; color: #c49a45; }
+.ds-strip__links { display: flex; align-items: center; gap: 14px; padding-inline-start: 20px; white-space: nowrap; }
 .ds-strip__links a { color: #0e2340; }
 .ds-strip__links a:hover { color: #c49a45; }
 @media (max-width: 1023px) {
-    .ds-strip__in { flex-wrap: wrap; gap: 6px 14px; padding-block: 6px; font-size: 11px; }
-    .ds-strip__note { white-space: normal; }
-    .ds-strip__links { margin-inline-start: 0; gap: 14px; }
+    .ds-strip__in { padding-inline: 12px; font-size: 11px; }
+    .ds-strip__i { padding-inline: 18px; }
+    .ds-strip__links { gap: 10px; padding-inline-start: 12px; }
 }
 
 .ds-bar { position: sticky; top: 0; z-index: 40; background: #fff; border-bottom: 1px solid #e5e6e2; box-shadow: 0 8px 20px rgba(10, 26, 49, .07); }

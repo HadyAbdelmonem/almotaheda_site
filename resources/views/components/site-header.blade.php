@@ -16,17 +16,22 @@
      information sits in the cream strip. --}}
 <div x-data="{ mobileSearch: false, megaOpen: false, megaTimer: null }" class="ds-hdr">
 
+    {{-- The design's cream strip: five items across, separated by their own
+         inline padding, the first one in the design's gold, then the phone and
+         WhatsApp links. Type size is the design's 12px. --}}
     <div class="ds-strip">
         <div class="ds-strip__in">
-            <div class="ds-strip__links">
-                @foreach($topbarMessages as $message)
-                    <span>{{ $message }}</span>
+            <div class="ds-strip__items">
+                @foreach(__('store.strip_items') as $item)
+                    <span class="ds-strip__i">{{ $item }}</span>
                 @endforeach
-                @if($phones !== [] && ! $phoneInMessages)
+            </div>
+            <div class="ds-strip__links">
+                @if($phones !== [])
                     <a href="tel:{{ $waNumber }}" dir="ltr" class="tabular-nums">{{ $phones[0] }}</a>
                 @endif
                 @if($waNumber !== '')
-                    <a href="https://wa.me/{{ $waNumber }}" target="_blank" rel="noopener">واتساب</a>
+                    <a href="https://wa.me/{{ $waNumber }}" target="_blank" rel="noopener">{{ __('store.whatsapp') }}</a>
                 @endif
             </div>
         </div>

@@ -63,7 +63,7 @@
                     </div>
                 @endif
             @else
-                <x-placeholder-image :product="$product" class="w-full" />
+                <x-placeholder-image :product="$product" tone="neutral" class="w-full" />
             @endif
         </div>
 

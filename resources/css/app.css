@@ -932,12 +932,12 @@ html[data-dark] .ds-serve__card p, html[data-dark] .ds-serve__line { color: #9aa
 /* ── Listing filters and result bar (roadmap 3.1-3.3) ────────────────────── */
 .ds-filter { background: #fff; border: 1px solid #e5e6e2; border-radius: 4px; padding: 18px 18px 22px; }
 .ds-filter__head { display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding-bottom: 12px; border-bottom: 1px solid #eef0ec; margin-bottom: 16px; }
+    padding-bottom: 10px; border-bottom: 1px solid #eef0ec; margin-bottom: 8px; }
 .ds-filter__head h2 { margin: 0; font-size: 16px; font-weight: 800; color: #0e2340; }
 .ds-filter__clear { font-size: 12.5px; font-weight: 700; color: #c49a45; }
 .ds-filter__clear:hover { text-decoration: underline; }
 .ds-filter__body { display: flex; flex-direction: column; gap: 22px; }
-.ds-filter__legend { display: block; margin-bottom: 10px; font-size: 13px; font-weight: 800; color: #0e2340; }
+.ds-filter__legend { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 800; color: #0e2340; }
 .ds-filter__opt { display: flex; align-items: center; gap: 10px; min-height: 38px; font-size: 13.5px;
     font-weight: 600; color: #3f4a58; cursor: pointer; }
 .ds-filter__opt input { width: 17px; height: 17px; accent-color: #c49a45; }

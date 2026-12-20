@@ -21,7 +21,7 @@
                      @if($cardMedia) srcset="{{ $cardMedia->getUrl('thumb') }} 400w, {{ $cardMedia->getUrl('medium') }} 800w, {{ $cardMedia->getUrl('large') }} 1200w" sizes="(max-width: 767px) 44vw, (max-width: 1279px) 30vw, 240px" @endif
                      class="pcard__img">
             @else
-                <x-placeholder-image :product="$product" class="w-full rounded-[8px]" />
+                <x-placeholder-image :product="$product" tone="neutral" class="w-full rounded-[8px]" />
             @endif
         </a>
         @if($pricing['discount_percent'])

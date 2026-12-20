@@ -31,7 +31,7 @@
                                 @if($product && $imageUrl)
                                     <img src="{{ $imageUrl }}" alt="{{ $product->name }}" width="96" height="96" loading="lazy" class="h-24 w-24 shrink-0 rounded-lg bg-white object-contain">
                                 @elseif($product)
-                                    <x-placeholder-image :product="$product" class="h-24 w-24 shrink-0 rounded-lg [&_svg]:h-10 [&_svg]:w-10" />
+                                    <x-placeholder-image :product="$product" tone="neutral" class="h-24 w-24 shrink-0 rounded-lg [&_svg]:h-10 [&_svg]:w-10" />
                                 @endif
                                 <div class="min-w-0 flex-1">
                                     <div class="flex items-start justify-between gap-2">

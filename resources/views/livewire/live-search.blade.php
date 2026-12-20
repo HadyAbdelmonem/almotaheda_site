@@ -48,7 +48,7 @@
                         @if($thumb)
                             <img src="{{ $thumb }}" alt="" width="48" height="48" loading="lazy" class="h-12 w-12 rounded-lg bg-white object-contain">
                         @else
-                            <x-placeholder-image :product="$result" class="h-12 w-12 shrink-0 rounded-lg [&_svg]:h-6 [&_svg]:w-6" />
+                            <x-placeholder-image :product="$result" tone="neutral" class="h-12 w-12 shrink-0 rounded-lg [&_svg]:h-6 [&_svg]:w-6" />
                         @endif
                         <span class="min-w-0 flex-1">
                             <span class="block truncate font-semibold text-ink">{{ $result->name }}</span>

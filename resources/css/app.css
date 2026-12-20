@@ -653,18 +653,29 @@ html[data-dark] .demo-notice-bar { color: #0b2545; }
     transition: transform .45s var(--ease-out-soft); }
 .pcard:hover .pcard__img { transform: scale(1.07); }
 .pcard__sale { position: absolute; inset-inline-start: 8px; top: 8px; z-index: 2; }
-/* Compare and wishlist sit in one row above the button, as plain glyphs
-   (design demo .card__tools): no plate, no shadow, 17px, grey until gold. */
-.pcard__tools { display: flex; align-items: center; gap: 14px; margin: 12px 0 12px; }
+/* Compare and wishlist sit in one row above the button as round controls:
+   34px circles, grey until gold, and the heart fills once the product is in
+   the list (owner, Dec 20: no squares anywhere, and the pressed heart has to
+   read as filled, not as the same empty outline). */
+.pcard__tools { display: flex; align-items: center; gap: 10px; margin: 12px 0 12px; }
 .pcard__tools button { display: inline-flex; align-items: center; justify-content: center;
-    min-width: 0; min-height: 0; width: auto; height: auto; padding: 0; border: 0; border-radius: 0;
-    background: transparent; box-shadow: none; color: #98a1ae; transition: color .2s; }
-.pcard__tools button:hover, .pcard__tools button[aria-pressed="true"] { color: #c49a45; }
+    width: 34px; height: 34px; min-width: 34px; min-height: 34px; padding: 0;
+    border: 1px solid #e3e5e1; border-radius: 9999px;
+    background: #fff; box-shadow: none; color: #98a1ae;
+    transition: color .2s, border-color .2s, background-color .2s; }
+.pcard__tools button:hover { color: #c49a45; border-color: #e2b95f; }
+.pcard__tools button[aria-pressed="true"] { color: #c49a45; border-color: #c49a45; }
+.pcard__tools .wish-btn[aria-pressed="true"] svg path { fill: currentColor; }
 .pcard__tools svg { width: 17px; height: 17px; }
 .cmp-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px;
     border-radius: 9999px; background: rgba(255, 255, 255, .9); color: #0e2340; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
 .cmp-btn:hover { color: #c49a45; }
 .cmp-btn.is-on { background: #0e2340; color: #fff; }
+.pcard__tools .cmp-btn.is-on { background: #0e2340; border-color: #0e2340; color: #fff; }
+html[data-dark] .pcard__tools button { background: #17273a; border-color: #25384d; color: #8492a3; }
+html[data-dark] .pcard__tools button:hover { color: #e2b95f; border-color: #c49a45; }
+html[data-dark] .pcard__tools button[aria-pressed="true"] { color: #e2b95f; border-color: #c49a45; }
+html[data-dark] .pcard__tools .cmp-btn.is-on { background: #c49a45; border-color: #c49a45; color: #0b2545; }
 html[data-dark] .pcard__cmp .cmp-btn { background: rgba(17, 29, 43, .92); color: #e8eef7; }
 html[data-dark] .pcard__cmp .cmp-btn.is-on { background: #c49a45; color: #0b2545; }
 
@@ -1082,6 +1093,23 @@ html[data-dark] .ds-resultbar { border-color: #22344a; }
 html[data-dark] .ds-resultbar__count, html[data-dark] .ds-resultbar__sort, html[data-dark] .ds-bar__sort span { color: #9aa7b6; }
 html[data-dark] .ds-bar__btn { background: #c49a45; color: #0b2545; }
 html[data-dark] .ds-bar__sort select { color: #e8eef7; background-color: transparent; }
+
+/* Password fields: the eye sits inside the field, on the inline-end side,
+   and the field keeps 44px clear there so the text never runs under it. */
+.pw { position: relative; }
+.pw > input { padding-inline-end: 44px; }
+.pw__eye { position: absolute; inset-inline-end: 5px; top: 50%; transform: translateY(-50%);
+    display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px;
+    padding: 0; border: 0; border-radius: 9999px; background: transparent; color: #8a94a3;
+    cursor: pointer; transition: color .2s, background-color .2s; }
+.pw__eye:hover { color: #c49a45; background: rgba(196, 154, 69, .1); }
+.pw__eye:focus-visible { outline: 2px solid #c49a45; outline-offset: 2px; }
+.pw__eye svg { width: 19px; height: 19px; }
+.pw__eye .pw__off { display: none; }
+.pw__eye[aria-pressed="true"] .pw__on { display: none; }
+.pw__eye[aria-pressed="true"] .pw__off { display: block; }
+html[data-dark] .pw__eye { color: #93a4bb; }
+html[data-dark] .pw__eye:hover { color: #e2b95f; background: rgba(226, 185, 95, .12); }
 
 /* Brand strip: supplied logos, self-scrolling, sized by height only. */
 .ds-brands__view { overflow: hidden; position: relative; padding: 6px 0 10px; direction: ltr;

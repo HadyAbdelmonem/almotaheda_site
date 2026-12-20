@@ -56,15 +56,14 @@
         else if(m==='full'&&(c.saveData||/2g$/.test(c.effectiveType||'')||(n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2))){m='lite'}
         e.dataset.motion=m})(document);
     </script>
-    {{-- Day/night: applied before paint so a saved choice never flashes. --}}
+    {{-- Day/night: applied before paint so a saved choice never flashes.
+         The toggle's own wiring lives in the bundle (motion/theme.js) and is
+         delegated on the document, because wire:navigate replaces the header
+         node and a listener bound to the old button died with it. --}}
     <script>
         (function(){var k='safa.theme',r=document.documentElement;var t=null;try{t=localStorage.getItem(k)}catch(e){}
         if(!t){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}
-        r.setAttribute('data-theme',t);if(t==='dark'){r.setAttribute('data-dark','')}
-        document.addEventListener('DOMContentLoaded',function(){var b=document.querySelector('.ds-theme');if(!b){return}
-        b.setAttribute('aria-pressed',r.hasAttribute('data-dark')?'true':'false');
-        b.addEventListener('click',function(){var d=r.hasAttribute('data-dark');if(d){r.removeAttribute('data-dark');r.setAttribute('data-theme','light')}else{r.setAttribute('data-dark','');r.setAttribute('data-theme','dark')}
-        try{localStorage.setItem(k,d?'light':'dark')}catch(e){}b.setAttribute('aria-pressed',d?'false':'true')})});})();
+        r.setAttribute('data-theme',t);if(t==='dark'){r.setAttribute('data-dark','')}})();
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles

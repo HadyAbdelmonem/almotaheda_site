@@ -9,6 +9,8 @@ import './motion/sticky-bar.js';
 import './motion/header.js';
 import './motion/switch.js';
 import './motion/back-to-top.js';
+import './motion/theme.js';
+import './motion/password-eye.js';
 import './wow.js';
 // Auto-animate small lists with stable wire:key (spec 11.9).
 import autoAnimate from '@formkit/auto-animate';

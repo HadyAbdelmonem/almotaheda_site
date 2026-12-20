@@ -82,6 +82,11 @@ class StockService
 
         $locked = $target->newQuery()->lockForUpdate()->findOrFail($target->getKey());
         $current = $this->quantities->normalize((string) $locked->stock_quantity);
+        // Check the deduction against the stock before subtracting: the quantity
+        // normaliser refuses a negative result, and its complaint is in English.
+        if ($negative && $this->quantities->compare($magnitude, $current) > 0) {
+            throw new \RuntimeException('المخزون الحالي '.$current.' فقط، فلا يمكن خصم '.$magnitude.'.');
+        }
         $new = $negative
             ? $this->quantities->sub($current, $magnitude)
             : $this->quantities->add($current, $magnitude);

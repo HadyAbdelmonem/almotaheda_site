@@ -23,28 +23,38 @@
                          four different products rather than four of the same. --}}
                     @php
                         $photo = fn ($p) => \App\Support\ProductDisplay::categoryPhotoUrl($p?->category);
-                        // Best sellers first, one per stand-in photo; then top up
-                        // from products whose category has a photo, so the panel
-                        // reads as four different products like the design's.
-                        $heroPicks = $bestSellers->take(12)
-                            ->filter(fn ($p) => $photo($p) !== null && ! in_array(basename($photo($p)), ['wall-socket.webp', 'multimeter.webp', 'bug-zapper.webp', 'industrial-fan.webp', 'exhaust-fan.webp'], true))
-                            ->unique($photo)
-                            ->take(4);
+                        // The panel reads as one set: light, plain-background product
+                        // shots first, and four different ones. Pool is the products
+                        // the page already has; no extra query.
+                        $heroBanned = ['wall-socket.webp', 'multimeter.webp', 'bug-zapper.webp', 'industrial-fan.webp', 'exhaust-fan.webp', 'cutting-disc.webp'];
+                        $heroPrefer = ['circuit-breaker.webp', 'socket-and-switch.webp', 'light-switch.webp', 'led-bulb.webp', 'led-ceiling-light.webp', 'distribution-board.webp', 'drill.webp'];
+                        $heroRank = function ($p) use ($photo, $heroPrefer) {
+                            $file = basename((string) $photo($p));
+                            $i = array_search($file, $heroPrefer, true);
+
+                            return $i === false ? 99 : $i;
+                        };
+                        $heroPool = $bestSellers->concat($newArrivals ?? collect())->unique('id')
+                            ->filter(fn ($p) => $photo($p) !== null && ! in_array(basename($photo($p)), $heroBanned, true));
+                        $heroPicks = $heroPool->sortBy($heroRank)->unique($photo)->take(4);
                         if ($heroPicks->count() < 4) {
-                            $used = $heroPicks->map($photo)->filter()->all();
-                            $spare = \App\Models\Product::query()
+                            // One query, only when the page's own products cannot
+                            // fill the panel with four light shots.
+                            $prefCats = collect(config('category-photos', []))
+                                ->filter(fn ($file) => in_array($file, $heroPrefer, true))
+                                ->keys()->all();
+                            $extra = \App\Models\Product::query()
                                 ->where('is_active', true)
-                                ->whereNotIn('id', $heroPicks->pluck('id')->all())
-                                ->whereHas('category', fn ($q) => $q->whereIn('name', array_keys(config('category-photos', []))))
+                                ->whereHas('category', fn ($q) => $q->whereIn('name', $prefCats))
                                 ->orderByDesc('id')
-                                ->limit(30)
+                                ->limit(60)
                                 ->get()
-                                ->filter(fn ($p) => $photo($p) !== null
-                                    && ! in_array($photo($p), $used, true)
-                                    && ! in_array(basename($photo($p)), ['wall-socket.webp', 'multimeter.webp', 'bug-zapper.webp', 'industrial-fan.webp', 'exhaust-fan.webp'], true))
+                                ->filter(fn ($p) => $photo($p) !== null && ! in_array(basename($photo($p)), $heroBanned, true))
+                                ->reject(fn ($p) => $heroPicks->contains('id', $p->id))
+                                ->sortBy($heroRank)
                                 ->unique($photo)
                                 ->take(4 - $heroPicks->count());
-                            $heroPicks = $heroPicks->concat($spare);
+                            $heroPicks = $heroPicks->concat($extra);
                         }
                     @endphp
                     @foreach($heroPicks as $pick)

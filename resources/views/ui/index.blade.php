@@ -72,7 +72,7 @@
         <div class="rounded-xl border bg-surface p-4"><p class="mb-2 font-bold" dir="ltr">E15 navigate progress</p>
             <p class="text-sm text-muted">Livewire <span dir="ltr">wire:navigate</span> progress bar is styled in app.css (yellow wire + spark head). Visible during SPA navigations.</p></div>
         <div class="rounded-xl border bg-surface p-4"><p class="mb-2 font-bold" dir="ltr">E07 fx.spark</p>
-            <button type="button" class="min-h-11 rounded-lg bg-primary px-4 font-bold text-ink"
+            <button type="button" class="x-btn bg-primary font-bold text-ink"
                 x-on:click="window.fx && window.fx.spark($el)">Spark</button></div>
     </div>
 

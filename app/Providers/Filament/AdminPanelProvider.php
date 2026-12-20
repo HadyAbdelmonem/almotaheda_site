@@ -11,6 +11,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -33,6 +34,17 @@ class AdminPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::Amber,
             ])
+            // A table always renders a screen-reader "جارٍ التحميل..." status,
+            // and Livewire's own rule does not hide it for this modifier chain,
+            // so an empty table announced loading forever next to «لا توجد
+            // نتائج». Hidden only while the table shows its empty state; a real
+            // request still shows the table's own loading indicator.
+            ->renderHook(
+                PanelsRenderHook::STYLES_AFTER,
+                fn (): \Illuminate\Support\HtmlString => new \Illuminate\Support\HtmlString(
+                    '<style>.fi-ta-main:has(.fi-ta-empty-state) [data-testid="table-loading-state"]{display:none !important}</style>'
+                ),
+            )
             // Sidebar order (spec §7, Phase 8): Orders, Catalog, Marketing, Content, Settings.
             ->navigationGroups([
                 NavigationGroup::make('الطلبات'),

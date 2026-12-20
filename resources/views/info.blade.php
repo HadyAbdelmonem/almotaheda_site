@@ -36,7 +36,7 @@
             <p class="font-extrabold text-primary">عندك سؤال عن طلبك؟</p>
             <p class="mt-1 text-sm text-white/80">تابع طلبك برقم الطلب ورقم الموبايل، أو كلمنا على واتساب.</p>
             <div class="mt-3 flex flex-wrap gap-2">
-                <a href="{{ url('/track-order') }}" class="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 font-extrabold text-ink">تتبع طلبك</a>
+                <a href="{{ url('/track-order') }}" class="x-btn inline-flex items-center bg-primary font-extrabold text-ink">تتبع طلبك</a>
                 <a href="{{ url('/contact') }}" class="inline-flex min-h-11 items-center rounded-lg border border-white/25 px-4 font-semibold hover:border-primary hover:text-primary">{{ __('store.contact_us') }}</a>
             </div>
         </div>

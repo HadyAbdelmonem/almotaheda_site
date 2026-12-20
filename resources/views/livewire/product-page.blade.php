@@ -147,7 +147,7 @@
             <div class="mt-4 flex flex-col gap-2 sm:flex-row" data-fly-source>
                 {{-- Add-to-cart (Phase 5A): server-validated via CartService;
                      cart-added/fly-to-cart fire only after success (M43). --}}
-                <x-btn id="main-buy-button" class="flex-1 rounded-sm" wire:click="addToCart" wire:loading.attr="disabled" wire:target="addToCart" :disabled="$stockState === 'out'">
+                <x-btn id="main-buy-button" class="flex-1" wire:click="addToCart" wire:loading.attr="disabled" wire:target="addToCart" :disabled="$stockState === 'out'">
                     {{ $stockState === 'out' ? __('store.out_of_stock') : __('store.add_to_cart') }}
                 </x-btn>
                 <x-whatsapp-button :message="$whatsAppMessage" :label="$stockState === 'out' ? __('store.ask_availability') : __('store.order_via_whatsapp')" class="flex-1" />

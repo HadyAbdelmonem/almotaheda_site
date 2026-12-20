@@ -1318,3 +1318,17 @@ body:has(.pdp-enq) [data-wa-float] { display: none !important; }
     .ds-net__card { min-height: 0; padding: 24px 22px; }
     .ds-catsec__head { flex-direction: column; align-items: flex-start; gap: 8px; }
 }
+
+/* The banner slider is the hero now: it sits at the very top of the page, so it
+   loses the section margins and takes the hero's own proportions. With a single
+   banner the slider renders one slide and its controls stay out of the way. */
+.ds-slider--hero { max-width: none; margin: 0; border-radius: 0; }
+.ds-slider--hero .ds-slider__slide { aspect-ratio: 16 / 6; }
+.ds-slider--hero .ds-slider__cap { max-width: 1240px; margin-inline: auto; }
+.ds-slider--hero[data-single] .ds-slider__ctl { display: none; }
+@media (max-width: 1023px) {
+    .ds-slider--hero .ds-slider__slide { aspect-ratio: 16 / 8; }
+}
+@media (max-width: 767px) {
+    .ds-slider--hero .ds-slider__slide { aspect-ratio: 4 / 3; }
+}

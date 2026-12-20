@@ -2,57 +2,32 @@
 
 @section('content')
     @php $wa = preg_replace('/\D/','',(string) setting('whatsapp_number','201033808633')); @endphp
-    <section class="ds-hero">
-        <div class="ds-hero__bg" aria-hidden="true"></div>
-        <div class="ds-hero__in">
-            <div class="ds-hero__copy">
-                <p class="ds-hero__eyebrow">الصفا · توريدات كهربائية</p>
-                <h1>كهرباء تُبنى صح<br>من أول سلك</h1>
-                <p class="ds-hero__lede">أسلاك وقواطع وإنارة وعدد — بالماركة والكود والمواصفة، من معرض واحد في القاهرة.</p>
-                <div class="ds-hero__cta">
-                    <a class="ds-hero__btn ds-hero__btn--gold" href="{{ route('products.index') }}" wire:navigate>تصفح الكتالوج</a>
-                    @if($wa)<a class="ds-hero__btn ds-hero__btn--line" href="https://wa.me/{{ $wa }}">اتكلم مع الفريق</a>@endif
+    {{-- The hero reads the owner's banner list: one slide per banner,
+         ten seconds each, the same travel as the rest of the page. With
+         no banner at all it falls back to the fixed hero copy. --}}
+    @if($heroBanners->isEmpty())
+        <section class="ds-hero">
+            <div class="ds-hero__bg" aria-hidden="true"></div>
+            <div class="ds-hero__in">
+                <div class="ds-hero__copy">
+                    <p class="ds-hero__eyebrow">الصفا · توريدات كهربائية</p>
+                    <h1>كهرباء تُبنى صح<br>من أول سلك</h1>
+                    <p class="ds-hero__lede">أسلاك وقواطع وإنارة وعدد — بالماركة والكود والمواصفة، من معرض واحد في القاهرة.</p>
+                    <div class="ds-hero__cta">
+                        <a class="ds-hero__btn ds-hero__btn--gold" href="{{ route('products.index') }}" wire:navigate>تصفح الكتالوج</a>
+                        @if($wa)<a class="ds-hero__btn ds-hero__btn--line" href="https://wa.me/{{ $wa }}">اتكلم مع الفريق</a>@endif
+                    </div>
                 </div>
-            </div>
-        </div>
-    </section>
-    @if(($stats['products'] ?? 0) > 0)
-        <section class="ds-stats">
-            <div class="ds-stats__in">
-                <div class="ds-stat"><b dir="ltr">{{ number_format($stats['products']) }}</b><span>صنف في الكتالوج</span></div>
-                <div class="ds-stat"><b dir="ltr">{{ number_format($stats['brands']) }}</b><span>ماركة</span></div>
-                <div class="ds-stat"><b dir="ltr">{{ number_format($categories->count()) }}</b><span>قسم</span></div>
-                <div class="ds-stat"><b dir="ltr">{{ number_format($stats['branches']) }}</b><span>فرع في القاهرة</span></div>
             </div>
         </section>
     @endif
-
-    <div class="mx-auto max-w-7xl px-4 pt-5 md:px-6">
-        {{-- Trust strip: real selling points, no invented numbers. --}}
-        <div class="relative z-10 mt-6 grid grid-cols-2 gap-3 px-3 md:grid-cols-4 md:px-10" data-reveal>
-            @foreach([
-                ['shield-check', 'ماركات معروفة', $brands->take(4)->pluck('name')->implode(' · ')],
-                ['badge-check', 'منتجات أصلية', 'بضمان حسب المنتج'],
-                ['truck', 'توصيل لكل المحافظات', 'التكلفة بتتأكد قبل الشحن'],
-                ['receipt', 'دفع عند الاستلام', 'أو تحويل بنكي'],
-            ] as [$cardIcon, $cardTitle, $cardText])
-                <div class="stat-card flex flex-col items-center gap-2 text-center">
-                    <span class="stat-ico"><x-dynamic-component :component="'icons.'.$cardIcon" :size="22" /></span>
-                    <div class="text-base font-extrabold leading-tight text-ink">{{ $cardTitle }}</div>
-                    <div class="text-xs font-semibold leading-tight text-muted">{{ $cardText }}</div>
-                </div>
-            @endforeach
-        </div>
-    </div>
-    {{-- Homepage (spec §6.5/§10.6). Sections appear in the fixed order
-         and hide automatically when their data is empty. --}}
 
     {{-- Banner slider (roadmap 2.5): the admin's own hero banners, on the
          new surface. First slide eager, autoplay only at full motion with a
          pause control; the caption sits at the reading edge with a navy
          gradient so the photo stays the subject. --}}
     @if($heroBanners->isNotEmpty())
-        <section data-hero class="ds-slider" wire:ignore>
+        <section data-hero class="ds-slider ds-slider--hero" @if($heroBanners->count() === 1) data-single @endif wire:ignore>
             <div class="swiper" data-hero-main dir="rtl">
                 <div class="swiper-wrapper">
                     @foreach($heroBanners as $i => $banner)
@@ -85,6 +60,7 @@
             </div>
         </section>
     @endif
+
 
     <div class="mx-auto max-w-7xl space-y-12 px-4 py-10 md:px-6">
         {{-- Promo tiles (banners position=promo, roadmap 2.5): three white

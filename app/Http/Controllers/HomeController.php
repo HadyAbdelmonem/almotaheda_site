@@ -66,7 +66,9 @@ class HomeController extends Controller
                 }
 
                 return [
-                    'heroBanners' => $bannerIds(BannerPosition::Hero, 5),
+                    // No cap: the hero is the owner's own banner list, and he
+                    // adds as many as he wants from the admin.
+                    'heroBanners' => $bannerIds(BannerPosition::Hero, 50),
                     'promoBanners' => $bannerIds(BannerPosition::Promo, 3),
                     'brands' => Brand::query()->where('is_active', true)->orderBy('sort_order')->pluck('id')->all(),
                     'bestSellers' => $bestSellerIds,

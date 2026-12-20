@@ -57,18 +57,40 @@ class StockService
         $this->recordMovement($product, $variant, $this->quantities->normalize($quantity), $reason, $order);
     }
 
-    /** Manual admin adjustment (may be negative, never below zero stock). */
+    /**
+     * Manual admin adjustment (may be negative, never below zero stock).
+     *
+     * The admin field is labelled «(+ إضافة / - خصم)», so a signed change is
+     * accepted here: the sign is applied by this method, while the quantity
+     * normaliser keeps taking unsigned magnitudes only.
+     */
     public function adjust(Product $product, ?ProductVariant $variant, string $change, string $note): void
     {
         $target = $variant ?? $product;
+        $raw = trim($change);
+        $negative = str_starts_with($raw, '-');
+        $magnitude = ltrim($raw, '+-');
+
+        try {
+            if ($magnitude === '' || ! preg_match('/^\d+(\.\d+)?$/', $magnitude)) {
+                throw new \InvalidArgumentException('shape');
+            }
+            $magnitude = $this->quantities->normalize($magnitude);
+        } catch (\InvalidArgumentException) {
+            throw new \RuntimeException('الكمية غير صحيحة: اكتب رقماً بثلاث خانات عشرية على الأكثر، وضع + قبله للإضافة أو - للخصم.');
+        }
+
         $locked = $target->newQuery()->lockForUpdate()->findOrFail($target->getKey());
-        $new = $this->quantities->add((string) $locked->stock_quantity, $change);
+        $current = $this->quantities->normalize((string) $locked->stock_quantity);
+        $new = $negative
+            ? $this->quantities->sub($current, $magnitude)
+            : $this->quantities->add($current, $magnitude);
         if ($this->quantities->compare($new, '0') < 0) {
-            throw new \RuntimeException('Stock cannot go below zero.');
+            throw new \RuntimeException('المخزون الحالي '.$current.' فقط، فلا يمكن خصم '.$magnitude.'.');
         }
         $locked->stock_quantity = $new;
         $locked->save();
-        $this->recordMovement($product, $variant, $change, StockMovementReason::ManualAdjustment, null, $note);
+        $this->recordMovement($product, $variant, ($negative ? '-' : '+').$magnitude, StockMovementReason::ManualAdjustment, null, $note);
     }
 
     public function recordMovement(Product $product, ?ProductVariant $variant, string $change, StockMovementReason $reason, ?Order $order = null, ?string $note = null): StockMovement

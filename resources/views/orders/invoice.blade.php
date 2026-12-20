@@ -46,6 +46,30 @@
             display: flex; justify-content: space-between; gap: 10mm; font-size: 11px; color: #6b7684; }
         .print { position: fixed; inset-block-start: 12px; inset-inline-start: 12px; padding: 8px 16px;
             border: 0; border-radius: 6px; background: #c49a45; color: #0b2545; font: inherit; font-weight: 800; cursor: pointer; }
+        /* On a phone the A4 sheet does not fit: the on-screen version gets a
+           layout that fits 390px with every column readable. Printing is left
+           alone — the print rules below still produce the A4 sheet. */
+        @media screen and (max-width: 640px) {
+            .sheet { width: 100%; min-height: 0; margin: 0; box-shadow: none; }
+            .print { position: static; display: block; width: calc(100% - 24px); margin: 12px; }
+            .band { padding: 18px 16px 14px; flex-wrap: wrap; gap: 6px; }
+            .band__name { font-size: 17px; }
+            .band__meta { text-align: right; }
+            .body { padding: 16px; }
+            .cols { flex-direction: column; gap: 12px; margin-bottom: 16px; }
+            .items thead { display: none; }
+            .items, .items tbody, .items tr, .items td { display: block; width: 100%; }
+            .items tbody tr { border-bottom: 1px solid #e5e6e2; padding: 10px 0; }
+            .items tbody tr:last-child { border-bottom: 1px solid #0e2340; }
+            .items tbody td { border: 0; padding: 2px 0; display: flex; align-items: baseline;
+                justify-content: space-between; gap: 12px; }
+            .items tbody td::before { content: attr(data-label); color: #6b7684;
+                font-size: 11.5px; flex: 0 0 auto; }
+            .items tbody td:first-child { font-weight: 700; display: block; padding-bottom: 6px; }
+            .items tbody td:first-child::before { content: none; }
+            .totals { width: 100%; margin-top: 14px; }
+            .foot { margin-top: 16px; padding-top: 12px; flex-direction: column; gap: 4px; }
+        }
         @media print {
             body { background: #fff; }
             .sheet { width: auto; min-height: 0; margin: 0; box-shadow: none; }
@@ -96,7 +120,7 @@
                 </div>
             </div>
 
-            <table>
+            <table class="items">
                 <thead>
                     <tr>
                         <th>المنتج</th>
@@ -109,11 +133,11 @@
                 <tbody>
                     @foreach($order->items as $item)
                         <tr>
-                            <td>{{ $item->name }}@if($item->variant_name) — {{ $item->variant_name }}@endif</td>
-                            <td><span class="num">{{ $item->sku }}</span></td>
-                            <td><span class="num">{{ rtrim(rtrim(number_format((float) $item->quantity, 3, '.', ''), '0'), '.') }}</span>@if($item->unit_label_ar) {{ $item->unit_label_ar }}@endif</td>
-                            <td><span class="num">{{ number_format((float) $item->unit_price, 2) }}</span> ج.م</td>
-                            <td><span class="num">{{ number_format((float) $item->line_total, 2) }}</span> ج.م</td>
+                            <td data-label="المنتج">{{ $item->name }}@if($item->variant_name) — {{ $item->variant_name }}@endif</td>
+                            <td data-label="SKU"><span class="num">{{ $item->sku }}</span></td>
+                            <td data-label="الكمية"><span><span class="num">{{ rtrim(rtrim(number_format((float) $item->quantity, 3, '.', ''), '0'), '.') }}</span>@if($item->unit_label_ar) {{ $item->unit_label_ar }}@endif</span></td>
+                            <td data-label="سعر الوحدة"><span><span class="num">{{ number_format((float) $item->unit_price, 2) }}</span> ج.م</span></td>
+                            <td data-label="الإجمالي"><span><span class="num">{{ number_format((float) $item->line_total, 2) }}</span> ج.م</span></td>
                         </tr>
                     @endforeach
                 </tbody>

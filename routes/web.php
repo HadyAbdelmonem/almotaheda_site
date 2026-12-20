@@ -35,6 +35,10 @@ Route::get('/_ui', function () {
 
 Route::get('/products', ListingPage::class)->defaults('mode', 'all')->name('products.index');
 Route::get('/compare', [\App\Http\Controllers\CompareController::class, 'index'])->name('compare');
+
+// Saved items for a visitor who has not signed in yet: the wishlist lives in
+// a 30-day cookie until they do (it merges into the account at sign-in).
+Route::get('/wishlist', [\App\Http\Controllers\WishlistPageController::class, 'index'])->name('wishlist');
 // Old links and bookmarks pointed at the account-scoped path while the
 // compare page did not exist. It lands on the real page now, for guests and
 // signed-in customers alike (the list is a cookie, not an account record).

@@ -117,6 +117,7 @@ return [
     'all_products' => 'كل المنتجات',
     'extra_specs' => 'مواصفات إضافية',
     'compare' => 'المقارنة',
+    'wishlist' => 'المفضلة',
     'add_to_compare' => 'أضف للمقارنة',
     'remove_from_compare' => 'إزالة من المقارنة',
     'compare_full' => 'المقارنة بتاخد 4 منتجات بس — شيل واحد الأول',

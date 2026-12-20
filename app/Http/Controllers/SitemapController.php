@@ -51,6 +51,12 @@ class SitemapController extends Controller
         }
         $add(route('contact'));
         $add(route('wholesale'));
+        // Top-level pages a crawler should reach on its own: the full
+        // catalogue, the store info page, the branch and the comparison.
+        $add(route('products.index'));
+        $add(route('info'));
+        $add(route('branch'));
+        $add(route('compare'));
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";

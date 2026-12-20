@@ -93,6 +93,7 @@
                         @endforeach
                         <a href="{{ route('products.index') }}" wire:navigate>{{ __('store.catalog') }}</a>
                         <a href="{{ route('brands.index') }}" wire:navigate>{{ __('store.brands') }}</a>
+                        <a href="{{ route('compare') }}" wire:navigate>{{ __('store.compare') }}</a>
                         <a href="{{ route('wholesale') }}" wire:navigate>{{ __('store.wholesale_title') }}</a>
                         <a href="{{ route('contact') }}" wire:navigate>{{ __('store.contact_us') }}</a>
                     </div>
@@ -104,6 +105,11 @@
             </div>
 
             <livewire:cart-count />
+
+            {{-- Saved items live in the header: the wishlist (cookie for a
+                 guest, account once signed in) and the comparison. --}}
+            <livewire:wishlist-count />
+            <livewire:compare-count />
 
             <a href="{{ auth()->check() ? route('account.orders') : route('login') }}" wire:navigate
                class="ds-ico" aria-label="{{ __('store.account') }}">
@@ -157,6 +163,8 @@
             <div class="mt-4 space-y-1 border-t border-wire pt-4">
                 <a href="{{ route('products.index') }}" wire:navigate class="flex min-h-11 items-center px-2 font-semibold text-body">{{ __('store.catalog') }}</a>
                 <a href="{{ route('brands.index') }}" wire:navigate class="flex min-h-11 items-center px-2 font-semibold text-body">{{ __('store.brands') }}</a>
+                <a href="{{ route('compare') }}" wire:navigate class="flex min-h-11 items-center px-2 font-semibold text-body">{{ __('store.compare') }}</a>
+                <a href="{{ route('wishlist') }}" wire:navigate class="flex min-h-11 items-center px-2 font-semibold text-body">{{ __('store.wishlist') }}</a>
                 <a href="{{ url('/track-order') }}" wire:navigate class="flex min-h-11 items-center px-2 font-semibold text-body">{{ __('store.track_order') }}</a>
                 <a href="{{ route('contact') }}" wire:navigate class="flex min-h-11 items-center px-2 font-semibold text-body">{{ __('store.contact_us') }}</a>
                 <a href="{{ route('wholesale') }}" wire:navigate class="flex min-h-11 items-center px-2 font-semibold text-body">{{ __('store.wholesale_title') }}</a>

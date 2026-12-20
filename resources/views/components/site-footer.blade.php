@@ -23,10 +23,10 @@
 @endphp
 {{-- Footer (spec §6.5/§10.6, M15): ink background, top wire with a slow
      pulse. All data comes from settings/pages. --}}
-{{-- Bottom clearance: the floats sit over the last 190px (phone) / 160px
-     (desktop) of the page, so the footer keeps that much empty dark space
-     under its content and nothing lands beneath them. --}}
-<div class="bg-ink pb-[190px] text-white md:pb-[160px]" data-site-footer>
+{{-- Bottom clearance: both floats step aside while the footer is in view,
+     so the footer only needs breathing room (64px) under its last row
+     instead of a band of empty dark space. --}}
+<div class="bg-ink pb-16 text-white" data-site-footer>
     <x-electric.wire orientation="h" :pulse="true" dark class="block" />
     <div class="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 md:px-6 lg:grid-cols-4">
         <div>

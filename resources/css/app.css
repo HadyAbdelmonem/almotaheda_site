@@ -809,3 +809,25 @@ html[data-dark] .ds-promo__go { color: #9aa7b6; }
         overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
     .ds-promo__tile { scroll-snap-align: start; }
 }
+
+/* ── Why-us blocks (roadmap 2.7) ─────────────────────────────────────────── */
+.ds-feats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.ds-feat { padding: 22px 20px; background: #fff; border: 1px solid #e5e6e2; border-radius: 4px;
+    transition: transform .2s var(--ease-out-soft), border-color .2s, box-shadow .2s; }
+.ds-feat:hover { transform: translateY(-3px); border-color: #c49a45; box-shadow: 0 12px 26px rgba(14, 35, 64, .09); }
+.ds-feat__ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px;
+    background: #f6f6f3; color: #0e2340; }
+.ds-feat h3 { margin: 14px 0 0; font-size: 16px; font-weight: 800; line-height: 1.4; letter-spacing: -.2px; color: #0e2340; }
+.ds-feat p { margin: 6px 0 0; font-size: 13px; line-height: 1.75; color: #6b7684; }
+html[data-dark] .ds-feat { background: #111d2b; border-color: #22344a; }
+html[data-dark] .ds-feat:hover { border-color: #c49a45; }
+html[data-dark] .ds-feat__ico { background: #0b1420; color: #dfe7f1; }
+html[data-dark] .ds-feat h3 { color: #e8eef7; }
+html[data-dark] .ds-feat p { color: #9aa7b6; }
+@media (max-width: 1023px) { .ds-feats { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
+@media (max-width: 639px) { .ds-feat { padding: 16px 14px; } .ds-feat h3 { font-size: 14.5px; } .ds-feat p { font-size: 12px; } }
+
+/* A banner with no artwork is a compact band, never a tall empty plate. */
+.ds-slider__slide--plain { aspect-ratio: auto; min-height: 220px; align-items: center; }
+.ds-slider__slide--plain::after { background: linear-gradient(100deg, rgba(6, 17, 33, .96), rgba(6, 17, 33, .72)); }
+@media (max-width: 767px) { .ds-slider__slide--plain { min-height: 168px; } }

@@ -48,7 +48,7 @@
         {{-- Trust strip: real selling points, no invented numbers. --}}
         <div class="relative z-10 mt-6 grid grid-cols-2 gap-3 px-3 md:grid-cols-4 md:px-10" data-reveal>
             @foreach([
-                ['shield-check', 'ماركات معروفة', 'شنايدر · ABB · بوش · MK'],
+                ['shield-check', 'ماركات معروفة', $brands->take(4)->pluck('name')->implode(' · ')],
                 ['badge-check', 'منتجات أصلية', 'بضمان حسب المنتج'],
                 ['truck', 'توصيل لكل المحافظات', 'التكلفة بتتأكد قبل الشحن'],
                 ['receipt', 'دفع عند الاستلام', 'أو تحويل بنكي'],
@@ -74,7 +74,7 @@
                 <div class="swiper-wrapper">
                     @foreach($heroBanners as $i => $banner)
                         <div class="swiper-slide">
-                            <div class="ds-slider__slide">
+                            <div class="ds-slider__slide {{ $banner->image_desktop ? '' : 'ds-slider__slide--plain' }}">
                                 @if($banner->image_desktop)
                                     <img src="{{ \App\Models\Banner::imageUrl($banner->image_desktop) }}" alt="{{ $banner->title }}"
                                          width="1600" height="600"

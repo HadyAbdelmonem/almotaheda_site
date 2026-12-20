@@ -621,6 +621,8 @@ html[data-dark] .demo-notice-bar { color: #0b2545; }
    window, brand, name, code, price, stock and one action. The compare icon
    is deliberately absent: compare is Phase 8 and a control with no feature
    behind it must not ship. */
+.pcard__hit { position: absolute; inset: 0; z-index: 1; }
+.pcard__tools, .pcard__foot { position: relative; z-index: 2; }
 .pcard { position: relative; display: flex; flex-direction: column; background: #fff; height: 100%;
     border: 1px solid transparent; border-radius: 4px; padding: 16px;
     transition: transform .25s var(--ease-out-soft), box-shadow .25s var(--ease-out-soft), border-color .25s; }

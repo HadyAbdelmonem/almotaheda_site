@@ -23,6 +23,9 @@
         ->implode(' · ');
 @endphp
 <article {{ $attributes->merge(['class' => 'pcard']) }} wire:key="product-card-{{ $product->id }}">
+    {{-- The whole card opens the product page; the tools row and the foot sit
+         above this layer so their buttons keep their own clicks. --}}
+    <a href="{{ $url }}" wire:navigate class="pcard__hit" tabindex="-1" aria-hidden="true"></a>
     <div class="pcard__ph">
         <a href="{{ $url }}" wire:navigate class="block" aria-label="{{ $product->name }}" data-fly-source>
             @if($imageUrl)

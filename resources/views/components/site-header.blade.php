@@ -5,9 +5,6 @@
     $phones = setting('phones', []);
     $phones = is_array($phones) ? array_values(array_filter(array_map(fn ($p) => trim((string) $p), $phones))) : [];
     $waNumber = $phones !== [] ? preg_replace('/\D+/', '', $phones[0]) : '';
-    // The demo notice lives in this header's cream strip now; it is still the
-    // owner's switch (settings → المتجر).
-    $demoNoticeOn = (bool) setting('demo_notice_enabled', true);
     // The owner's strip messages already carry the number; do not print it twice.
     $msgDigits = preg_replace('/\D+/', '', implode(' ', $topbarMessages));
     $phoneInMessages = $waNumber !== '' && str_contains($msgDigits, $waNumber);
@@ -21,12 +18,6 @@
 
     <div class="ds-strip">
         <div class="ds-strip__in">
-            @if($demoNoticeOn)
-                <span class="ds-strip__note">
-                    <span class="whitespace-nowrap md:hidden">نسخة تجريبية — الأسعار والصور للعرض فقط</span>
-                    <span class="hidden md:inline">نسخة تجريبية — الأسعار والمخزون والصور معروضة للتجربة لحين اعتماد بيانات المحل النهائية.</span>
-                </span>
-            @endif
             <div class="ds-strip__links">
                 @foreach($topbarMessages as $message)
                     <span>{{ $message }}</span>

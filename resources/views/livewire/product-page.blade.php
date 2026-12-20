@@ -89,6 +89,28 @@
                 @endif
             </div>
 
+
+            {{-- Inquiry card (design .enq): a bulk / project question, not an
+                 order. It sits under the name exactly where the design puts
+                 it, and it is deliberately a different intent from the order
+                 button lower down: different wording, different colour, and a
+                 message that asks for availability and price instead of
+                 sending a quantity and a price back to the shop. --}}
+            @php $inquiryNumber = preg_replace('/\D+/', '', (string) setting('whatsapp_number', '')); @endphp
+            @if($inquiryNumber !== '')
+                @php
+                    $inquiryLines = [
+                        __('store.whatsapp_inquiry_message', ['product' => $product->name]),
+                        __('store.model_code').': '.$product->model_code,
+                        route('products.show', $product->slug),
+                    ];
+                @endphp
+                <div class="pdp-enq">
+                    <h2>{{ __('store.inquiry_title') }}</h2>
+                    <p>{{ __('store.inquiry_body') }}</p>
+                    <a class="pdp-enq__btn" href="https://wa.me/{{ $inquiryNumber }}?text={{ urlencode(implode("\n", $inquiryLines)) }}" target="_blank" rel="noopener">{{ __('store.inquiry_cta') }}</a>
+                </div>
+            @endif
             @if($reviews->isNotEmpty())
                 <div class="mt-3"><x-rating-stars :rating="$averageRating" :count="$reviews->count()" /></div>
             @endif

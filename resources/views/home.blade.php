@@ -227,6 +227,21 @@
             </div>
         </section>
 
+        {{-- FAQ (roadmap 2.9): the questions from the shop's own FAQ page. --}}
+        @if(!empty($faqs))
+            <section aria-label="الأسئلة الشائعة">
+                <x-section-title title="الأسئلة الشائعة" :href="url('/pages/faq')" link-text="كل الأسئلة" />
+                <div class="ds-faq">
+                    @foreach($faqs as $faq)
+                        <details>
+                            <summary>{{ $faq['question'] }}</summary>
+                            <div class="ds-faq__a">{!! \App\Support\HtmlSanitizer::clean($faq['answer']) !!}</div>
+                        </details>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
         <section class="ds-wholesale" aria-label="{{ __('store.wholesale_title') }}">
             <x-electric.circuit variant="banner" :pulses="3" class="absolute inset-0 opacity-20" />
             <div class="ds-wholesale__in">

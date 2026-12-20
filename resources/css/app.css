@@ -868,3 +868,20 @@ html[data-dark] .ds-feat p { color: #9aa7b6; }
     .ds-band p { font-size: 13.5px; line-height: 1.85; }
     .ds-band__btn { height: 44px; margin-top: 18px; font-size: 14px; }
 }
+
+/* ── FAQ on the home page (roadmap 2.9) ──────────────────────────────────── */
+.ds-faq { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+.ds-faq details { background: #fff; border: 1px solid #e5e6e2; border-radius: 4px; padding: 16px 20px; }
+.ds-faq summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+    font-size: 15px; font-weight: 800; line-height: 1.5; color: #0e2340; cursor: pointer; list-style: none; }
+.ds-faq summary::-webkit-details-marker { display: none; }
+.ds-faq summary::after { content: ""; flex: 0 0 auto; width: 9px; height: 9px; margin-top: 7px;
+    border-inline-end: 2px solid #c49a45; border-bottom: 2px solid #c49a45; transform: rotate(45deg); transition: transform .2s; }
+.ds-faq details[open] summary::after { transform: rotate(-135deg); }
+.ds-faq__a { margin-top: 10px; font-size: 13.5px; line-height: 1.9; color: #6b7684; }
+.ds-faq__a a { color: #0e2340; text-decoration: underline; text-decoration-color: #c49a45; }
+html[data-dark] .ds-faq details { background: #111d2b; border-color: #22344a; }
+html[data-dark] .ds-faq summary { color: #e8eef7; }
+html[data-dark] .ds-faq__a { color: #9aa7b6; }
+html[data-dark] .ds-faq__a a { color: #e8eef7; }
+@media (max-width: 767px) { .ds-faq { grid-template-columns: 1fr; } }

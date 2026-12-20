@@ -120,11 +120,54 @@ class HomeController extends Controller
 
         return view('home', array_merge($data, [
             'stats' => $stats,
+            'faqs' => $this->faqs(),
             'categories' => StorefrontNav::categories(),
             'title' => trim((string) setting('store_name', '')) ?: __('store.name'),
             'metaDescription' => (trim((string) setting('store_name', '')) ?: __('store.name')).' — '.__('store.tagline'),
             'canonical' => url('/'),
             'jsonLd' => [Seo::organizationJsonLd()],
         ]));
+    }
+
+    /**
+     * The shop's own FAQ (roadmap 2.9): the questions and answers already
+     * written on the «الأسئلة الشائعة» page, read from that page so the home
+     * page never carries a second copy that can drift. The page stores them
+     * as <h2>question</h2><p>answer</p> pairs.
+     *
+     * @return array<int, array{question: string, answer: string}>
+     */
+    private function faqs(int $limit = 6): array
+    {
+        try {
+            $page = \App\Models\Page::query()->where('slug', 'faq')->where('is_active', true)->first();
+            if ($page === null || blank($page->content)) {
+                return [];
+            }
+
+            $parts = preg_split('/<h[23][^>]*>/i', (string) $page->content) ?: [];
+            array_shift($parts);
+
+            $pairs = [];
+            foreach ($parts as $part) {
+                $split = preg_split('/<\/h[23]>/i', $part, 2) ?: [];
+                if (count($split) < 2) {
+                    continue;
+                }
+                $question = trim(strip_tags($split[0]));
+                $answer = trim($split[1]);
+                if ($question === '' || $answer === '') {
+                    continue;
+                }
+                $pairs[] = ['question' => $question, 'answer' => $answer];
+                if (count($pairs) >= $limit) {
+                    break;
+                }
+            }
+
+            return $pairs;
+        } catch (\Throwable) {
+            return [];
+        }
     }
 }

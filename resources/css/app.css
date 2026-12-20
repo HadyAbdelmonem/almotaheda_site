@@ -469,7 +469,7 @@ a:has(> .pc-img):hover{transform:translateY(-4px)}
    click focuses a link too, and the line would then stay frozen after one
    click until the page was clicked somewhere else. */
 .ds-strip__track:has(.ds-strip__link:hover),
-.ds-strip__track:has(.ds-strip__link:focus-visible) { animation-play-state: paused; }
+.ds-strip__track:has(.ds-strip__link:focus-visible) { animation-play-state: paused !important; }
 .ds-strip__half { display: flex; align-items: center; }
 .ds-strip__group { display: flex; align-items: center; direction: rtl; white-space: nowrap; }
 @keyframes ds-strip-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
@@ -1134,32 +1134,59 @@ html[data-dark] .pw__eye:hover { color: #e2b95f; background: rgba(226, 185, 95, 
     -webkit-mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
     mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%); }
 .ds-brands__track { display: flex; align-items: center; gap: 0; width: max-content; direction: ltr; animation: ds-brand-scroll 34s linear infinite; }
-.ds-brands__view:hover .ds-brands__track { animation-play-state: paused; }
+.ds-brands__view:hover .ds-brands__track { animation-play-state: paused !important; }
 @keyframes ds-brand-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .ds-brand { display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 0 6px; margin-inline: 22px; }
 .ds-brand__img { height: 34px; width: auto; max-width: none; object-fit: contain; }
 .ds-brand--plate { background: #fff; border: 1px solid #e5e6e2; border-radius: 6px; padding: 6px 14px; }
 .ds-brand--plate .ds-brand__img { height: 42px; }
 .ds-brand__img--dark { display: none; }
-html[data-dark] .ds-brand__img { display: none; }
-html[data-dark] .ds-brand__img--dark { display: block; }
-@media (prefers-reduced-motion: reduce) { .ds-brands__track { animation: none; flex-wrap: wrap; justify-content: center; width: auto; } }
+html[data-dark] .ds-brand--swap .ds-brand__img { display: none; }
+html[data-dark] .ds-brand--swap .ds-brand__img--dark { display: block; }
+/* Only one brand ships a night file; every other supplied logo is the light
+   one, so in night mode it sits on the same white plate MK already uses
+   instead of being hidden. */
+html[data-dark] .ds-brand:not(.ds-brand--swap) { background: #fff; border: 1px solid #e5e6e2; border-radius: 6px; padding: 6px 14px; }
+html[data-dark] .ds-brand:not(.ds-brand--swap) .ds-brand__img { height: 42px; }
 
 /* Compare table: a fixed label column, product columns share the rest. */
 .ds-cmp { table-layout: fixed; }
 .ds-cmp th:first-child, .ds-cmp td:first-child { width: 150px; }
 .ds-cmp thead th { vertical-align: top; }
 
-/* Endless product rows: two identical halves, translated by exactly half. */
-.ds-pmarq { overflow: hidden; padding-block: 4px; direction: ltr;
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 3%, #000 97%, transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0, #000 3%, #000 97%, transparent 100%); }
+/* Endless product rows: two identical halves, translated by exactly half.
+   No edge mask: the owner asked for the left-edge fade beside the cards to go,
+   so the row is cut clean at the container edge instead. */
+.ds-pmarq { overflow: hidden; padding-block: 4px; direction: ltr; }
 .ds-pmarq__track { display: flex; width: max-content; animation: ds-pmarq-scroll 70s linear infinite; }
-.ds-pmarq:hover .ds-pmarq__track, .ds-pmarq:focus-within .ds-pmarq__track { animation-play-state: paused; }
+/* Pause on the card under the pointer, not on the whole full-width row: a
+   pointer resting anywhere over the row would hold it still and read as
+   "it does not move", which is what the top strip did on a desktop. */
+.ds-pmarq__track:has(.ds-pmarq__item:hover),
+.ds-pmarq__track:has(.ds-pmarq__item :focus-visible) { animation-play-state: paused !important; }
 .ds-pmarq__half { display: flex; align-items: stretch; }
 .ds-pmarq__item { flex: 0 0 auto; width: clamp(168px, 21vw, 286px); margin-inline-end: 20px; direction: rtl; }
 @keyframes ds-pmarq-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) {
-    .ds-pmarq__track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; }
-    .ds-pmarq__item { width: 45%; }
+
+/* The brand strip and the two product rows travel for every visitor, on a
+   desktop as well as on a phone. What stopped them on a desktop was the
+   device's reduced-motion setting: the safety net below replaced the rows with
+   a wrapped, static block of oversized cards. They are now exempt from that
+   downgrade, exactly like the top strip, and only the site's own motion switch
+   stops them - then they stand still and wrap. Longhands, not the animation
+   shorthand, so the pauses above still apply. */
+html .ds-brands__track {
+    animation-name: ds-brand-scroll !important;
+    animation-duration: 34s !important;
+    animation-timing-function: linear !important;
+    animation-iteration-count: infinite !important;
 }
+html .ds-pmarq__track {
+    animation-name: ds-pmarq-scroll !important;
+    animation-duration: 70s !important;
+    animation-timing-function: linear !important;
+    animation-iteration-count: infinite !important;
+}
+html[data-motion-owner="off"] .ds-brands__track { animation-name: none !important; flex-wrap: wrap; justify-content: center; width: auto; }
+html[data-motion-owner="off"] .ds-pmarq__track { animation-name: none !important; flex-wrap: wrap; width: auto; justify-content: center; }
+html[data-motion-owner="off"] .ds-pmarq__item { width: 45%; }

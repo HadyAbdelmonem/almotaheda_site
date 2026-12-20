@@ -155,7 +155,7 @@
                             @foreach($stripBrands as $brand)
                                 @php $files = $brandLogos[strtoupper(trim($brand->name))]; @endphp
                                 <a href="{{ route('brands.show', $brand->slug) }}" wire:navigate
-                                   class="ds-brand {{ strtoupper(trim($brand->name)) === 'MK' ? 'ds-brand--plate' : '' }}"
+                                   class="ds-brand {{ strtoupper(trim($brand->name)) === 'MK' ? 'ds-brand--plate' : '' }} {{ ! empty($files['dark']) ? 'ds-brand--swap' : '' }}"
                                    @if($pass > 1) aria-hidden="true" tabindex="-1" @endif>
                                     <img src="{{ asset('img/brands/'.$files['light']) }}" alt="{{ $pass === 0 ? $brand->name : '' }}"
                                          class="ds-brand__img" loading="eager" decoding="async">

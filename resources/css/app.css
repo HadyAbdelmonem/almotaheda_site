@@ -885,3 +885,30 @@ html[data-dark] .ds-faq summary { color: #e8eef7; }
 html[data-dark] .ds-faq__a { color: #9aa7b6; }
 html[data-dark] .ds-faq__a a { color: #e8eef7; }
 @media (max-width: 767px) { .ds-faq { grid-template-columns: 1fr; } }
+
+/* ── Email signup (roadmap 2.10) ─────────────────────────────────────────── */
+.ds-signup { position: relative; overflow: hidden; background: #f4f6fa; border: 1px solid #e5e6e2; border-radius: 4px; padding: 28px 32px; }
+.ds-signup__in { display: flex; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+.ds-signup h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.3px; color: #0e2340; }
+.ds-signup p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.8; color: #6b7684; max-width: 460px; }
+.ds-signup__form { display: flex; gap: 8px; align-items: center; }
+.ds-signup__form input[type="email"] { width: 280px; height: 44px; padding: 0 14px; border: 1px solid #d5d9d2;
+    border-radius: 2px; background: #fff; font-size: 14px; color: #0e2340; }
+.ds-signup__form input[type="email"]:focus { outline: 2px solid #c49a45; outline-offset: 1px; }
+.ds-signup__form button { height: 44px; padding: 0 22px; border-radius: 2px; background: #0e2340; color: #fff;
+    font-size: 14px; font-weight: 800; }
+.ds-signup__form button:hover { background: #17324f; }
+.ds-signup__trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.ds-signup__ok { margin: 0; font-size: 14px; font-weight: 700; color: #0e2340; }
+.ds-signup__err { margin: 8px 0 0; font-size: 12.5px; font-weight: 600; color: #b3261e; }
+html[data-dark] .ds-signup { background: #111d2b; border-color: #22344a; }
+html[data-dark] .ds-signup h2, html[data-dark] .ds-signup__ok { color: #e8eef7; }
+html[data-dark] .ds-signup p { color: #9aa7b6; }
+html[data-dark] .ds-signup__form input[type="email"] { background: #0b1420; border-color: #22344a; color: #e8eef7; }
+html[data-dark] .ds-signup__form button { background: #c49a45; color: #0b2545; }
+@media (max-width: 767px) {
+    .ds-signup { padding: 22px 18px; }
+    .ds-signup__in { gap: 16px; }
+    .ds-signup__form { width: 100%; }
+    .ds-signup__form input[type="email"] { width: 100%; flex: 1 1 auto; }
+}

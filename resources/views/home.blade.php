@@ -227,6 +227,18 @@
             </div>
         </section>
 
+        {{-- Email signup (roadmap 2.10): the address only, with one line
+             saying what it is for. --}}
+        <section class="ds-signup" aria-label="النشرة البريدية">
+            <div class="ds-signup__in">
+                <div>
+                    <h2>جديد الصفا على بريدك</h2>
+                    <p>سيب إيميلك ونبعتلك لما ينزل صنف جديد أو عرض على ماركة من اللي بنوردها. مش أكتر من كده.</p>
+                </div>
+                <livewire:newsletter-signup />
+            </div>
+        </section>
+
         {{-- FAQ (roadmap 2.9): the questions from the shop's own FAQ page. --}}
         @if(!empty($faqs))
             <section aria-label="الأسئلة الشائعة">

@@ -52,10 +52,6 @@
 
             <livewire:cart-count />
 
-            <livewire:wishlist-count />
-
-            <livewire:compare-count />
-
             <a href="{{ auth()->check() ? route('account.orders') : route('login') }}" wire:navigate
                class="ds-ico" aria-label="{{ __('store.account') }}">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
@@ -70,7 +66,7 @@
                  its subcategories), then «المزيد» for the four pages. --}}
             <nav class="ds-menu" aria-label="{{ __('store.menu') }}">
                 <a href="{{ url('/') }}" wire:navigate>{{ __('store.home') }}</a>
-                @foreach($navCategories->take(5) as $category)
+                @foreach($navCategories->take(7) as $category)
                     <div class="ds-mi">
                         <a href="{{ route('categories.show', $category->slug) }}" wire:navigate class="ds-mi__a">
                             {{ $category->name }}

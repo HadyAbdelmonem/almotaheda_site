@@ -61,7 +61,9 @@ Route::get('/search', ListingPage::class)->defaults('mode', 'search')
 
 Route::get('/pages/{slug}', [PageController::class, 'show'])->name('pages.show');
 
-Route::view('/contact', 'contact')->name('contact');
+Route::get('/contact', fn () => view('contact', [
+    'title' => __('store.contact_us').' — '.setting('store_short_name', 'الصفا'),
+]))->name('contact');
 Route::get('/wholesale', fn () => view('wholesale', [
     'title' => __('store.wholesale_title').' — '.setting('store_short_name', 'الصفا'),
 ]))->name('wholesale');

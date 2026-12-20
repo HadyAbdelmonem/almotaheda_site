@@ -8,6 +8,7 @@ use App\Filament\Resources\ContactMessages\Pages\ViewContactMessage;
 use App\Models\ContactMessage;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Textarea;
@@ -76,6 +77,9 @@ class ContactMessageResource extends Resource
                     ->action(fn (ContactMessage $record) => $record->update(['is_read' => true])),
                 ViewAction::make(),
                 EditAction::make(),
+                // Spam and test messages have to be removable; the shop's own
+                // data changes go through this screen, never through the database.
+                DeleteAction::make()->label('حذف'),
             ]);
     }
 

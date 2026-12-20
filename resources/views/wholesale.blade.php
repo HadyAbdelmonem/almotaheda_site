@@ -1,8 +1,9 @@
 @extends('layouts.app')
 
 @section('content')
-    <section class="mx-auto max-w-5xl px-4 py-10 md:px-6">
-        <h1 class="text-3xl font-extrabold text-ink">{{ __('store.wholesale_title') }}</h1>
+    <section class="mx-auto max-w-5xl px-4 py-8 md:px-6 md:py-10">
+        <x-breadcrumbs :items="[['label' => __('store.wholesale_title'), 'url' => null]]" />
+        <h1 class="mt-4 text-3xl font-extrabold text-ink">{{ __('store.wholesale_title') }}</h1>
         <p class="mt-2 max-w-2xl text-muted">{{ __('store.wholesale_hint') }}</p>
         <div class="mt-6 grid gap-5 lg:grid-cols-[1fr_320px]">
             <div class="rounded-xl bg-surface p-5 shadow-sm">

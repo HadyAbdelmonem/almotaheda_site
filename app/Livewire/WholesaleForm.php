@@ -2,9 +2,13 @@
 
 namespace App\Livewire;
 
+use App\Mail\OwnerFormMail;
+use App\Models\User;
 use App\Models\WholesaleRequest;
 use App\Support\Phone;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Component;
 
@@ -62,7 +66,7 @@ class WholesaleForm extends Component
             return;
         }
 
-        WholesaleRequest::create([
+        $wholesaleRequest = WholesaleRequest::create([
             'name' => $this->name,
             'phone' => Phone::normalize($this->phone),
             'company' => $this->company !== '' ? $this->company : null,
@@ -72,8 +76,42 @@ class WholesaleForm extends Component
             'status' => 'new',
         ]);
 
+        $this->notifyOwner($wholesaleRequest);
+
         $this->reset(['name', 'phone', 'company', 'monthlyVolume', 'governorate', 'message']);
         $this->sent = true;
+    }
+
+    /**
+     * Email the saved request to the store owner (Phase 10.2), same rules as
+     * the contact form: after the response, failures logged, never surfaced.
+     */
+    private function notifyOwner(WholesaleRequest $wholesaleRequest): void
+    {
+        $ownerEmails = User::query()->where('is_admin', true)->pluck('email')->filter()->all();
+        if ($ownerEmails === []) {
+            return;
+        }
+
+        dispatch(function () use ($wholesaleRequest, $ownerEmails): void {
+            foreach ($ownerEmails as $address) {
+                try {
+                    Mail::to($address)->send(new OwnerFormMail(
+                        __('store.wholesale_title').' — '.$wholesaleRequest->name,
+                        [
+                            'الاسم' => (string) $wholesaleRequest->name,
+                            'الموبايل' => (string) $wholesaleRequest->phone,
+                            'الشركة' => (string) ($wholesaleRequest->company ?: '—'),
+                            'حجم الشراء الشهري' => (string) ($wholesaleRequest->monthly_volume ?: '—'),
+                            'المحافظة' => (string) ($wholesaleRequest->governorate ?: '—'),
+                            'تفاصيل الطلب' => (string) ($wholesaleRequest->message ?: '—'),
+                        ],
+                    ));
+                } catch (\Throwable $e) {
+                    Log::error('wholesale owner mail failed', ['to' => $address, 'error' => $e->getMessage()]);
+                }
+            }
+        })->afterResponse();
     }
 
     public function render(): View

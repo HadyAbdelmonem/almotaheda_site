@@ -7,6 +7,7 @@ use App\Filament\Resources\WholesaleRequests\Pages\ListWholesaleRequests;
 use App\Models\WholesaleRequest;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -86,6 +87,7 @@ class WholesaleRequestResource extends Resource
                     ])
                     ->action(fn (WholesaleRequest $record, array $data) => $record->update(['status' => $data['status']])),
                 EditAction::make(),
+                DeleteAction::make()->label('حذف'),
             ]);
     }
 

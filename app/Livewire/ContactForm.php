@@ -2,9 +2,13 @@
 
 namespace App\Livewire;
 
+use App\Mail\OwnerFormMail;
 use App\Models\ContactMessage;
+use App\Models\User;
 use App\Support\Phone;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Component;
 
@@ -57,15 +61,48 @@ class ContactForm extends Component
             return;
         }
 
-        ContactMessage::create([
+        $contactMessage = ContactMessage::create([
             'name' => $this->name,
             'phone' => Phone::normalize($this->phone),
             'email' => $this->email !== '' ? $this->email : null,
             'message' => $this->message,
         ]);
 
+        $this->notifyOwner($contactMessage);
+
         $this->reset(['name', 'phone', 'email', 'message']);
         $this->sent = true;
+    }
+
+    /**
+     * Email the saved message to the store owner (Phase 10.1). Sent after the
+     * response so a slow or broken mail server can never delay the form, and
+     * every failure is logged instead of shown to the visitor.
+     */
+    private function notifyOwner(ContactMessage $contactMessage): void
+    {
+        $ownerEmails = User::query()->where('is_admin', true)->pluck('email')->filter()->all();
+        if ($ownerEmails === []) {
+            return;
+        }
+
+        dispatch(function () use ($contactMessage, $ownerEmails): void {
+            foreach ($ownerEmails as $address) {
+                try {
+                    Mail::to($address)->send(new OwnerFormMail(
+                        __('store.contact_us').' — '.$contactMessage->name,
+                        [
+                            'الاسم' => (string) $contactMessage->name,
+                            'الموبايل' => (string) $contactMessage->phone,
+                            'البريد' => (string) ($contactMessage->email ?: '—'),
+                            'الرسالة' => (string) $contactMessage->message,
+                        ],
+                    ));
+                } catch (\Throwable $e) {
+                    Log::error('contact owner mail failed', ['to' => $address, 'error' => $e->getMessage()]);
+                }
+            }
+        })->afterResponse();
     }
 
     public function render(): View

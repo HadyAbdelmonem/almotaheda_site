@@ -2,9 +2,9 @@
     $navCategories = \App\Support\StorefrontNav::categories();
     $topbarMessages = \App\Support\StorefrontNav::topbarMessages();
     $storeName = trim((string) setting('store_name', '')) ?: __('store.name');
-    $phones = setting('phones', []);
-    $phones = is_array($phones) ? array_values(array_filter(array_map(fn ($p) => trim((string) $p), $phones))) : [];
-    $waNumber = $phones !== [] ? preg_replace('/\D+/', '', $phones[0]) : '';
+    // Every number on the site comes from one place (App\Support\StoreContact).
+    $phones = \App\Support\StoreContact::phones();
+    $waNumber = \App\Support\StoreContact::whatsapp();
     // The owner's strip messages already carry the number; do not print it twice.
     $msgDigits = preg_replace('/\D+/', '', implode(' ', $topbarMessages));
     $phoneInMessages = $waNumber !== '' && str_contains($msgDigits, $waNumber);
@@ -34,7 +34,7 @@
                                         <span class="ds-strip__i">{{ $item }}</span>
                                     @endforeach
                                     @if($phones !== [])
-                                        <a href="tel:{{ $waNumber }}" dir="ltr" class="ds-strip__link tabular-nums">{{ $phones[0] }}</a>
+                                        <a href="tel:{{ \App\Support\StoreContact::tel($phones[0]) }}" dir="ltr" class="ds-strip__link tabular-nums">{{ $phones[0] }}</a>
                                     @endif
                                     @if($waNumber !== '')
                                         <a href="https://wa.me/{{ $waNumber }}" target="_blank" rel="noopener" class="ds-strip__link">{{ __('store.whatsapp') }}</a>
@@ -161,7 +161,7 @@
                 <a href="{{ route('contact') }}" wire:navigate class="flex min-h-11 items-center px-2 font-semibold text-body">{{ __('store.contact_us') }}</a>
                 <a href="{{ route('wholesale') }}" wire:navigate class="flex min-h-11 items-center px-2 font-semibold text-body">{{ __('store.wholesale_title') }}</a>
                 @foreach($phones as $phone)
-                    <a href="tel:{{ preg_replace('/\D+/', '', $phone) }}" class="flex min-h-11 items-center px-2 font-semibold text-body" dir="ltr"><span class="tabular-nums">{{ $phone }}</span></a>
+                    <a href="tel:{{ \App\Support\StoreContact::tel($phone) }}" class="flex min-h-11 items-center px-2 font-semibold text-body" dir="ltr"><span class="tabular-nums">{{ $phone }}</span></a>
                 @endforeach
             </div>
         </nav>

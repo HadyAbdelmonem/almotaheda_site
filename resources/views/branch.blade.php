@@ -19,7 +19,7 @@
         <div class="mt-4 rounded-sm border border-wire bg-white p-5 md:p-6">
             <h2 class="text-xl font-extrabold text-ink">التواصل</h2>
             @php
-                $branchPhones = setting('phones', []);
+                $branchPhones = \App\Support\StoreContact::phones();
                 $branchPhones = is_array($branchPhones) ? array_values(array_filter(array_map(fn ($p) => trim((string) $p), $branchPhones))) : [];
                 if ($branchPhones === [] && filled(setting('whatsapp_number'))) {
                     $branchPhones = [trim((string) setting('whatsapp_number'))];
@@ -29,7 +29,7 @@
                 <ul class="mt-3 space-y-1">
                     @foreach($branchPhones as $branchPhone)
                         <li>
-                            <a href="tel:{{ preg_replace('/\D+/', '', $branchPhone) }}" class="flex min-h-11 items-center gap-2 font-bold text-ink hover:text-link">
+                            <a href="tel:{{ \App\Support\StoreContact::tel($branchPhone) }}" class="flex min-h-11 items-center gap-2 font-bold text-ink hover:text-link">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
                                 <span dir="ltr" class="num">{{ $branchPhone }}</span>
                             </a>

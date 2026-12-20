@@ -1,4 +1,4 @@
-@php $waNumber = preg_replace('/\D+/', '', (string) setting('whatsapp_number', '')); @endphp
+@php $waNumber = \App\Support\StoreContact::whatsapp(); @endphp
 {{-- Back-to-top float (owner request, 2026-11-23): arrow-only circular
      button stacked directly above the WhatsApp float (same column, same
      size); when no WhatsApp number is configured it takes the float's

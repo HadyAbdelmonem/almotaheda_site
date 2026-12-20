@@ -1,4 +1,4 @@
-@php $waNumber = preg_replace('/\D+/', '', (string) setting('whatsapp_number', '')); @endphp
+@php $waNumber = \App\Support\StoreContact::whatsapp(); @endphp
 {{-- WhatsApp float (spec §8.3, M07): persisted across wire:navigate,
      hidden entirely when no number is configured, sits above sticky
      mobile bars. One subtle ring 5s after load (full motion only). --}}

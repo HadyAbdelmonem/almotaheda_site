@@ -1,8 +1,7 @@
 @php
     $footerPages = \App\Support\StorefrontNav::pages();
     $storeName = trim((string) setting('store_name', '')) ?: __('store.name');
-    $phones = setting('phones', []);
-    $phones = is_array($phones) ? array_values(array_filter(array_map(fn ($p) => trim((string) $p), $phones))) : [];
+    $phones = \App\Support\StoreContact::phones();
     $email = trim((string) setting('email', ''));
     $address = trim((string) setting('address', ''));
     $social = setting('social_links', []);
@@ -70,7 +69,7 @@
             <h3 class="font-extrabold text-primary">{{ __('store.contact_us') }}</h3>
             <ul class="mt-3 space-y-2 text-sm text-white/85">
                 @foreach($phones as $phone)
-                    <li><a href="tel:{{ preg_replace('/\D+/', '', $phone) }}" class="tabular-nums hover:text-primary" dir="ltr">{{ $phone }}</a></li>
+                    <li><a href="tel:{{ \App\Support\StoreContact::tel($phone) }}" class="tabular-nums hover:text-primary" dir="ltr">{{ $phone }}</a></li>
                 @endforeach
                 @if($email !== '')
                     <li><a href="mailto:{{ $email }}" class="hover:text-primary">{{ $email }}</a></li>

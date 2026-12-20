@@ -1,7 +1,7 @@
 @props(['message', 'label' => null, 'variant' => 'whatsapp'])
 {{-- WhatsApp CTA (spec §8.3): always https://wa.me/{number}?text={urlencoded}.
      Hidden entirely when the store has no WhatsApp number configured. --}}
-@php $number = preg_replace('/\D+/', '', (string) setting('whatsapp_number', '')); @endphp
+@php $number = \App\Support\StoreContact::whatsapp(); @endphp
 @if($number !== '')
     <a href="https://wa.me/{{ $number }}?text={{ urlencode($message) }}" target="_blank" rel="noopener"
        {{ $attributes->merge(['class' => 'x-btn relative inline-flex items-center justify-center gap-2 motion-any:transition-transform motion-any:active:scale-[.97] '.($variant === 'whatsapp' ? 'bg-success text-white' : 'border border-success bg-transparent text-success')]) }}>

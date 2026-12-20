@@ -89,7 +89,7 @@ final class Seo
     /** @return array<string, mixed> */
     public static function organizationJsonLd(): array
     {
-        $phones = (array) setting('phones', []);
+        $phones = \App\Support\StoreContact::phones();
         $data = [
             '@context' => 'https://schema.org',
             '@type' => 'LocalBusiness',

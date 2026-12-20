@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    @php $wa = preg_replace('/\D/','',(string) setting('whatsapp_number','201033808633')); @endphp
+    @php $wa = \App\Support\StoreContact::whatsapp(); @endphp
     {{-- The hero reads the owner's banner list: one slide per banner,
          ten seconds each, the same travel as the rest of the page. With
          no banner at all it falls back to the fixed hero copy. --}}

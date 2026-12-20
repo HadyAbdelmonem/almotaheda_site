@@ -36,7 +36,7 @@ class OrderPlacedCustomerMail extends Mailable
                 'items' => $this->order->items()->get(),
                 'storeName' => (string) setting('store_name', 'الصفا للتوريدات الكهربائية'),
                 'paymentLabel' => $this->order->payment_method->label(),
-                'storePhone' => (string) (setting('phones', ['01033808633'])[0] ?? ''),
+                'storePhone' => \App\Support\StoreContact::phone(),
                 'trackUrl' => route('track-order'),
             ],
         );

@@ -96,7 +96,7 @@
                  button lower down: different wording, different colour, and a
                  message that asks for availability and price instead of
                  sending a quantity and a price back to the shop. --}}
-            @php $inquiryNumber = preg_replace('/\D+/', '', (string) setting('whatsapp_number', '')); @endphp
+            @php $inquiryNumber = \App\Support\StoreContact::whatsapp(); @endphp
             @if($inquiryNumber !== '')
                 @php
                     $inquiryLines = [

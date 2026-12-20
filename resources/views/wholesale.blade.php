@@ -17,7 +17,7 @@
                     <li class="flex gap-2"><span class="text-primary">•</span> فاتورة رسمية مع كل طلب</li>
                     <li class="flex gap-2"><span class="text-primary">•</span> متابعة على واتساب من أول الطلب لحد التسليم</li>
                 </ul>
-                <a href="https://wa.me/{{ setting('whatsapp_number', '201033808633') }}" class="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-primary px-4 font-extrabold text-ink">كلمنا على واتساب</a>
+                <a href="{{ \App\Support\StoreContact::whatsappUrl() }}" class="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-primary px-4 font-extrabold text-ink">كلمنا على واتساب</a>
             </aside>
         </div>
     </section>

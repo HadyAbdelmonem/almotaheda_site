@@ -461,7 +461,11 @@ a:has(> .pc-img):hover{transform:translateY(-4px)}
    its first word enters from the right edge first. */
 .ds-strip__view { flex: 1 1 auto; min-width: 0; overflow: hidden; direction: ltr; }
 .ds-strip__track { display: flex; width: max-content; animation: ds-strip-scroll 40s linear infinite; }
-.ds-strip__view:hover .ds-strip__track,
+/* Pausing is for the links, not for the whole bar: a pointer resting anywhere
+   on the full-width strip would otherwise hold the line still and read as
+   "it does not move" on a desktop, where there is no touch to compare with.
+   Hovering a link (or tabbing to one) stops the line so it can be clicked. */
+.ds-strip__track:has(.ds-strip__link:hover),
 .ds-strip__view:focus-within .ds-strip__track { animation-play-state: paused; }
 .ds-strip__half { display: flex; align-items: center; }
 .ds-strip__group { display: flex; align-items: center; direction: rtl; white-space: nowrap; }

@@ -100,12 +100,22 @@
 
     {{-- Mobile filter bottom-sheet: native <dialog> gives focus containment,
          Escape-to-close and focus restoration without any package (M33). --}}
-    <dialog id="filter-sheet" class="m-0 mt-auto max-h-[85vh] w-full max-w-none rounded-t-2xl p-0 shadow-md backdrop:bg-ink/50 lg:hidden"
+    {{-- wire:ignore.self keeps the sheet's own open attribute across Livewire
+         morphs, so ticking a brand no longer slams the sheet shut; its
+         children still update with the new filter state. --}}
+    <dialog id="filter-sheet" wire:ignore.self
+            class="m-0 mt-auto max-h-[85vh] w-full max-w-none rounded-t-2xl p-0 shadow-md backdrop:bg-ink/50 lg:hidden"
             x-data x-on:click="if ($event.target === $el) $el.close()">
-        <div class="sticky top-0 flex items-center justify-between bg-surface px-4 py-3">
-            <span class="mx-auto h-1.5 w-12 rounded-full bg-wire" aria-hidden="true"></span>
-            <h2 class="font-extrabold text-ink">{{ __('store.filters') }}</h2>
-            <button type="button" class="min-h-11 min-w-11 font-bold" x-on:click="document.getElementById('filter-sheet').close()" aria-label="×">×</button>
+        <div class="sticky top-0 bg-surface px-4 pb-3 pt-2">
+            <div class="flex justify-center pb-2">
+                <span class="h-1.5 w-12 rounded-full bg-wire" aria-hidden="true"></span>
+            </div>
+            <div class="flex items-center justify-between">
+                <h2 class="font-extrabold text-ink">{{ __('store.filters') }}</h2>
+                <button type="button" class="min-h-11 min-w-11 text-xl font-bold leading-none"
+                        x-on:click="document.getElementById('filter-sheet').close()"
+                        aria-label="{{ __('store.close') }}">×</button>
+            </div>
         </div>
         <div class="overflow-y-auto px-4 pb-6">
             @include('livewire.partials.listing-filters', ['prefix' => 'm'])

@@ -464,9 +464,12 @@ a:has(> .pc-img):hover{transform:translateY(-4px)}
 /* Pausing is for the links, not for the whole bar: a pointer resting anywhere
    on the full-width strip would otherwise hold the line still and read as
    "it does not move" on a desktop, where there is no touch to compare with.
-   Hovering a link (or tabbing to one) stops the line so it can be clicked. */
+   Hovering a link, or reaching it with the keyboard, stops the line so it can
+   be clicked. The keyboard case is focus-visible, not focus-within: a mouse
+   click focuses a link too, and the line would then stay frozen after one
+   click until the page was clicked somewhere else. */
 .ds-strip__track:has(.ds-strip__link:hover),
-.ds-strip__view:focus-within .ds-strip__track { animation-play-state: paused; }
+.ds-strip__track:has(.ds-strip__link:focus-visible) { animation-play-state: paused; }
 .ds-strip__half { display: flex; align-items: center; }
 .ds-strip__group { display: flex; align-items: center; direction: rtl; white-space: nowrap; }
 @keyframes ds-strip-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
@@ -478,15 +481,23 @@ a:has(> .pc-img):hover{transform:translateY(-4px)}
     .ds-strip__in { padding-inline: 12px; font-size: 11px; }
     .ds-strip__i, .ds-strip__link { padding-inline: 18px; }
 }
-/* Motion off or reduced: the line stands still and can be swiped instead. */
-@media (prefers-reduced-motion: reduce) {
-    .ds-strip__view { overflow-x: auto; scrollbar-width: none; }
-    .ds-strip__view::-webkit-scrollbar { display: none; }
-    .ds-strip__half:not(:first-child) { display: none; }
+/* The line travels for every visitor, including one whose device asks for
+   reduced motion. The owner asked for a strip that moves on a desktop as well
+   as on a phone, and the reduced-motion safety net is exactly what holds it
+   still for a desktop visitor whose system animation setting is off. Only the
+   site's own motion switch (data-motion-owner, set by the server) stops it;
+   then it stands still and can be swiped instead. Longhands, not the animation
+   shorthand, so the hover and keyboard pause above still applies. */
+html .ds-strip__track {
+    animation-name: ds-strip-scroll !important;
+    animation-duration: 40s !important;
+    animation-timing-function: linear !important;
+    animation-iteration-count: infinite !important;
 }
-html[data-motion="off"] .ds-strip__view { overflow-x: auto; scrollbar-width: none; }
-html[data-motion="off"] .ds-strip__view::-webkit-scrollbar { display: none; }
-html[data-motion="off"] .ds-strip__half:not(:first-child) { display: none; }
+html[data-motion-owner="off"] .ds-strip__track { animation-name: none !important; }
+html[data-motion-owner="off"] .ds-strip__view { overflow-x: auto; scrollbar-width: none; }
+html[data-motion-owner="off"] .ds-strip__view::-webkit-scrollbar { display: none; }
+html[data-motion-owner="off"] .ds-strip__half:not(:first-child) { display: none; }
 
 .ds-bar { position: sticky; top: 0; z-index: 40; background: #fff; border-bottom: 1px solid #e5e6e2; box-shadow: 0 8px 20px rgba(10, 26, 49, .07); }
 .ds-bar__in { display: flex; align-items: center; gap: 4px; height: 64px; max-width: 1240px; margin-inline: auto; padding-inline: 12px; }

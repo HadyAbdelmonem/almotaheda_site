@@ -82,7 +82,12 @@
                     <h2>بيانات العميل</h2>
                     <p style="margin:0;font-weight:700">{{ $order->customer_name }}</p>
                     <p class="muted" style="margin:2px 0 0"><span class="num">{{ $order->phone }}</span></p>
-                    <p class="muted" style="margin:2px 0 0">{{ $order->governorate }}، {{ $order->city }}، {{ $order->address }}</p>
+                    @php
+                        // Read as a customer would: don't print the governorate twice when the
+                        // city field just repeats it.
+                        $place = collect([$order->governorate, $order->city])->filter()->unique()->implode('، ');
+                    @endphp
+                    <p class="muted" style="margin:2px 0 0">{{ $place }}@if($order->address)، {{ $order->address }}@endif</p>
                 </div>
                 <div class="col">
                     <h2>الدفع</h2>
@@ -106,7 +111,7 @@
                         <tr>
                             <td>{{ $item->name }}@if($item->variant_name) — {{ $item->variant_name }}@endif</td>
                             <td><span class="num">{{ $item->sku }}</span></td>
-                            <td><span class="num">{{ rtrim(rtrim(number_format((float) $item->quantity, 3, '.', ''), '0'), '.') }}</span> {{ $item->unit_label_ar }}</td>
+                            <td><span class="num">{{ rtrim(rtrim(number_format((float) $item->quantity, 3, '.', ''), '0'), '.') }}</span>@if($item->unit_label_ar) {{ $item->unit_label_ar }}@endif</td>
                             <td><span class="num">{{ number_format((float) $item->unit_price, 2) }}</span> ج.م</td>
                             <td><span class="num">{{ number_format((float) $item->line_total, 2) }}</span> ج.م</td>
                         </tr>

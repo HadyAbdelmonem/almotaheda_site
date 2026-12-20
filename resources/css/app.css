@@ -1138,17 +1138,19 @@ html[data-dark] .pw__eye:hover { color: #e2b95f; background: rgba(226, 185, 95, 
 .ds-brands__track { display: flex; align-items: center; gap: 0; width: max-content; direction: ltr; animation: ds-brand-scroll 34s linear infinite; }
 .ds-brands__view:hover .ds-brands__track { animation-play-state: paused !important; }
 @keyframes ds-brand-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.ds-brand { display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 0 6px; margin-inline: 22px; }
+/* Scoped to the strip: the same class name is used by the /brands page cards,
+   and an unscoped rule here painted those white in dark mode. */
+.ds-brands__track .ds-brand { display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 0 6px; margin-inline: 22px; }
 .ds-brand__img { height: 34px; width: auto; max-width: none; object-fit: contain; }
 .ds-brand--plate { background: #fff; border: 1px solid #e5e6e2; border-radius: 6px; padding: 6px 14px; }
 .ds-brand--plate .ds-brand__img { height: 42px; }
 .ds-brand__img--dark { display: none; }
-html[data-dark] .ds-brand--swap .ds-brand__img { display: none; }
-html[data-dark] .ds-brand--swap .ds-brand__img--dark { display: block; }
+html[data-dark] .ds-brands__track .ds-brand--swap .ds-brand__img { display: none; }
+html[data-dark] .ds-brands__track .ds-brand--swap .ds-brand__img--dark { display: block; }
 /* Only one brand ships a night file; every other supplied logo is the light
    one, so in night mode it sits on the same white plate MK already uses
    instead of being hidden. */
-html[data-dark] .ds-brand:not(.ds-brand--swap) { background: #fff; border: 1px solid #e5e6e2; border-radius: 6px; padding: 6px 14px; }
+html[data-dark] .ds-brands__track .ds-brand:not(.ds-brand--swap) { background: #fff; border: 1px solid #e5e6e2; border-radius: 6px; padding: 6px 14px; }
 html[data-dark] .ds-brand:not(.ds-brand--swap) .ds-brand__img { height: 42px; }
 
 /* Compare table: a fixed label column, product columns share the rest. */

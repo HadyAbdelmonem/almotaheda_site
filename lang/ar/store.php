@@ -95,6 +95,11 @@ return [
     'tier_unit_price' => 'سعر الوحدة',
     'whatsapp_order_message' => 'أهلًا، عايز أطلب: :product',
     'whatsapp_availability_message' => 'أهلًا، عايز أسأل عن توفر: :product',
+    // Product-page inquiry card (design .enq): a bulk/project question, not an order.
+    'whatsapp_inquiry_message' => 'أهلًا، عندي استفسار عن الصنف: :product',
+    'inquiry_title' => 'استفسر عن الصنف',
+    'inquiry_body' => 'ابعت الكمية والمشروع، ونرد عليك بالمتاح والسعر.',
+    'inquiry_cta' => 'ابعت استفسار',
     // Phase 3B: listings and filters.
     'filters' => 'فلترة',
     'sort' => 'ترتيب',

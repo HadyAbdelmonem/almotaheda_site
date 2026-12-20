@@ -52,6 +52,8 @@
 
             <livewire:wishlist-count />
 
+            <livewire:compare-count />
+
             <livewire:cart-count />
 
             <a href="{{ auth()->check() ? route('account.orders') : route('login') }}" wire:navigate

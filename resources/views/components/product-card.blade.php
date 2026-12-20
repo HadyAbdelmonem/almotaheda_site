@@ -28,6 +28,7 @@
             <span class="pcard__sale"><x-sale-badge :percent="$pricing['discount_percent']" /></span>
         @endif
         <span class="pcard__fav"><livewire:wishlist-button :product-id="$product->id" :key="'wishlist-'.$product->id" /></span>
+        <span class="pcard__cmp"><livewire:compare-button :product-id="$product->id" :key="'compare-'.$product->id" /></span>
     </div>
     <div class="pcard__in">
         @if($product->brand)

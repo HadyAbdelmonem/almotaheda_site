@@ -143,8 +143,9 @@
                 </x-btn>
                 <x-whatsapp-button :message="$whatsAppMessage" :label="$stockState === 'out' ? __('store.ask_availability') : __('store.order_via_whatsapp')" class="flex-1" />
                 {{-- 4.10: save this product. Compare stays Phase 8. --}}
-                <div class="flex items-center justify-center rounded-lg border border-wire-dark/30 bg-surface px-2">
+                <div class="flex items-center justify-center gap-1 rounded-lg border border-wire-dark/30 bg-surface px-2">
                     <livewire:wishlist-button :product-id="$product->id" :key="'wish-'.$product->id" />
+                    <livewire:compare-button :product-id="$product->id" :key="'cmp-'.$product->id" />
                 </div>
             </div>
 

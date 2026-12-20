@@ -593,6 +593,15 @@ html[data-dark] .demo-notice-bar { color: #0b2545; }
 .pcard:hover .pcard__img { transform: scale(1.07); }
 .pcard__sale { position: absolute; inset-inline-start: 8px; top: 8px; z-index: 2; }
 .pcard__fav { position: absolute; inset-inline-end: 8px; top: 8px; z-index: 2; }
+/* Compare sits directly under the heart, in the same column. */
+.pcard__cmp { position: absolute; inset-inline-end: 8px; top: 52px; z-index: 2; }
+.cmp-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px;
+    border-radius: 9999px; background: rgba(255, 255, 255, .9); color: #0e2340; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.cmp-btn:hover { color: #c49a45; }
+.cmp-btn.is-on { background: #0e2340; color: #fff; }
+html[data-dark] .pcard__cmp .cmp-btn { background: rgba(17, 29, 43, .92); color: #e8eef7; }
+html[data-dark] .pcard__cmp .cmp-btn.is-on { background: #c49a45; color: #0b2545; }
+
 .pcard__in { display: flex; flex-direction: column; flex: 1; padding: 14px 2px 0; }
 .pcard__brand { margin: 0; font-size: 11.5px; font-weight: 600; letter-spacing: .2px; line-height: 1.5;
     color: #6b7684; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

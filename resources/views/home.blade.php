@@ -227,6 +227,25 @@
             </div>
         </section>
 
+        {{-- Who we sell to (roadmap 2.11). Two cards only: the shop's own
+             copy names contractors, projects and electricians. It never
+             mentions selling to shops or distributors, so that card does
+             not exist here. --}}
+        <section aria-label="لمين بنبيع">
+            <x-section-title title="لمين بنبيع" :href="url('/wholesale')" link-text="طلبات الجملة" />
+            <div class="ds-serve">
+                <div class="ds-serve__card">
+                    <h3>مقاولون ومشاريع</h3>
+                    <p>أسعار خاصة للكميات والمشاريع، وفاتورة رسمية مع كل طلب.</p>
+                </div>
+                <div class="ds-serve__card">
+                    <h3>كهربائيون</h3>
+                    <p>ابعت طلبك وهنرد عليك بعرض سعر، ومتابعة على واتساب من أول الطلب لحد التسليم.</p>
+                </div>
+            </div>
+            <p class="ds-serve__line">معرض واحد في القاهرة — التجمع الخامس، وبنوصل لكل محافظات مصر.</p>
+        </section>
+
         {{-- Email signup (roadmap 2.10): the address only, with one line
              saying what it is for. --}}
         <section class="ds-signup" aria-label="النشرة البريدية">

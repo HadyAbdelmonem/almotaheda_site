@@ -219,6 +219,21 @@ class ProductPage extends Component
             ->filter()
             ->values();
 
+        // Descriptive specs the category does not model as attributes. Labels
+        // already shown in the technical table are dropped, so the accordion
+        // never repeats a row that is visible above it.
+        // The label as the technical table shows it carries the unit in
+        // parentheses («التيار (أمبير)»); products.specs stores the bare
+        // label, so compare on the base label or the same fact prints twice.
+        $technicalLabels = $technicalSpecs->pluck('label')
+            ->map(fn ($l) => trim(preg_replace('/\s*\(.*\)\s*$/u', '', (string) $l)))
+            ->all();
+        $extraSpecs = collect($product->specs ?? [])
+            ->filter(fn ($spec) => is_array($spec) && trim((string) ($spec['value'] ?? '')) !== '')
+            ->reject(fn ($spec) => in_array(trim((string) ($spec['label'] ?? '')), $technicalLabels, true))
+            ->unique(fn ($spec) => trim((string) ($spec['label'] ?? '')))
+            ->values();
+
         $reviews = $product->reviews()
             ->where('status', ReviewStatus::Approved)
             ->with('user')
@@ -250,6 +265,7 @@ class ProductPage extends Component
             'available' => $available,
             'tiers' => $tiers,
             'technicalSpecs' => $technicalSpecs,
+            'extraSpecs' => $extraSpecs,
             'reviews' => $reviews,
             'averageRating' => $averageRating,
             'related' => $related,

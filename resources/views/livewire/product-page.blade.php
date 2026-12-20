@@ -119,7 +119,10 @@
                 </fieldset>
             @endif
 
-            {{-- 8+9. Quantity stepper + buy actions --}}
+            {{-- 8+9. Quantity stepper + buy actions. The stepper is pointless
+                 when there is nothing to buy: out-of-stock shows the disabled
+                 buy button and the ask-availability WhatsApp link only. --}}
+            @if($stockState !== 'out')
             <div class="mt-6 flex flex-wrap items-center gap-3">
                 <div class="inline-flex items-center rounded-lg border border-wire-dark/30" role="group" aria-label="{{ __('store.quantity') }}">
                     <button type="button" wire:click="decrement" class="flex min-h-11 min-w-11 items-center justify-center text-xl font-bold" aria-label="−">−</button>
@@ -130,6 +133,7 @@
                 <span class="text-sm font-semibold text-muted">{{ unit_label($product->unit_code) }}</span>
                 <span class="text-sm text-muted">{{ __('store.total') }}: <span class="font-extrabold tabular-nums text-ink">{{ \App\Support\Money::format($lineTotal) }}</span></span>
             </div>
+            @endif
 
             <div class="mt-4 flex flex-col gap-2 sm:flex-row" data-fly-source>
                 {{-- Add-to-cart (Phase 5A): server-validated via CartService;
@@ -151,24 +155,39 @@
         </div>
     </div>
 
-    {{-- 6. Technical attributes + descriptive specs --}}
-    @if($technicalSpecs->isNotEmpty() || !empty($product->specs))
+    {{-- 6. Technical attributes + descriptive specs. When the category has no
+         structured attributes, the product's own specs ARE the table (hiding
+         them behind an accordion would hide the only specs there are); the
+         accordion only appears for the remainder beside a real table. --}}
+    @if($technicalSpecs->isNotEmpty() || $extraSpecs->isNotEmpty())
         <section class="mt-8 rounded-xl bg-surface p-5 shadow-sm">
             <x-section-title :title="__('store.specifications')" />
+            @php $visibleSpecs = $technicalSpecs->isNotEmpty() ? $technicalSpecs : $extraSpecs; @endphp
             <dl class="divide-y divide-wire">
-                @foreach($technicalSpecs as $spec)
+                @foreach($visibleSpecs as $spec)
                     <div class="flex items-center justify-between gap-4 py-2.5">
                         <dt class="font-semibold text-muted">{{ $spec['label'] }}</dt>
                         <dd class="font-bold text-ink">{{ $spec['value'] }}</dd>
                     </div>
                 @endforeach
-                @foreach($product->specs ?? [] as $spec)
-                    <div class="flex items-center justify-between gap-4 py-2.5">
-                        <dt class="font-semibold text-muted">{{ $spec['label'] ?? '' }}</dt>
-                        <dd class="font-bold text-ink">{{ $spec['value'] ?? '' }}</dd>
-                    </div>
-                @endforeach
             </dl>
+
+            @if($technicalSpecs->isNotEmpty() && $extraSpecs->isNotEmpty())
+                <details class="mt-4 border-t border-wire pt-3">
+                    <summary class="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-bold text-ink">
+                        <span>{{ __('store.extra_specs') }}</span>
+                        <span class="text-lg leading-none text-muted" aria-hidden="true">+</span>
+                    </summary>
+                    <dl class="mt-1 divide-y divide-wire">
+                        @foreach($extraSpecs as $spec)
+                            <div class="flex items-center justify-between gap-4 py-2.5">
+                                <dt class="font-semibold text-muted">{{ $spec['label'] ?? '' }}</dt>
+                                <dd class="font-bold text-ink">{{ $spec['value'] ?? '' }}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                </details>
+            @endif
         </section>
     @endif
 

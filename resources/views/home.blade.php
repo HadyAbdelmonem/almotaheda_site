@@ -19,7 +19,33 @@
             <aside class="ds-hero__panel">
                 <span class="ds-hero__tag">مختارات الصفا</span>
                 <div class="ds-hero__grid">
-                    @foreach($bestSellers->take(4) as $pick)
+                    {{-- Four picks, one per stand-in photo, so the panel reads as
+                         four different products rather than four of the same. --}}
+                    @php
+                        $photo = fn ($p) => \App\Support\ProductDisplay::categoryPhotoUrl($p?->category);
+                        // Best sellers first, one per stand-in photo; then top up
+                        // from products whose category has a photo, so the panel
+                        // reads as four different products like the design's.
+                        $heroPicks = $bestSellers->take(12)
+                            ->filter(fn ($p) => $photo($p) !== null)
+                            ->unique($photo)
+                            ->take(4);
+                        if ($heroPicks->count() < 4) {
+                            $used = $heroPicks->map($photo)->filter()->all();
+                            $spare = \App\Models\Product::query()
+                                ->where('is_active', true)
+                                ->whereNotIn('id', $heroPicks->pluck('id')->all())
+                                ->whereHas('category', fn ($q) => $q->whereIn('name', array_keys(config('category-photos', []))))
+                                ->orderByDesc('id')
+                                ->limit(30)
+                                ->get()
+                                ->filter(fn ($p) => $photo($p) !== null && ! in_array($photo($p), $used, true))
+                                ->unique($photo)
+                                ->take(4 - $heroPicks->count());
+                            $heroPicks = $heroPicks->concat($spare);
+                        }
+                    @endphp
+                    @foreach($heroPicks as $pick)
                         @php $pickImg = \App\Support\ProductDisplay::primaryImageUrl($pick, 'thumb'); @endphp
                         <a href="{{ route('products.show', $pick->slug) }}" wire:navigate aria-label="{{ $pick->name }}">
                             @if($pickImg)

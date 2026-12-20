@@ -88,6 +88,10 @@
                         <svg class="ds-mi__chev" width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
                     </button>
                     <div class="ds-mi__mega">
+                        {{-- Categories that do not fit in the bar, then the pages. --}}
+                        @foreach($navCategories->skip(7) as $category)
+                            <a href="{{ route('categories.show', $category->slug) }}" wire:navigate>{{ $category->name }}</a>
+                        @endforeach
                         <a href="{{ route('products.index') }}" wire:navigate>{{ __('store.catalog') }}</a>
                         <a href="{{ route('brands.index') }}" wire:navigate>{{ __('store.brands') }}</a>
                         <a href="{{ route('wholesale') }}" wire:navigate>{{ __('store.wholesale_title') }}</a>
@@ -101,46 +105,6 @@
             </div>
         </div>
     </header>
-
-    {{-- Categories on their own white hairline band (design language), with the
-         mega menu kept behind «كل الأقسام». --}}
-    <nav class="ds-cats hidden lg:block" aria-label="{{ __('store.all_categories') }}">
-        <div class="ds-cats__in">
-            <button type="button" class="ds-cats__all"
-                    x-on:mouseenter="clearTimeout(megaTimer); megaTimer = setTimeout(() => megaOpen = true, 120)"
-                    x-on:mouseleave="megaTimer = setTimeout(() => megaOpen = false, 120)"
-                    x-on:click="megaOpen = !megaOpen" x-bind:aria-expanded="megaOpen.toString()">
-                {{ __('store.all_categories') }}
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
-            @foreach($navCategories as $category)
-                <a href="{{ route('categories.show', $category->slug) }}" wire:navigate class="ds-cats__a">{{ $category->name }}</a>
-            @endforeach
-        </div>
-        <div x-show="megaOpen" x-cloak
-             x-transition:enter="motion-any:transition motion-any:duration-150"
-             x-transition:enter-start="opacity-0 translate-y-2"
-             x-transition:enter-end="opacity-100 translate-y-0"
-             x-on:mouseenter="clearTimeout(megaTimer); megaOpen = true"
-             x-on:mouseleave="megaTimer = setTimeout(() => megaOpen = false, 120)"
-             x-on:keydown.escape="megaOpen = false"
-             class="ds-mega">
-            <div class="ds-mega__in">
-                @foreach($navCategories as $category)
-                    <div>
-                        <a href="{{ route('categories.show', $category->slug) }}" wire:navigate class="ds-mega__cat">{{ $category->name }}</a>
-                        @if($category->children->isNotEmpty())
-                            <ul class="ds-mega__list">
-                                @foreach($category->children as $child)
-                                    <li><a href="{{ route('categories.show', $child->slug) }}" wire:navigate>{{ $child->name }}</a></li>
-                                @endforeach
-                            </ul>
-                        @endif
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </nav>
 
     {{-- Mobile drawer (M13): native <dialog> gives focus containment,
          Escape-to-close and focus restoration for free. --}}

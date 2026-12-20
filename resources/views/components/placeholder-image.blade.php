@@ -12,8 +12,15 @@
     // tone="neutral" drops the per-category colour: one surface, one icon
     // colour. Used where several placeholders sit side by side (hero picks).
     $surface = $tone === 'neutral' ? 'ph-neutral' : $tint.' text-ink/60';
+    // Stand-in photography for the product's subcategory, when one is mapped.
+    $photo = \App\Support\ProductDisplay::categoryPhotoUrl($product?->category);
 @endphp
-<div {{ $attributes->merge(['class' => "flex items-center justify-center {$surface} ".($ratio === 'square' ? 'aspect-square' : 'aspect-[4/3]')]) }}
+<div {{ $attributes->merge(['class' => "flex items-center justify-center overflow-hidden {$surface} ".($ratio === 'square' ? 'aspect-square' : 'aspect-[4/3]')]) }}
      role="img" aria-label="{{ $name ?: $product?->name }}">
-    <x-electric.tool-icon :name="$iconKey" animate="none" :size="72" />
+    @if($photo)
+        <img src="{{ $photo }}" alt="" width="400" height="400" loading="lazy" decoding="async"
+             class="h-full w-full object-cover">
+    @else
+        <x-electric.tool-icon :name="$iconKey" animate="none" :size="72" />
+    @endif
 </div>

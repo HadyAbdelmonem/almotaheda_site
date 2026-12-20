@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Services\PricingService;
@@ -93,5 +94,35 @@ final class ProductDisplay
         $media = $product->getFirstMedia('gallery');
 
         return $media ? $media->getUrl($conversion) : null;
+    }
+
+    /**
+     * Stand-in photography: one temporary photo per subcategory, listed in
+     * config/category-photos.php and served from public/img/category-photos/.
+     * It stands in for a product that has no photo of its own; a category that
+     * is not listed returns null so the drawn placeholder shows instead.
+     */
+    public static function categoryPhotoUrl(?Category $category): ?string
+    {
+        if ($category === null) {
+            return null;
+        }
+
+        $map = config('category-photos', []);
+        $names = [$category->name];
+
+        if ($category->parent_id !== null) {
+            $names[] = (string) optional($category->parent)->name;
+        }
+
+        foreach ($names as $name) {
+            $file = $map[$name] ?? null;
+
+            if ($file !== null && is_file(public_path('img/category-photos/'.$file))) {
+                return asset('img/category-photos/'.$file);
+            }
+        }
+
+        return null;
     }
 }

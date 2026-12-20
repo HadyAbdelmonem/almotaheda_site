@@ -142,6 +142,10 @@
                     {{ $stockState === 'out' ? __('store.out_of_stock') : __('store.add_to_cart') }}
                 </x-btn>
                 <x-whatsapp-button :message="$whatsAppMessage" :label="$stockState === 'out' ? __('store.ask_availability') : __('store.order_via_whatsapp')" class="flex-1" />
+                {{-- 4.10: save this product. Compare stays Phase 8. --}}
+                <div class="flex items-center justify-center rounded-lg border border-wire-dark/30 bg-surface px-2">
+                    <livewire:wishlist-button :product-id="$product->id" :key="'wish-'.$product->id" />
+                </div>
             </div>
 
             {{-- 10. Free-shipping red strip (M45) --}}

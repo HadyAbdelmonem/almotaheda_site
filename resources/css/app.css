@@ -968,6 +968,11 @@ html[data-dark] .ds-tab:hover, html[data-dark] .ds-tab.is-on { color: #e8eef7; }
 .ds-resultbar__sort { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #6b7684; }
 .ds-resultbar__sort select { height: 38px; padding: 0 10px; border: 1px solid #d5d9d2; border-radius: 2px;
     background: #fff; font-size: 13px; font-weight: 600; color: #0e2340; }
+/* A page with the mobile sticky buy bar needs room at the very bottom, or the
+   bar sits on the footer's last line. Scoped to pages that actually have it. */
+@media (max-width: 1023px) {
+    body:has([data-sticky-bar]) footer { padding-bottom: 84px; }
+}
 /* Mobile already carries sort in the sticky bar: the result bar keeps only the count. */
 @media (max-width: 1023px) {
     .ds-resultbar__sort { display: none; }

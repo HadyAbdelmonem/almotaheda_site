@@ -1,13 +1,17 @@
-<div class="mx-auto max-w-6xl px-4 py-8">
+<div class="ds mx-auto max-w-6xl px-4 pb-16 pt-8">
     @include('livewire.account.partials.nav')
-    <h1 class="mt-6 text-2xl font-extrabold text-ink">{{ __('store.my_wishlist') }}</h1>
+
+    <p class="ds-lbl mt-10">حسابك</p>
+    <h1 class="mt-2 text-[32px] font-extrabold leading-[1.2] text-ink">{{ __('store.my_wishlist') }}</h1>
+    <div class="mt-4 border-b border-[#e5e6e2]"></div>
+
     @if($products->isEmpty())
         {{-- M73: empty-wishlist scene (E16). --}}
-        <div class="mt-8 rounded-xl bg-surface p-8 shadow-sm">
+        <div class="mt-8 border border-[#e5e6e2] bg-white p-10">
             <x-electric.scene name="empty-wishlist">
                 <p class="text-lg font-bold text-ink">{{ __('store.empty_wishlist') }}</p>
-                <p class="text-muted">{{ __('store.empty_wishlist_hint') }}</p>
-                <x-btn :href="route('home')" class="mt-2">{{ __('store.browse_products') }}</x-btn>
+                <p class="text-[15px] text-[#6b7280]">{{ __('store.empty_wishlist_hint') }}</p>
+                <a href="{{ route('home') }}" wire:navigate class="ds-btn ds-btn--gold mt-1">{{ __('store.browse_products') }}</a>
             </x-electric.scene>
         </div>
     @else

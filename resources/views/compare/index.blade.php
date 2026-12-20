@@ -82,7 +82,9 @@
                         @foreach($products as $product)
                             <td class="border-s border-wire p-3 text-center">
                                 @if(\App\Support\ProductDisplay::stockState($product) === 'out')
-                                    <span class="text-sm font-bold text-muted">{{ __('store.out_of_stock') }}</span>
+                                    {{-- The stock row above already says غير متوفر; saying it
+                                         twice in the same column reads like a bug. --}}
+                                    <span class="text-sm text-muted">—</span>
                                 @else
                                     <livewire:add-to-cart-button :product-id="$product->id" :key="'cmp-cart-'.$product->id" />
                                 @endif

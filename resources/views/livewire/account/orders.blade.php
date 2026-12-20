@@ -45,7 +45,17 @@
                 @if($detail->tracking_number)<div>رقم التتبع: <span dir="ltr">{{ $detail->tracking_number }}</span>@if($detail->shipping_company) ({{ $detail->shipping_company }})@endif</div>@endif
             </dl>
             @if($detail->status === \App\Enums\OrderStatus::New)
-                <button wire:click="cancelOrder({{ $detail->id }})" wire:confirm="متأكد من إلغاء الطلب؟" class="mt-5 min-h-11 rounded-lg border border-danger px-4 font-bold text-danger">{{ __('store.cancel_order') }}</button>
+                <button type="button" onclick="document.getElementById('cancel-order-{{ $detail->id }}').showModal()" class="mt-5 min-h-11 rounded-lg border border-danger px-4 font-bold text-danger">{{ __('store.cancel_order') }}</button>
+                <dialog id="cancel-order-{{ $detail->id }}" class="m-auto w-[min(92vw,26rem)] rounded-xl bg-surface p-0 shadow-lg backdrop:bg-ink/50">
+                    <div class="p-5 text-start">
+                        <h2 class="text-lg font-extrabold text-ink">إلغاء الطلب؟</h2>
+                        <p class="mt-2 text-sm text-body">الطلب {{ $detail->order_number }} هيتلغي ومش هينفع ترجّعه. متأكد؟</p>
+                        <div class="mt-4 flex flex-wrap gap-2">
+                            <button type="button" onclick="this.closest('dialog').close()" class="min-h-11 rounded-lg border border-wire-dark/30 px-4 font-bold text-ink">رجوع</button>
+                            <button type="button" wire:click="cancelOrder({{ $detail->id }})" onclick="this.closest('dialog').close()" class="min-h-11 rounded-lg bg-danger px-4 font-bold text-white">{{ __('store.cancel_order') }}</button>
+                        </div>
+                    </div>
+                </dialog>
             @endif
             {{-- Bank-transfer receipt upload (Phase 10): owner only
                  (this page is already ownership-scoped). --}}

@@ -10,6 +10,7 @@ use App\Models\Coupon;
 use App\Services\CouponService;
 use App\Support\Money;
 use BackedEnum;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
@@ -89,7 +90,12 @@ class CouponResource extends Resource
                 TextColumn::make('expires_at')->label('ينتهي')->dateTime('Y-m-d'),
                 IconColumn::make('is_active')->label('مفعّل')->boolean(),
             ])
-            ->recordActions([EditAction::make()]);
+            ->recordActions([
+                EditAction::make(),
+                // A coupon that was created by mistake has to be removable from
+                // the panel; deleting one never touches orders that used it.
+                DeleteAction::make()->label('حذف'),
+            ]);
     }
 
     public static function getPages(): array

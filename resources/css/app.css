@@ -758,3 +758,54 @@ html[data-dark] .ds-brand__meta { color: #9aa7b6; }
     .ds-brand__mono { width: 44px; height: 44px; font-size: 14px; }
 }
 
+
+/* ── Banner slider and promo tiles (roadmap 2.5) ─────────────────────────── */
+.ds-slider { position: relative; max-width: 1240px; margin: 40px auto 0; border-radius: 4px;
+    overflow: hidden; background: #0a1a31; }
+.ds-slider__slide { position: relative; display: flex; align-items: flex-end;
+    aspect-ratio: 16 / 6; overflow: hidden; }
+.ds-slider__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ds-slider__slide::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(6, 17, 33, .92) 0%, rgba(6, 17, 33, .55) 42%, rgba(6, 17, 33, 0) 78%); }
+.ds-slider__cap { position: relative; z-index: 2; padding: 40px 44px; max-width: 720px; }
+.ds-slider__cap h2 { margin: 0; font-size: 34px; font-weight: 800; line-height: 1.35;
+    letter-spacing: -.8px; color: #fff; }
+.ds-slider__btn { display: inline-flex; align-items: center; height: 44px; margin-top: 18px; padding: 0 22px;
+    border-radius: 2px; background: #c49a45; color: #0e2340; font-size: 14px; font-weight: 800;
+    transition: background .2s; }
+.ds-slider__btn:hover { background: #d9ad55; }
+.ds-slider__ctl { position: absolute; z-index: 3; inset-inline-end: 20px; bottom: 18px;
+    display: flex; align-items: center; gap: 12px; }
+.ds-slider__dots { display: flex; gap: 6px; }
+.ds-slider__dots .swiper-pagination-bullet { width: 7px; height: 7px; border-radius: 999px;
+    background: rgba(255, 255, 255, .45); opacity: 1; margin: 0 !important; }
+.ds-slider__dots .swiper-pagination-bullet-active { background: #c49a45; width: 22px; }
+.ds-slider__pause { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .3); color: #fff; font-size: 11px; background: rgba(6, 17, 33, .35); }
+.ds-slider__pause:hover { border-color: #c49a45; color: #c49a45; }
+@media (max-width: 767px) {
+    .ds-slider { margin: 24px 16px 0; }
+    .ds-slider__slide { aspect-ratio: 4 / 3; }
+    .ds-slider__cap { padding: 22px 20px; }
+    .ds-slider__cap h2 { font-size: 22px; letter-spacing: -.4px; }
+    .ds-slider__btn { height: 40px; margin-top: 12px; font-size: 13px; }
+    .ds-slider__ctl { inset-inline-end: 12px; bottom: 12px; }
+}
+
+.ds-promo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.ds-promo__tile { display: flex; flex-direction: column; gap: 6px; padding: 20px 22px;
+    background: #fff; border: 1px solid #e5e6e2; border-radius: 4px;
+    transition: transform .2s var(--ease-out-soft), border-color .2s, box-shadow .2s; }
+.ds-promo__tile:hover { transform: translateY(-3px); border-color: #c49a45; box-shadow: 0 12px 26px rgba(14, 35, 64, .09); }
+.ds-promo__kicker { font-size: 11px; font-weight: 700; letter-spacing: 2.2px; color: #c49a45; }
+.ds-promo__title { font-size: 17px; font-weight: 800; line-height: 1.45; color: #0e2340; }
+.ds-promo__go { margin-top: 4px; font-size: 12.5px; font-weight: 700; color: #6b7684; }
+.ds-promo__tile:hover .ds-promo__go { color: #c49a45; }
+html[data-dark] .ds-promo__tile { background: #111d2b; border-color: #22344a; }
+html[data-dark] .ds-promo__title { color: #e8eef7; }
+html[data-dark] .ds-promo__go { color: #9aa7b6; }
+@media (max-width: 767px) {
+    .ds-promo { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%;
+        overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+    .ds-promo__tile { scroll-snap-align: start; }
+}

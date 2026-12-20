@@ -196,7 +196,17 @@ final class BridgeCatalogService
             $slug .= '-'.substr(hash('sha256', $brandName.microtime()), 0, 6);
         }
 
-        return Brand::create(['name' => $brandName, 'slug' => $slug, 'is_active' => false]);
+        $created = Brand::create(['name' => $brandName, 'slug' => $slug, 'is_active' => false]);
+        // A brand the bridge had to invent means the source name matched
+        // nothing here: the next orphan shows up as this line in the log
+        // instead of as a filter that silently stops returning products.
+        Log::warning('dukkonos bridge: brand created from source name', [
+            'source_name' => $brandName,
+            'brand_id' => $created->id,
+            'slug' => $slug,
+        ]);
+
+        return $created;
     }
 
     private function category(string $categoryName, string $parentName): ?Category

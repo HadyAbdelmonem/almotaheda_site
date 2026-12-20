@@ -64,68 +64,58 @@
     {{-- Homepage (spec §6.5/§10.6). Sections appear in the fixed order
          and hide automatically when their data is empty. --}}
 
-    {{-- M20 hero slider: first slide eager + fetchpriority high, never
-         revealed; autoplay (10s) only at full motion with a pause/play
-         control. On mobile the controls sit at the top corner so they
-         never overlap the slide caption. --}}
+    {{-- Banner slider (roadmap 2.5): the admin's own hero banners, on the
+         new surface. First slide eager, autoplay only at full motion with a
+         pause control; the caption sits at the reading edge with a navy
+         gradient so the photo stays the subject. --}}
     @if($heroBanners->isNotEmpty())
-        <section data-hero class="mx-auto mt-10 max-w-7xl px-4 md:px-6" wire:ignore>
-            <div class="relative mx-auto max-w-7xl overflow-hidden rounded-3xl bg-ink shadow-xl">
-                {{-- M21 (Phase 9B): decorative circuit overlay, desktop
-                     only, fades in after window load (home.js), purely
-                     decorative and hidden from assistive tech. --}}
-                <x-electric.circuit variant="banner" :pulses="2" data-hero-ambient
-                                    class="pointer-events-none absolute inset-0 z-[5] hidden opacity-0 transition-opacity duration-700 md:block" />
-                <div class="swiper" data-hero-main dir="rtl">
-                    <div class="swiper-wrapper">
-                        @foreach($heroBanners as $i => $banner)
-                            <div class="swiper-slide">
-                                <div class="relative flex aspect-[4/3] items-end overflow-hidden md:aspect-[16/6]">
-                                    @if($banner->image_desktop)
-                                        <img src="{{ \App\Models\Banner::imageUrl($banner->image_desktop) }}" alt="{{ $banner->title }}"
-                                             width="1600" height="600"
-                                             @if($i === 0) loading="eager" fetchpriority="high" @else loading="lazy" @endif
-                                             class="absolute inset-0 h-full w-full object-cover">
-                                    @else
-                                        <x-placeholder-image :name="$banner->title" ratio="wide" class="absolute inset-0 h-full w-full" />
+        <section data-hero class="ds-slider" wire:ignore>
+            <div class="swiper" data-hero-main dir="rtl">
+                <div class="swiper-wrapper">
+                    @foreach($heroBanners as $i => $banner)
+                        <div class="swiper-slide">
+                            <div class="ds-slider__slide">
+                                @if($banner->image_desktop)
+                                    <img src="{{ \App\Models\Banner::imageUrl($banner->image_desktop) }}" alt="{{ $banner->title }}"
+                                         width="1600" height="600"
+                                         @if($i === 0) loading="eager" fetchpriority="high" @else loading="lazy" @endif
+                                         class="ds-slider__img">
+                                @endif
+                                <div class="ds-slider__cap">
+                                    <h2>{{ $banner->title }}</h2>
+                                    @if($banner->link_url)
+                                        <a class="ds-slider__btn" href="{{ $banner->link_url }}" wire:navigate>{{ __('store.view_all') }}</a>
                                     @endif
-                                    <div class="relative w-full bg-ink/70 p-5 md:p-8">
-                                        <h2 class="text-2xl font-extrabold text-white md:text-4xl">{{ $banner->title }}</h2>
-                                        @if($banner->link_url)
-                                            <x-btn :href="$banner->link_url" class="mt-4">{{ __('store.view_all') }}</x-btn>
-                                        @endif
-                                    </div>
                                 </div>
                             </div>
-                        @endforeach
-                    </div>
+                        </div>
+                    @endforeach
                 </div>
-                <div class="absolute end-4 top-3 z-10 flex items-center gap-3 md:bottom-4 md:top-auto">
-                    <div data-hero-pagination class="swiper-pagination !static flex gap-1.5"></div>
-                    <button type="button" data-hero-toggle data-state="paused"
-                            data-label-play="{{ __('store.play_slides') }}" data-label-pause="{{ __('store.pause_slides') }}"
-                            aria-label="{{ __('store.pause_slides') }}"
-                            class="flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-sm text-white">
-                        <span data-hero-toggle-icon aria-hidden="true">❚❚</span>
-                    </button>
-                </div>
+            </div>
+            <div class="ds-slider__ctl">
+                <div data-hero-pagination class="ds-slider__dots"></div>
+                <button type="button" data-hero-toggle data-state="paused"
+                        data-label-play="{{ __('store.play_slides') }}" data-label-pause="{{ __('store.pause_slides') }}"
+                        aria-label="{{ __('store.pause_slides') }}" class="ds-slider__pause">
+                    <span data-hero-toggle-icon aria-hidden="true">❚❚</span>
+                </button>
             </div>
         </section>
     @endif
 
     <div class="mx-auto max-w-7xl space-y-12 px-4 py-10 md:px-6">
-        {{-- Promo tiles (banners position=promo): 3 columns desktop,
-             horizontal scroll-snap on mobile (M22). --}}
+        {{-- Promo tiles (banners position=promo, roadmap 2.5): three white
+             cards on the new surface, horizontal scroll-snap on mobile. --}}
         @if($promoBanners->isNotEmpty())
             <section aria-label="{{ __('store.promo') }}">
-                <div class="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 md:grid md:grid-cols-3 md:overflow-visible" x-reveal.stagger>
+                <div class="ds-promo" x-reveal.stagger>
                     @foreach($promoBanners as $banner)
-                        <a @if($banner->link_url) href="{{ $banner->link_url }}" wire:navigate @endif
-                           class="group relative block w-[78%] shrink-0 snap-start overflow-hidden rounded-xl bg-ink p-5 text-white motion-any:transition-transform motion-any:duration-200 hover:-translate-y-1 md:w-auto">
-                            <x-electric.circuit variant="banner" :pulses="1" class="absolute inset-0 opacity-60" />
-                            <span class="relative flex items-center gap-2 text-lg font-extrabold">
-                                <x-icons.zap :size="20" class="text-primary" /> {{ $banner->title }}
-                            </span>
+                        <a @if($banner->link_url) href="{{ $banner->link_url }}" wire:navigate @endif class="ds-promo__tile">
+                            <span class="ds-promo__kicker">{{ __('store.promo') }}</span>
+                            <span class="ds-promo__title">{{ $banner->title }}</span>
+                            @if($banner->link_url)
+                                <span class="ds-promo__go">{{ __('store.view_all') }} <span aria-hidden="true">›</span></span>
+                            @endif
                         </a>
                     @endforeach
                 </div>

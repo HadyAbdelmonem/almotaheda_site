@@ -49,6 +49,7 @@ class ManageSettings extends Page
         'whatsapp_number', 'phones', 'social_links',
         'free_shipping_threshold', 'delivery_estimate_text', 'return_policy_days', 'low_stock_default',
         'payment_cod_enabled', 'payment_bank_enabled', 'payment_card_enabled', 'bank_transfer_details',
+        'bank_transfer_bank_name', 'bank_transfer_account_name', 'bank_transfer_account_number', 'bank_transfer_instapay',
         'topbar_text', 'why_us_blocks', 'demo_notice_enabled',
         'motion_level',
         'ga4_measurement_id', 'search_console_verification', 'catalog_filter_max_options',
@@ -121,7 +122,13 @@ class ManageSettings extends Page
                         Toggle::make('payment_bank_enabled')->label('تفعيل التحويل البنكي'),
                         Toggle::make('payment_card_enabled')->label('تفعيل الدفع بالبطاقة')
                             ->helperText('يبقى مخفيًا في المتجر حتى تكتمل إعدادات Paymob واختبار الكولباك (Phase 10).'),
-                        Textarea::make('bank_transfer_details')->label('بيانات التحويل البنكي المعروضة عند إتمام الطلب'),
+                        Textarea::make('bank_transfer_details')->label('بيانات التحويل البنكي المعروضة عند إتمام الطلب')
+                            ->helperText('نص حر يظهر عند الدفع وصفحة الشكر. لو مليت الحقول اللي تحت، هتظهر كسطور منفصلة فوق النص ده.'),
+                        TextInput::make('bank_transfer_bank_name')->label('اسم البنك'),
+                        TextInput::make('bank_transfer_account_name')->label('اسم صاحب الحساب'),
+                        TextInput::make('bank_transfer_account_number')->label('رقم الحساب / IBAN'),
+                        TextInput::make('bank_transfer_instapay')->label('رقم إنستاباي / المحفظة')
+                            ->helperText('كل حقل سايبه فاضي مش بيظهر للعميل خالص. الحقول دي بتظهر في صفحة الشكر بعد طلب التحويل البنكي.'),
                     ]),
                     Tab::make('الصفحة الرئيسية')->schema([
                         TextInput::make('topbar_text')->label('نص الشريط العلوي'),

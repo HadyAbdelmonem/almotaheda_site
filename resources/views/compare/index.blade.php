@@ -10,12 +10,14 @@
 
     @if($products->isEmpty())
         <div class="mt-8 border border-[#e5e6e2] bg-white px-6 py-14 text-center">
-            <p class="text-lg font-bold text-ink">{{ __('store.compare_empty') }}</p>
+            <p class="text-xl font-extrabold text-ink">{{ __('store.compare_empty') }}</p>
             <p class="mt-1 text-[#6b7280]">{{ __('store.compare_empty_hint') }}</p>
-            <a href="{{ route('products.index') }}" wire:navigate class="ds-btn ds-btn--gold mt-6">{{ __('store.all_products') }}</a>
+            <a href="{{ route('products.index') }}" wire:navigate class="ds-btn ds-btn--gold mt-6">{{ __('store.browse_catalog') }}</a>
         </div>
     @else
-        <p class="mt-3 text-sm font-semibold text-[#6b7280]">{{ __('store.compare_count', ['count' => $products->count()]) }}</p>
+        {{-- Arabic counts 1 and 2 differently; "1 منتجات" reads like a typo. --}}
+        @php $cmpCount = $products->count(); @endphp
+        <p class="mt-3 text-sm font-semibold text-[#6b7280]">{{ $cmpCount === 1 ? __('store.compare_count_one') : ($cmpCount === 2 ? __('store.compare_count_two') : __('store.compare_count', ['count' => $cmpCount])) }}</p>
 
         {{-- Wide table on purpose: four products side by side need the room, and
              the first column stays put while the rest scrolls. --}}

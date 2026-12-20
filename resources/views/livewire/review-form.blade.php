@@ -5,10 +5,18 @@
         </p>
     @else
         @if($notice === 'pending')
-            <p class="font-bold text-success">{{ __('store.review_pending') }}</p>
+            {{-- The confirmation replaces the form, so it has to be big enough
+                 that nobody wonders whether the submit went through. --}}
+            <div role="status" class="rounded-sm border border-wire bg-white p-4 text-start">
+                <p class="text-lg font-extrabold text-success">{{ __('store.review_sent_title') }}</p>
+                <p class="mt-1 text-sm text-body">{{ __('store.review_sent_body') }}</p>
+            </div>
         @elseif($notice === 'exists')
             <p class="font-bold text-danger">{{ __('store.review_already_exists') }}</p>
         @else
+            @if($notice === 'error')
+                <p role="alert" class="mb-3 rounded-sm border border-wire bg-white p-3 text-sm font-bold text-danger">{{ __('store.review_error') }}</p>
+            @endif
             <form wire:submit="submit" class="grid gap-3">
                 <h3 class="font-extrabold text-ink">{{ __('store.write_review') }}</h3>
                 <div>

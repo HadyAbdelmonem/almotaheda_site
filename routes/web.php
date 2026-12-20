@@ -43,6 +43,12 @@ Route::get('/wishlist', [\App\Http\Controllers\WishlistPageController::class, 'i
 // compare page did not exist. It lands on the real page now, for guests and
 // signed-in customers alike (the list is a cookie, not an account record).
 Route::redirect('/account/compare', '/compare', 301);
+
+// Dead ends people reach from bookmarks, old emails and the account menu:
+// there is no separate password page and no account landing page, so send
+// them to the one account screen that exists instead of a 404.
+Route::redirect('/account', '/account/profile', 302);
+Route::redirect('/account/password', '/account/profile', 302);
 Route::get('/products/{slug}', ProductPage::class)->name('products.show');
 
 Route::get('/categories/{slug}', ListingPage::class)->defaults('mode', 'category')->name('categories.show');

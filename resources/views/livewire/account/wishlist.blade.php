@@ -9,9 +9,9 @@
         {{-- M73: empty-wishlist scene (E16). --}}
         <div class="mt-8 border border-[#e5e6e2] bg-white p-10">
             <x-electric.scene name="empty-wishlist">
-                <p class="text-lg font-bold text-ink">{{ __('store.empty_wishlist') }}</p>
+                <p class="text-xl font-extrabold text-ink">{{ __('store.empty_wishlist') }}</p>
                 <p class="text-[15px] text-[#6b7280]">{{ __('store.empty_wishlist_hint') }}</p>
-                <a href="{{ route('home') }}" wire:navigate class="ds-btn ds-btn--gold mt-1">{{ __('store.browse_products') }}</a>
+                <a href="{{ route('products.index') }}" wire:navigate class="ds-btn ds-btn--gold mt-1">{{ __('store.browse_catalog') }}</a>
             </x-electric.scene>
         </div>
     @else

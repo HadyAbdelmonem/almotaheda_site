@@ -31,6 +31,41 @@
                 <div class="flex justify-between"><dt class="text-muted">{{ __('store.payment_methods') }}</dt><dd class="font-semibold">{{ $order->payment_method->label() }}</dd></div>
             </dl>
 
+            {{-- A bank transfer is not finished when the order is placed: the
+                 customer still has to send the money somewhere. Until now this
+                 page named the method and stopped there. The account comes from
+                 the settings (BankTransfer), never from this template; a field
+                 the owner left empty is simply not shown. --}}
+            @if($order->payment_method === \App\Enums\PaymentMethod::BankTransfer && \App\Support\BankTransfer::hasDetails())
+                <div class="mx-auto mt-6 max-w-md rounded-sm border border-wire bg-white p-4 text-start">
+                    <h2 class="text-lg font-extrabold text-ink">{{ __('store.bank_transfer_heading') }}</h2>
+                    <p class="mt-1 text-sm text-muted">
+                        {{ __('store.bank_transfer_amount') }}
+                        <span class="font-extrabold tabular-nums text-ink" dir="ltr">{{ \App\Support\Money::format((string) $order->total) }}</span>
+                    </p>
+
+                    @php $bankRows = \App\Support\BankTransfer::rows(); @endphp
+                    @if($bankRows !== [])
+                        <dl class="mt-3 grid gap-2">
+                            @foreach($bankRows as $label => $value)
+                                <div class="flex flex-wrap justify-between gap-2">
+                                    <dt class="text-sm text-muted">{{ __($label) }}</dt>
+                                    <dd class="text-sm font-bold text-ink" dir="auto">{{ $value }}</dd>
+                                </div>
+                            @endforeach
+                        </dl>
+                    @endif
+
+                    @php $bankNote = \App\Support\BankTransfer::note(); @endphp
+                    @if($bankNote !== '')
+                        <p class="mt-3 whitespace-pre-line text-sm text-body">{{ $bankNote }}</p>
+                    @endif
+
+                    <p class="mt-4 text-sm text-body">{{ __('store.bank_transfer_instruction') }}</p>
+                    <a href="{{ route('track-order') }}" wire:navigate class="ds-btn ds-btn--gold mt-3 w-fit">{{ __('store.bank_transfer_upload_link') }}</a>
+                </div>
+            @endif
+
             <ul class="mx-auto mt-4 max-w-md space-y-1 text-start text-sm">
                 @foreach($order->items as $item)
                     <li class="flex justify-between gap-3">

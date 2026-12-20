@@ -59,6 +59,12 @@ class WholesaleRequestResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            // On a phone the six columns are 755px wide inside a 358px box,
+            // so the row actions (change status / edit / delete) sat off the
+            // left edge and the only way to reach delete was a sideways scroll
+            // nobody discovers. Stacked on mobile puts each request on its own
+            // block with its actions visible.
+            ->stackedOnMobile()
             ->emptyStateHeading('لا توجد نتائج')
             ->defaultSort('created_at', 'desc')
             ->columns([
@@ -88,7 +94,12 @@ class WholesaleRequestResource extends Resource
                     ])
                     ->action(fn (WholesaleRequest $record, array $data) => $record->update(['status' => $data['status']])),
                 EditAction::make(),
-                DeleteAction::make()->label('حذف'),
+                DeleteAction::make()
+                    ->label('حذف')
+                    ->modalHeading('حذف طلب الجملة')
+                    ->modalDescription('هيتحذف الطلب نهائيًا من القايمة ومش هينفع ترجعه.')
+                    ->modalSubmitActionLabel('احذف الطلب')
+                    ->successNotificationTitle('تم حذف طلب الجملة'),
             ]);
     }
 

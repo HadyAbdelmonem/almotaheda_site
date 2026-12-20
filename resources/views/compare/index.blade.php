@@ -16,8 +16,12 @@
 
         {{-- Wide table on purpose: four products side by side need the room, and
              the first column stays put while the rest scrolls. --}}
-        <div class="mt-4 overflow-x-auto rounded-xl bg-surface shadow-sm">
-            <table class="w-full min-w-[640px] border-collapse text-start">
+        {{-- The wide table must scroll inside this box, never widen the page:
+             on a phone an unbounded min-width widens the layout viewport
+             itself (measured: 494px page on a 390px device). --}}
+        <div class="mt-4 w-full max-w-full overflow-x-auto rounded-xl bg-surface shadow-sm"
+             style="max-width: calc(100vw - 2rem)">
+            <table class="w-full border-collapse text-start md:min-w-[640px]">
                 <thead>
                     <tr>
                         <th class="w-32 border-b border-wire p-3 text-start text-sm font-bold text-muted">{{ __('store.product') }}</th>

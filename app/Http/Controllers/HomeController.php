@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\BannerPosition;
 use App\Models\Banner;
 use App\Models\Brand;
+use App\Models\Category;
 use App\Models\Product;
 use App\Support\Seo;
 use App\Support\StorefrontNav;
@@ -114,6 +115,7 @@ class HomeController extends Controller
             $stats = [
                 'products' => Product::query()->where('is_active', true)->count(),
                 'brands' => Brand::query()->where('is_active', true)->count(),
+                'categories' => Category::query()->where('is_active', true)->whereNull('parent_id')->count(),
                 'branches' => (int) setting('branches_count', 1),
             ];
         } catch (\Throwable) {

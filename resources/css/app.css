@@ -455,19 +455,34 @@ a:has(> .pc-img):hover{transform:translateY(-4px)}
 .ds-strip { background: #f6f6f3; border-bottom: 1px solid #e5e6e2; color: #0e2340; }
 .ds-strip__in { display: flex; align-items: center; height: 34px; max-width: 1240px;
     margin-inline: auto; padding-inline: 24px; font-size: 12px; font-weight: 600; }
-.ds-strip__items { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; height: 34px;
-    overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
-.ds-strip__items::-webkit-scrollbar { display: none; }
+/* The strip travels: two identical halves, the track shifted by exactly one
+   half, so the loop has no seam. The view is ltr so the shift is a plain
+   physical move; each group restores rtl so a message reads right to left and
+   its first word enters from the right edge first. */
+.ds-strip__view { flex: 1 1 auto; min-width: 0; overflow: hidden; direction: ltr; }
+.ds-strip__track { display: flex; width: max-content; animation: ds-strip-scroll 40s linear infinite; }
+.ds-strip__view:hover .ds-strip__track,
+.ds-strip__view:focus-within .ds-strip__track { animation-play-state: paused; }
+.ds-strip__half { display: flex; align-items: center; }
+.ds-strip__group { display: flex; align-items: center; direction: rtl; white-space: nowrap; }
+@keyframes ds-strip-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .ds-strip__i { padding-inline: 26px; }
-.ds-strip__i:first-child { padding-inline-start: 0; color: #c49a45; }
-.ds-strip__links { display: flex; align-items: center; gap: 14px; padding-inline-start: 20px; white-space: nowrap; }
-.ds-strip__links a { color: #0e2340; }
-.ds-strip__links a:hover { color: #c49a45; }
+.ds-strip__group .ds-strip__i:first-child { color: #c49a45; }
+.ds-strip__link { padding-inline: 26px; color: #0e2340; }
+.ds-strip__link:hover { color: #c49a45; }
 @media (max-width: 1023px) {
     .ds-strip__in { padding-inline: 12px; font-size: 11px; }
-    .ds-strip__i { padding-inline: 18px; }
-    .ds-strip__links { gap: 10px; padding-inline-start: 12px; }
+    .ds-strip__i, .ds-strip__link { padding-inline: 18px; }
 }
+/* Motion off or reduced: the line stands still and can be swiped instead. */
+@media (prefers-reduced-motion: reduce) {
+    .ds-strip__view { overflow-x: auto; scrollbar-width: none; }
+    .ds-strip__view::-webkit-scrollbar { display: none; }
+    .ds-strip__half:not(:first-child) { display: none; }
+}
+html[data-motion="off"] .ds-strip__view { overflow-x: auto; scrollbar-width: none; }
+html[data-motion="off"] .ds-strip__view::-webkit-scrollbar { display: none; }
+html[data-motion="off"] .ds-strip__half:not(:first-child) { display: none; }
 
 .ds-bar { position: sticky; top: 0; z-index: 40; background: #fff; border-bottom: 1px solid #e5e6e2; box-shadow: 0 8px 20px rgba(10, 26, 49, .07); }
 .ds-bar__in { display: flex; align-items: center; gap: 4px; height: 64px; max-width: 1240px; margin-inline: auto; padding-inline: 12px; }
@@ -535,7 +550,8 @@ html[data-dark] .ds-theme__sun { display: block; }
 html[data-dark] .ds-theme__moon { display: none; }
 
 html[data-dark] .ds-strip { background: #0b1420; border-bottom-color: #25384d; color: #e8eef7; }
-html[data-dark] .ds-strip__links a { color: #e8eef7; }
+html[data-dark] .ds-strip__link { color: #e8eef7; }
+html[data-dark] .ds-strip__group .ds-strip__i:first-child { color: #e2b95f; }
 html[data-dark] .ds-cats { background: #111d2b; border-bottom-color: #25384d; }
 html[data-dark] .ds-cats__a, html[data-dark] .ds-menu a { color: #e8eef7; }
 html[data-dark] .ds-mega { background: #111d2b; border-bottom-color: #25384d; }

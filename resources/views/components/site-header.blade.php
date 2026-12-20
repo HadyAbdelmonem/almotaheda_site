@@ -16,23 +16,34 @@
      information sits in the cream strip. --}}
 <div x-data="{ mobileSearch: false, megaOpen: false, megaTimer: null }" class="ds-hdr">
 
-    {{-- The design's cream strip: five items across, separated by their own
-         inline padding, the first one in the design's gold, then the phone and
-         WhatsApp links. Type size is the design's 12px. --}}
+    {{-- The design's cream strip, now travelling: the messages and the phone and
+         WhatsApp links run as one line that loops without a seam. Two identical
+         halves and a track shifted by exactly one half; the first group is the
+         accessible one and every copy after it is hidden from screen readers.
+         It pauses on hover or focus, and stands still (scrollable) when motion
+         is off or reduced. Type size is the design's 12px. --}}
     <div class="ds-strip">
         <div class="ds-strip__in">
-            <div class="ds-strip__items">
-                @foreach(__('store.strip_items') as $item)
-                    <span class="ds-strip__i">{{ $item }}</span>
-                @endforeach
-            </div>
-            <div class="ds-strip__links">
-                @if($phones !== [])
-                    <a href="tel:{{ $waNumber }}" dir="ltr" class="tabular-nums">{{ $phones[0] }}</a>
-                @endif
-                @if($waNumber !== '')
-                    <a href="https://wa.me/{{ $waNumber }}" target="_blank" rel="noopener">{{ __('store.whatsapp') }}</a>
-                @endif
+            <div class="ds-strip__view">
+                <div class="ds-strip__track">
+                    @for($half = 0; $half < 2; $half++)
+                        <div class="ds-strip__half" @if($half) aria-hidden="true" @endif>
+                            @for($group = 0; $group < 2; $group++)
+                                <div class="ds-strip__group" @if($half || $group) aria-hidden="true" @endif>
+                                    @foreach(__('store.strip_items') as $item)
+                                        <span class="ds-strip__i">{{ $item }}</span>
+                                    @endforeach
+                                    @if($phones !== [])
+                                        <a href="tel:{{ $waNumber }}" dir="ltr" class="ds-strip__link tabular-nums">{{ $phones[0] }}</a>
+                                    @endif
+                                    @if($waNumber !== '')
+                                        <a href="https://wa.me/{{ $waNumber }}" target="_blank" rel="noopener" class="ds-strip__link">{{ __('store.whatsapp') }}</a>
+                                    @endif
+                                </div>
+                            @endfor
+                        </div>
+                    @endfor
+                </div>
             </div>
         </div>
     </div>

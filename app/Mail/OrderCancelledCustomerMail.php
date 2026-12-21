@@ -31,8 +31,10 @@ class OrderCancelledCustomerMail extends Mailable
 
     public function content(): Content
     {
-        // Money already sent needs a sentence the customer can act on: a
-        // cancelled order that was paid by transfer (or card) is owed a refund.
+        // Only money that actually arrived is mentioned: the line shows when the
+        // payment is PAID, never merely because the method is a transfer. How
+        // the money goes back (transfer, cash at the branch) is the shop's
+        // decision, so the wording promises a refund and a call, no method.
         $paid = $this->order->payment_status === PaymentStatus::Paid
             && in_array($this->order->payment_method, [PaymentMethod::BankTransfer, PaymentMethod::Card], true);
 

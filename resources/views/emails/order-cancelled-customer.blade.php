@@ -21,7 +21,7 @@
                     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f4ee;border-radius:10px">
                         <tr><td style="padding:12px 14px;text-align:right;font-size:14px;line-height:1.9">
                             <p style="margin:0">المبلغ اللي دفعته: <strong>{{ $refundAmount }} ج.م</strong></p>
-                            <p style="margin:6px 0 0">بما إن الدفع كان تحويل، المبلغ هيرجعلك على نفس الحساب اللي حوّلت منه. هنتواصل معاك لتأكيد بيانات الاسترداد.</p>
+                            <p style="margin:6px 0 0">المبلغ ده هيترجعلك، وهنتواصل معاك لتأكيد طريقة الاسترداد.</p>
                         </td></tr>
                     </table>
                 </td></tr>

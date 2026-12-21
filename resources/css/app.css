@@ -1387,7 +1387,14 @@ body:has(.pdp-enq) [data-wa-float] { display: none !important; }
        owner report, 22 Dec 2026). Owner rule, 22 Dec 2026: scope every change
        to the element it targets, never a broad selector. */
     .ds-cards { padding-right: 68px; }
-    body:has(.ds-cards) [data-wa-float] { right: 12px; }
+    /* Both floats take the same inset wherever that strip is reserved. The
+       WhatsApp button was pulled to 12px here while the back-to-top button
+       kept its 36px desktop inset from 768px up, so on a card page between
+       768px and 1023.98px the two sat 24px apart (measured at 800px: arrow 36,
+       WhatsApp 12; owner report, 22 Dec 2026). Scoped to the two buttons'
+       own attributes; nothing else on the page reads them. */
+    body:has(.ds-cards) [data-wa-float],
+    body:has(.ds-cards) [data-back-to-top] { right: 12px; }
     /* A travelling row reserves the same strip on the row itself, so its cards
        keep their full width and the button still never sits on one. */
     .ds-pmarq { padding-right: 68px; }

@@ -44,6 +44,28 @@ class AppServiceProvider extends ServiceProvider
         Setting::saved(fn (Setting $setting) => Cache::forget("setting.{$setting->key}"));
         Setting::deleted(fn (Setting $setting) => Cache::forget("setting.{$setting->key}"));
 
+        // The reset link in the email is a signed URL, and a signature covers
+        // the exact scheme and host. Opened as http://, or handed over by an
+        // email client that trims a trailing character, the link answers
+        // "403 Invalid signature" even though the token inside it is intact.
+        // The token and the email are what authorize the reset and Filament
+        // checks both, so this one route runs without the signature check and
+        // any faithful copy of the link opens the form.
+        $this->app->booted(function (): void {
+            foreach ($this->app['router']->getRoutes() as $route) {
+                if ($route->getName() !== 'filament.admin.auth.password-reset.reset') {
+                    continue;
+                }
+
+                $middleware = array_values(array_filter(
+                    $route->gatherMiddleware(),
+                    fn ($name) => $name !== 'signed',
+                ));
+
+                $route->setAction(array_merge($route->getAction(), ['middleware' => $middleware]));
+            }
+        });
+
         $forgetCatalog = function () {
             Cache::forget('category_tree');
             Cache::forget('brands_list');

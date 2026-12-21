@@ -5,6 +5,15 @@
 
     RewriteEngine On
 
+    # Signed links (password reset, email verification) are signed over https.
+    # A request that arrives over http can never match that signature, so send
+    # it to https first. The X-Forwarded-Proto guard keeps a proxy that already
+    # terminated TLS from looping.
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

@@ -190,13 +190,13 @@ final class BridgeCatalogService
         }
 
         // Same rule as the importer: a brand the site did not have is created
-        // inactive, so nothing appears in the storefront brand menu unasked.
+        // active, so its products never end up on a brand page that 404s.
         $slug = Str::slug($brandName) ?: 'brand-'.substr(hash('sha256', $brandName), 0, 8);
         if (Brand::query()->where('slug', $slug)->exists()) {
             $slug .= '-'.substr(hash('sha256', $brandName.microtime()), 0, 6);
         }
 
-        $created = Brand::create(['name' => $brandName, 'slug' => $slug, 'is_active' => false]);
+        $created = Brand::create(['name' => $brandName, 'slug' => $slug, 'is_active' => true]);
         // A brand the bridge had to invent means the source name matched
         // nothing here: the next orphan shows up as this line in the log
         // instead of as a filter that silently stops returning products.

@@ -11,7 +11,7 @@
 
         {{-- Admin-authored rich text, sanitized through the allow-list (spec §9). --}}
         <article class="page-prose prose-store mt-6 rounded-sm border border-wire bg-white p-5 leading-[1.9] text-body md:p-7">
-            {!! \App\Support\HtmlSanitizer::clean(\App\Support\StoreContact::tokens($page->content)) !!}
+            {!! \App\Support\HtmlSanitizer::clean(\App\Support\PageContent::bankLine(\App\Support\StoreContact::tokens($page->content))) !!}
         </article>
 
         <div class="mt-5 rounded-sm bg-ink p-5 text-white">

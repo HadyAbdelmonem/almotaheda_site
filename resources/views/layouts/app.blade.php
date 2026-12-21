@@ -83,17 +83,34 @@
         @yield('content')
     </main>
 
+    {{-- Floats. On a phone they sit in the page flow just above the footer so
+         they never cover a card's price (measured 25px horizontal overlap at
+         390/400/500); from md up they float in the corner as before.
+         The WhatsApp one is persisted so it does not replay per navigation. --}}
+    <style>
+        /* Floats (owner report, 21 Dec 2026): the fixed corner buttons covered
+           a product card's price by 25px at 390/400/500. On a phone they now
+           sit in the page flow just above the footer; from 768px up the wrapper
+           disappears (display:contents) and the buttons float as before. */
+        @media (max-width: 767.98px) {
+            .ds-floatbar { display: flex; align-items: center; justify-content: center; gap: .75rem; padding: 1.5rem 1rem 2rem; }
+            /* relative, not static: the WhatsApp button's ring is absolutely
+               positioned inside it, and with no positioned ancestor the ring
+               stretched across the whole page. */
+            .ds-floatbar [data-wa-float], .ds-floatbar [data-back-to-top] { position: relative !important; }
+        }
+        @media (min-width: 768px) { .ds-floatbar { display: contents; } }
+    </style>
+    <div class="ds-floatbar">
+        @persist('whatsapp-float')
+            <x-whatsapp-float />
+        @endpersist
+        <x-back-to-top />
+    </div>
+
     <footer>
         <x-site-footer />
     </footer>
-
-    {{-- WhatsApp float (spec §8.3); persisted so it does not replay per navigation. --}}
-    @persist('whatsapp-float')
-        <x-whatsapp-float />
-    @endpersist
-
-    {{-- Back-to-top float: stacked directly above the WhatsApp float. --}}
-    <x-back-to-top />
 
     {{-- Spark particle root (spec §11.5 fx.js); persisted across wire:navigate. --}}
     @persist('fx-root')
@@ -101,6 +118,32 @@
     @endpersist
 
     <x-toast />
+
+    <script>
+        // A checkout page left open too long loses its session token; Livewire
+        // then answers 419 and the button simply does nothing. Say what
+        // happened instead of failing silently (owner report, 21 Dec 2026).
+        (function () {
+            var bind = function () {
+                window.Livewire.hook('request', function (payload) {
+                    payload.fail(function (failure) {
+                        if (failure.status !== 419) {
+                            return;
+                        }
+                        failure.preventDefault();
+                        window.dispatchEvent(new CustomEvent('toast', {
+                            detail: { message: 'انتهت صلاحية الصفحة. حدّث الصفحة وحاول تاني.' }
+                        }));
+                    });
+                });
+            };
+            if (window.Livewire) {
+                bind();
+            } else {
+                document.addEventListener('livewire:init', bind);
+            }
+        })();
+    </script>
 
     @livewireScripts
 </body>

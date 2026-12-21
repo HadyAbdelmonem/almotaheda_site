@@ -307,10 +307,10 @@ class ListingPage extends Component
                 'search' => $title,
                 default => $category?->meta_description ?: ($category !== null
                     ? $category->name.self::countLabel($products->total())
-                        .' — '.setting('store_name', __('store.name')).'، توصيل لكل محافظات مصر.'
+                        .' — '.setting('store_name', __('store.name')).'، توصيل لـ٢٧ محافظة.'
                     : ($this->mode === 'all'
                         ? __('store.all_products').self::countLabel($products->total())
-                            .' — '.setting('store_name', __('store.name')).'، توصيل لكل محافظات مصر.'
+                            .' — '.setting('store_name', __('store.name')).'، توصيل لـ٢٧ محافظة.'
                         : null)),
             },
         ]);

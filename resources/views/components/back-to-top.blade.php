@@ -16,6 +16,11 @@
 <script>
     (function () {
         var bind = function () {
+            // Fixed corner button only from md up; on a phone it lives in the
+            // page flow above the footer.
+            if (!window.matchMedia('(min-width: 768px)').matches) {
+                return;
+            }
             var btn = document.querySelector('[data-back-to-top]');
             var footer = document.querySelector('footer') || document.querySelector('[data-site-footer]');
             if (!btn || !footer || !('IntersectionObserver' in window) || btn.dataset.overFooterBound === '1') {

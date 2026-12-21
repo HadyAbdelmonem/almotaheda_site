@@ -36,7 +36,16 @@ class NewsletterSubscriberResource extends Resource
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('email')->label('البريد الإلكتروني')->searchable()->copyable(),
-                TextColumn::make('source')->label('المصدر')->badge(),
+                TextColumn::make('source')->label('المصدر')->badge()
+                    ->formatStateUsing(fn (?string $state): string => match ($state) {
+                        'home' => 'الصفحة الرئيسية',
+                        'footer' => 'الفوتر',
+                        'popup' => 'نافذة الاشتراك',
+                        'checkout' => 'صفحة الشراء',
+                        'csv' => 'ملف مستورد',
+                        'filament' => 'أُضيف من لوحة التحكم',
+                        default => (string) ($state ?? '—'),
+                    }),
                 TextColumn::make('created_at')->label('تاريخ الاشتراك')->dateTime('Y-m-d H:i')->sortable(),
             ])
             ->recordActions([

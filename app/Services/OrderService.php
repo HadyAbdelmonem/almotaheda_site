@@ -65,7 +65,7 @@ class OrderService
      *
      * @throws OrderException
      */
-    public function create(array $customer, array $lines, ?string $couponCode, int $shippingRateId, PaymentMethod $paymentMethod, ?int $userId = null): Order
+    public function create(array $customer, array $lines, ?string $couponCode, int $shippingRateId, PaymentMethod $paymentMethod, ?int $userId = null, bool $pickup = false): Order
     {
         if ($lines === []) {
             throw new OrderException('order_error_empty_cart');
@@ -141,7 +141,7 @@ class OrderService
         }
 
         try {
-            $created = DB::transaction(function () use ($customer, $lines, $couponCode, $shippingRateId, $paymentMethod, $userId, $bridgeRef, $bridgeState) {
+            $created = DB::transaction(function () use ($customer, $lines, $couponCode, $shippingRateId, $paymentMethod, $userId, $bridgeRef, $bridgeState, $pickup) {
             // 1) Lock stock rows first, in ascending id order.
             $productIds = array_values(array_unique(array_column($lines, 'product_id')));
             sort($productIds);
@@ -228,11 +228,24 @@ class OrderService
             }
 
             // 4) Shipping from the active rate; free-shipping rule §4.4.
-            $rate = $this->shipping->rateFor($shippingRateId);
-            if ($rate === null) {
-                throw new OrderException('order_error_governorate');
+            // Collecting from the branch ships nothing: no rate, no fee, and
+            // the branch address is what the order carries.
+            if ($pickup) {
+                $rate = null;
+                $shippingFee = '0.00';
+                $governorate = (string) (setting('address') ?: 'التجمع الخامس، القاهرة');
+                $city = $governorate;
+                $address = 'استلام من الفرع — '.$governorate;
+            } else {
+                $rate = $this->shipping->rateFor($shippingRateId);
+                if ($rate === null) {
+                    throw new OrderException('order_error_governorate');
+                }
+                $shippingFee = $this->shipping->fee($rate, $subtotal, $discount, $coupon) ?? '0.00';
+                $governorate = $rate->name_ar;
+                $city = $customer['city'];
+                $address = $customer['address'];
             }
-            $shippingFee = $this->shipping->fee($rate, $subtotal, $discount, $coupon) ?? '0.00';
             $total = Money::add(Money::sub($subtotal, $discount), $shippingFee);
 
             // 5) Create the order; the model hook assigns the order
@@ -243,9 +256,9 @@ class OrderService
                 'phone' => $customer['phone'],
                 'phone_alt' => $customer['phone_alt'] ?? null,
                 'email' => $customer['email'] ?? null,
-                'governorate' => $rate->name_ar,
-                'city' => $customer['city'],
-                'address' => $customer['address'],
+                'governorate' => $governorate,
+                'city' => $city,
+                'address' => $address,
                 'notes' => $customer['notes'] ?? null,
                 'payment_method' => $paymentMethod,
                 'payment_status' => PaymentStatus::Pending,

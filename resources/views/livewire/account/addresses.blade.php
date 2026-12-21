@@ -21,7 +21,17 @@
                     @unless($address->is_default)
                         <button wire:click="makeDefault({{ $address->id }})" class="inline-flex min-h-11 items-center border border-[#e5e6e2] px-4 text-[13px] font-semibold text-ink transition-colors hover:border-[#c49a45] hover:text-[#c49a45]">{{ __('store.make_default') }}</button>
                     @endunless
-                    <button wire:click="delete({{ $address->id }})" wire:confirm="متأكد من حذف العنوان؟" class="inline-flex min-h-11 items-center border border-[#b3261e] px-4 text-[13px] font-semibold text-[#b3261e]">{{ __('store.delete') }}</button>
+                    {{-- Two steps in the page itself: a browser confirm is
+                         easy to miss on a phone (owner report, 21 Dec 2026). --}}
+                    @if($confirmingDelete === $address->id)
+                        <span class="inline-flex flex-wrap items-center gap-2 border border-[#b3261e] px-3 py-1 text-[13px] font-semibold text-[#b3261e]">
+                            متأكد من حذف العنوان؟
+                            <button wire:click="delete({{ $address->id }})" class="min-h-9 border border-[#b3261e] bg-[#b3261e] px-3 font-bold text-white">{{ __('store.delete') }}</button>
+                            <button wire:click="cancelDelete" class="min-h-9 border border-[#b3261e] px-3 font-bold">{{ __('store.cancel') }}</button>
+                        </span>
+                    @else
+                        <button wire:click="askDelete({{ $address->id }})" class="inline-flex min-h-11 items-center border border-[#b3261e] px-4 text-[13px] font-semibold text-[#b3261e]">{{ __('store.delete') }}</button>
+                    @endif
                 </div>
             </article>
         @endforeach

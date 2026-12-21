@@ -2,6 +2,15 @@
     <p class="ds-lbl">الصفا للتوريدات الكهربائية</p>
     <h1 class="mt-2 text-[32px] font-extrabold leading-[1.2] text-ink">{{ __('store.track_order') }}</h1>
     <div class="mt-4 border-b border-[#e5e6e2]"></div>
+
+    {{-- Receipt confirmation lives outside the order block: the block is
+         rebuilt by the component, so a message inside it disappeared. --}}
+    @if(session('receipt_uploaded'))
+        <p class="mt-4 border border-[#1d7a4d] bg-[#f1f8f3] p-3 text-sm font-bold text-[#1d7a4d]" role="status">
+            {{ __('store.receipt_uploaded') }}
+        </p>
+    @endif
+
     <p class="mt-3 text-[14.5px] leading-[1.8] text-[#6b7280]">{{ __('store.track_order_hint') }}</p>
 
     <form wire:submit="track" class="mt-6 grid gap-5 border border-[#e5e6e2] bg-white p-6">
@@ -58,7 +67,7 @@
                         <input type="hidden" name="phone" value="{{ $phone }}">
                         <label for="receipt-file" class="mb-2 block text-xs font-bold tracking-wide text-[#6b7280]">{{ __('store.upload_receipt') }}</label>
                         <input id="receipt-file" type="file" name="receipt" accept="image/*" required class="min-h-[46px] w-full border border-[#e5e6e2] bg-white px-3 py-2 text-[15px] text-ink outline-none focus:border-[#c49a45]">
-                        @if(session('receipt_uploaded'))<p class="mt-2 text-sm font-bold text-[#1d7a4d]">{{ __('store.receipt_uploaded') }}</p>@endif
+
                         @error('receipt')<p class="mt-1 text-sm text-[#b3261e]">{{ $message }}</p>@enderror
                         <button type="submit" class="ds-btn ds-btn--gold mt-4 w-fit">{{ __('store.upload_receipt') }}</button>
                     </form>

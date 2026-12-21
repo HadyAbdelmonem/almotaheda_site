@@ -150,7 +150,7 @@ class OrderResource extends Resource
                 TextEntry::make('stockDispositionBy.name')->label('بواسطة'),
             ])->columns(2),
             Section::make('محاولات الدفع')->schema([
-                RepeatableEntry::make('paymentTransactions')->label('')
+                RepeatableEntry::make('paymentTransactions')->label('محاولات الدفع')->hiddenLabel()
                     ->schema([
                         TextEntry::make('provider')->label('المزود'),
                         TextEntry::make('provider_transaction_id')->label('رقم العملية'),
@@ -160,7 +160,7 @@ class OrderResource extends Resource
                     ])->columns(5),
             ]),
             Section::make('سجل الحالات')->schema([
-                RepeatableEntry::make('statusHistories')->label('')
+                RepeatableEntry::make('statusHistories')->label('سجل الحالات')->hiddenLabel()
                     ->schema([
                         TextEntry::make('from_status')->label('من')
                             ->formatStateUsing(fn ($state) => $state instanceof OrderStatus ? $state->label() : '—'),

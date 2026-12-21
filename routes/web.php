@@ -49,6 +49,16 @@ Route::redirect('/account/compare', '/compare', 301);
 // them to the one account screen that exists instead of a 404.
 Route::redirect('/account', '/account/profile', 302);
 Route::redirect('/account/password', '/account/profile', 302);
+
+// The two policy pages also live under /pages/{slug}. A bare /about or
+// /privacy is an old bookmark, so it is a permanent redirect to the real
+// page instead of the 404 it used to be.
+Route::redirect('/about', '/pages/about', 301);
+Route::redirect('/privacy', '/pages/privacy', 301);
+Route::redirect('/faq', '/pages/faq', 301);
+Route::redirect('/terms', '/pages/terms', 301);
+Route::redirect('/shipping-policy', '/pages/shipping-policy', 301);
+Route::redirect('/return-policy', '/pages/return-policy', 301);
 Route::get('/products/{slug}', ProductPage::class)->name('products.show');
 
 Route::get('/categories/{slug}', ListingPage::class)->defaults('mode', 'category')->name('categories.show');

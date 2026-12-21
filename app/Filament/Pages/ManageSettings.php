@@ -48,6 +48,7 @@ class ManageSettings extends Page
         'store_name', 'logo', 'address', 'map_embed', 'email', 'tax_number', 'store_tax_note',
         'whatsapp_number', 'phones', 'social_links',
         'free_shipping_threshold', 'delivery_estimate_text', 'return_policy_days', 'low_stock_default',
+        'pickup_enabled',
         'payment_cod_enabled', 'payment_bank_enabled', 'payment_card_enabled', 'bank_transfer_details',
         'bank_transfer_bank_name', 'bank_transfer_account_name', 'bank_transfer_account_number', 'bank_transfer_instapay',
         'topbar_text', 'why_us_blocks', 'demo_notice_enabled',
@@ -78,7 +79,7 @@ class ManageSettings extends Page
             'free_shipping_threshold' => 3000,
             'return_policy_days' => 7,
             'low_stock_default' => 5,
-            'payment_cod_enabled', 'payment_bank_enabled' => true,
+            'payment_cod_enabled', 'payment_bank_enabled', 'pickup_enabled' => true,
             'payment_card_enabled' => false,
             'demo_notice_enabled' => true,
             'motion_level' => 'full',
@@ -125,6 +126,8 @@ class ManageSettings extends Page
                         TextInput::make('free_shipping_threshold')->label('حد الشحن المجاني (ج.م)')->numeric()->minValue(0)
                             ->helperText('0 يعطّل الشحن المجاني.'),
                         TextInput::make('delivery_estimate_text')->label('نص مدة التوصيل الافتراضي'),
+                        Toggle::make('pickup_enabled')->label('السماح بالاستلام من الفرع')
+                            ->helperText('لما يكون مفعّل، العميل يقدر يختار «استلام من الفرع» في الشيك أوت بدل التوصيل، ومن غير رسوم شحن. عنوان الفرع هو نفسه عنوان المتجر في تاب «المتجر».'),
                         TextInput::make('return_policy_days')->label('أيام سياسة الاسترجاع')->numeric()->minValue(0),
                         TextInput::make('low_stock_default')->label('حد تنبيه المخزون المنخفض الافتراضي')->numeric()->minValue(0),
                     ]),

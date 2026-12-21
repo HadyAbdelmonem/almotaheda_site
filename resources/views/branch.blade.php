@@ -42,7 +42,7 @@
 
         <div class="mt-5 rounded-sm bg-ink p-5 text-white">
             <p class="font-extrabold text-primary">محتاج توصيل؟</p>
-            <p class="mt-1 text-sm text-white/80">بنوصل لكل محافظات مصر، والشحن بيظهر قبل تأكيد الطلب.</p>
+            <p class="mt-1 text-sm text-white/80">بنوصل لـ٢٧ محافظة، والشحن بيظهر قبل تأكيد الطلب.</p>
             <div class="mt-3 flex flex-wrap gap-2">
                 <a href="{{ url('/pages/shipping-policy') }}" class="x-btn inline-flex items-center bg-primary font-extrabold text-ink">سياسة الشحن</a>
                 <a href="{{ url('/products') }}" class="inline-flex min-h-11 items-center rounded-lg border border-white/25 px-4 font-semibold hover:border-primary hover:text-primary">كل المنتجات</a>

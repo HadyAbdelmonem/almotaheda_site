@@ -23,6 +23,28 @@ class TrackOrderPage extends Component
 
     public bool $searched = false;
 
+    /**
+     * Reopen the order a guest just uploaded a bank-transfer receipt for:
+     * the upload is a plain POST, so without this the page came back empty
+     * and the confirmation message had nowhere to show.
+     */
+    public function mount(): void
+    {
+        $restore = session()->pull('receipt.track');
+        if (! is_array($restore) || empty($restore['order_number'])) {
+            return;
+        }
+
+        $this->orderNumber = (string) $restore['order_number'];
+        $this->phone = (string) ($restore['phone'] ?? '');
+        $this->found = Order::query()
+            ->where('order_number', $this->orderNumber)
+            ->where('phone', Phone::normalize($this->phone))
+            ->with(['items'])
+            ->first();
+        $this->searched = true;
+    }
+
     public function track(): void
     {
         $this->validate([

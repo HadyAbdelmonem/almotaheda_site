@@ -262,7 +262,7 @@ class ProductImportService
 
         $body = trim($shortDescription) !== '' ? trim($shortDescription) : $name;
         $body = rtrim($body, ".، \t\n");
-        $description = $body.' — '.$store.'، توصيل لكل محافظات مصر.';
+        $description = $body.' — '.$store.'، توصيل لـ٢٧ محافظة.';
         if (mb_strlen($description) > 300) {
             $description = mb_substr($description, 0, 297).'…';
         }

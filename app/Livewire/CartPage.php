@@ -60,6 +60,7 @@ class CartPage extends Component
                 }
                 $cart->updateQuantity($productId, $variantId, $candidate);
                 $this->dispatch('cart-updated');
+                $this->dispatch('cart-optimistic', count: $cart->count());
                 $this->lineError = null;
             } catch (CartException $e) {
                 $this->lineError = __('store.'.$e->errorKey);
@@ -74,6 +75,7 @@ class CartPage extends Component
         try {
             app(CartService::class)->updateQuantity($productId, $variantId, $quantity);
             $this->dispatch('cart-updated');
+            $this->dispatch('cart-optimistic', count: app(CartService::class)->count());
             $this->lineError = null;
         } catch (CartException $e) {
             $this->lineError = __('store.'.$e->errorKey);
@@ -84,6 +86,9 @@ class CartPage extends Component
     {
         app(CartService::class)->remove($productId, $variantId);
         $this->dispatch('cart-updated');
+        // Owner report, 21 Dec 2026: the badge kept the old number until the
+        // server answered (about a second on this host). This moves it at once.
+        $this->dispatch('cart-optimistic', count: app(CartService::class)->count());
     }
 
     public function applyCoupon(CartService $cart, CouponService $coupons): void

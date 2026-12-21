@@ -49,6 +49,9 @@ class CheckoutPage extends Component
 
     public string $paymentMethod = 'cod';
 
+    /** delivery = ship to the address, pickup = collect from the branch. */
+    public string $delivery = 'delivery';
+
     /** Honeypot: real users never fill this hidden field. */
     public string $website = '';
 
@@ -135,14 +138,19 @@ class CheckoutPage extends Component
         }
         RateLimiter::hit($key, 60);
 
+        $pickup = $this->delivery === 'pickup';
+
         $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'max:32'],
             'phoneAlt' => ['nullable', 'string', 'max:32'],
             'email' => ['nullable', 'email', 'max:255'],
-            'governorateId' => ['required', 'integer'],
-            'city' => ['required', 'string', 'max:255'],
-            'address' => ['required', 'string', 'max:1000'],
+            'delivery' => ['required', 'in:delivery,pickup'],
+            // Collecting from the branch means there is no address to ship to,
+            // so those fields stop being required (and are not stored).
+            'governorateId' => [$pickup ? 'nullable' : 'required', 'integer'],
+            'city' => [$pickup ? 'nullable' : 'required', 'string', 'max:255'],
+            'address' => [$pickup ? 'nullable' : 'required', 'string', 'max:1000'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'paymentMethod' => ['required', 'string'],
         ]);
@@ -185,6 +193,7 @@ class CheckoutPage extends Component
                 shippingRateId: (int) $this->governorateId,
                 paymentMethod: $method,
                 userId: Auth::id(),
+                pickup: $pickup,
             );
         } catch (OrderException $e) {
             $this->orderError = $e->translatedMessage();
@@ -236,8 +245,9 @@ class CheckoutPage extends Component
             }
         }
 
-        $rate = $this->governorateId !== null ? $shipping->rateFor($this->governorateId) : null;
-        $fee = $shipping->fee($rate, $subtotal, $discount, $coupon);
+        $pickup = $this->delivery === 'pickup';
+        $rate = (! $pickup && $this->governorateId !== null) ? $shipping->rateFor($this->governorateId) : null;
+        $fee = $pickup ? '0.00' : $shipping->fee($rate, $subtotal, $discount, $coupon);
         $total = Money::add(Money::sub($subtotal, $discount), $fee ?? '0.00');
 
         $threshold = (string) setting('free_shipping_threshold', 3000);
@@ -258,6 +268,9 @@ class CheckoutPage extends Component
             'remainingFormatted' => Money::format($shipping->remainingForFreeShipping($subtotal, $discount)),
             'threshold' => $threshold,
             'selectedRate' => $rate,
+            'pickup' => $pickup,
+            'pickupEnabled' => (bool) setting('pickup_enabled', true),
+            'pickupAddress' => (string) (setting('address') ?: 'التجمع الخامس، القاهرة'),
         ])->layout('layouts.app', [
             'title' => __('store.checkout'),
             'robots' => 'noindex,follow',

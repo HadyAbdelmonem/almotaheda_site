@@ -11,6 +11,7 @@ use App\Support\Seo;
 use App\Support\StorefrontNav;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Homepage data (spec §6.5/§10.6). Everything is database-driven and
@@ -56,10 +57,39 @@ class HomeController extends Controller
                     ->limit(10)
                     ->pluck('id')
                     ->all();
+
+                // sales_count only moves when an order is delivered, so a shop
+                // that has taken orders but delivered none has no best sellers
+                // at all. The next honest signal is what customers actually
+                // ordered, counted from the orders themselves.
                 if (count($bestSellerIds) < 10) {
-                    $fillIds = Product::query()->where('is_active', true)
-                        ->whereNotIn('id', $bestSellerIds)
+                    $orderedIds = DB::table('order_items')
+                        ->join('orders', 'orders.id', '=', 'order_items.order_id')
+                        ->whereNotIn('orders.status', ['cancelled', 'returned'])
+                        ->whereNotNull('order_items.product_id')
+                        ->whereNotIn('order_items.product_id', $bestSellerIds)
+                        ->groupBy('order_items.product_id')
+                        ->orderByRaw('SUM(order_items.quantity) DESC')
+                        ->limit(10 - count($bestSellerIds))
+                        ->pluck('order_items.product_id')
+                        ->map(fn ($id) => (int) $id)
+                        ->all();
+                    $bestSellerIds = [...$bestSellerIds, ...$orderedIds];
+                }
+
+                // Still short: the row is completed with the catalogue's
+                // longest-standing products and never with the newest ones, so
+                // «الأكثر مبيعًا» can't end up a copy of «وصل حديثًا» (it did:
+                // nine of ten cards were the same).
+                if (count($bestSellerIds) < 10) {
+                    $newestIds = Product::query()->where('is_active', true)
                         ->orderByDesc('created_at')->orderByDesc('id')
+                        ->limit(10)
+                        ->pluck('id')
+                        ->all();
+                    $fillIds = Product::query()->where('is_active', true)
+                        ->whereNotIn('id', [...$bestSellerIds, ...$newestIds])
+                        ->orderBy('id')
                         ->limit(10 - count($bestSellerIds))
                         ->pluck('id')
                         ->all();
@@ -114,7 +144,13 @@ class HomeController extends Controller
         try {
             $stats = [
                 'products' => Product::query()->where('is_active', true)->count(),
-                'brands' => Brand::query()->where('is_active', true)->count(),
+                // Same rule as the brands page (BrandIndexController): a brand
+                // with nothing published in it is not offered there, so the
+                // home counter must not be one higher than the page it links to.
+                'brands' => Brand::query()
+                    ->where('is_active', true)
+                    ->whereHas('products', fn ($q) => $q->where('is_active', true))
+                    ->count(),
                 'categories' => Category::query()->where('is_active', true)->whereNull('parent_id')->count(),
                 'branches' => (int) setting('branches_count', 1),
             ];

@@ -48,6 +48,19 @@ class ReceiptController extends Controller
         $order->payment_proof = $path;
         $order->save();
 
+        // The tracking page is a Livewire component, so a plain redirect back
+        // re-mounts it empty: the customer landed on the blank search form and
+        // never saw the confirmation for the order they had just uploaded for.
+        // Hand that order back through the session and the page reopens on it.
+        if (str_contains((string) url()->previous(), '/track-order')) {
+            session()->put('receipt.track', [
+                'order_number' => $order->order_number,
+                'phone' => $order->phone,
+            ]);
+
+            return redirect()->route('track-order')->with('receipt_uploaded', true);
+        }
+
         return back()->with('receipt_uploaded', true);
     }
 

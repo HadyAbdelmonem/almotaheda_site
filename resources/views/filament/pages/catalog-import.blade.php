@@ -162,8 +162,52 @@
                 </x-filament::button>
             </div>
             <p class="mt-3 text-sm text-gray-500">
-                الأعمدة بالترتيب: {{ implode('، ', \App\Services\ProductImportService::HEADERS) }}.
-                قيم unit_code المسموحة: {{ implode('، ', array_keys(config('units'))) }}.
+                @php
+                    // The file's columns stay exactly as the template ships them,
+                    // so each one is shown with its Arabic name next to the literal
+                    // header — a bare "name, model_code, brand…" line told the
+                    // owner nothing about what to put in each column.
+                    $headerLabels = [
+                        'name' => 'اسم المنتج',
+                        'model_code' => 'كود الموديل',
+                        'brand' => 'الماركة',
+                        'category' => 'القسم',
+                        'subcategory' => 'القسم الفرعي',
+                        'cost_price' => 'سعر التكلفة',
+                        'price' => 'السعر',
+                        'sale_price' => 'سعر العرض',
+                        'stock_quantity' => 'الكمية في المخزن',
+                        'unit_code' => 'وحدة القياس',
+                        'min_order_quantity' => 'أقل كمية للطلب',
+                        'quantity_step' => 'خطوة الكمية',
+                        'max_order_quantity' => 'أقصى كمية للطلب',
+                        'specs' => 'المواصفات',
+                        'attributes' => 'الخصائص',
+                        'short_description' => 'وصف مختصر',
+                    ];
+                @endphp
+            </p>
+            <div class="mt-3">
+                <span class="block text-sm font-semibold text-gray-700">أعمدة الملف بالترتيب (زي ما هي في القالب):</span>
+                <table class="mt-2 w-full max-w-3xl text-start text-sm">
+                    <thead>
+                        <tr class="text-gray-500">
+                            <th class="border-b border-gray-200 py-1 text-start font-semibold">العمود في الملف</th>
+                            <th class="border-b border-gray-200 py-1 text-start font-semibold">المعنى</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach(\App\Services\ProductImportService::HEADERS as $header)
+                            <tr>
+                                <td class="border-b border-gray-100 py-1 pe-4 font-mono text-xs text-gray-700" dir="ltr">{{ $header }}</td>
+                                <td class="border-b border-gray-100 py-1">{{ $headerLabels[$header] ?? $header }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <p class="mt-3 text-sm text-gray-500">
+                قيم وحدة القياس (unit_code) المسموحة: {{ collect(config('units'))->map(fn ($u, $code) => $u['label_ar'].' ('.$code.')')->implode('، ') }}.
                 التحديث يعتمد على كود الموديل + الماركة (لا تُنشأ نسخ مكررة).
             </p>
         </x-filament::section>

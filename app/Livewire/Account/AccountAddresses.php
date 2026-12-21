@@ -96,9 +96,24 @@ class AccountAddresses extends Component
         });
     }
 
+    /** The address the customer has asked to delete, waiting for a yes. */
+    public ?int $confirmingDelete = null;
+
+    public function askDelete(int $id): void
+    {
+        $this->own($id);
+        $this->confirmingDelete = $id;
+    }
+
+    public function cancelDelete(): void
+    {
+        $this->confirmingDelete = null;
+    }
+
     public function delete(int $id): void
     {
         $this->own($id)->delete();
+        $this->confirmingDelete = null;
     }
 
     private function own(int $id): Address

@@ -49,7 +49,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // code, not the class: this Laravel version's abort() throws a plain
         // HttpException for 403.
         $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e, Request $request) {
-            if ($e->getStatusCode() !== 403) {
+            if (! in_array($e->getStatusCode(), [403, 404], true)) {
                 return null;
             }
 
@@ -57,11 +57,26 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
 
-            $user = $request->user();
-            if (! $user || $user->is_admin) {
+            // Never bounce the login screen onto itself.
+            if ($request->is('admin/login', 'admin/login/*', 'admin/password-reset', 'admin/password-reset/*')) {
                 return null;
             }
 
-            return response()->view('errors.404', [], 404);
+            $user = $request->user();
+
+            // Owner decision, 21 Dec 2026: a guest or an expired session must
+            // land on the login screen — a stale cookie used to turn /admin into
+            // «الصفحة دي مش موجودة», which reads as a broken panel. A signed-in
+            // customer still gets the not-found page, so nobody learns the panel
+            // is here; an admin never reaches this branch.
+            if (! $user) {
+                return redirect()->guest(url('/admin/login'));
+            }
+
+            if (! $user->is_admin) {
+                return response()->view('errors.404', [], 404);
+            }
+
+            return null;
         });
     })->create();

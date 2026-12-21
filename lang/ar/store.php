@@ -206,6 +206,12 @@ return [
     // Phase 5B: checkout and order success.
     'customer_data' => 'بيانات العميل',
     'shipping_address' => 'عنوان الشحن',
+    'cancel' => 'إلغاء',
+    'delivery_method' => 'طريقة الاستلام',
+    'delivery_to_address' => 'توصيل للعنوان',
+    'pickup_from_branch' => 'استلام من الفرع',
+    'pickup_note' => 'من غير رسوم شحن. هنجهز طلبك والفرع هيتواصل معاك لما يكون جاهز.',
+    'pickup_order' => 'الطلب للاستلام من الفرع',
     'choose_governorate' => 'اختر المحافظة',
     'phone_alt_optional' => 'رقم تليفون تاني (اختياري)',
     'notes_optional' => 'ملاحظات (اختياري)',

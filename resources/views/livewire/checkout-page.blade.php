@@ -10,7 +10,10 @@
                  (an absolutely positioned field with no positioned ancestor
                  stretched the checkout to 10,389px wide). --}}
             <div class="relative h-0 w-0 overflow-hidden" aria-hidden="true">
-                <label class="absolute start-0 -top-[9999px]">Website <input type="text" wire:model="website" tabindex="-1" autocomplete="off"></label>
+                <div class="hidden">
+                    <label for="co-website">Website</label>
+                    <input id="co-website" type="text" wire:model="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+                </div>
             </div>
 
             @if($orderError)
@@ -47,7 +50,31 @@
             {{-- Address --}}
             <section class="mt-4 rounded-sm border border-wire bg-white p-5" aria-label="{{ __('store.address_detail') }}">
                 <h2 class="font-extrabold text-ink">{{ __('store.shipping_address') }}</h2>
+
+                {{-- Collect from the branch (owner report, 21 Dec 2026): the home
+                     page already promises branch pickup, so checkout offers it.
+                     Owner-switchable in the store settings. --}}
+                @if($pickupEnabled)
+                    <fieldset class="mt-4 grid gap-2 sm:grid-cols-2">
+                        <legend class="sr-only">{{ __('store.delivery_method') }}</legend>
+                        <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-wire-dark/30 px-3 font-semibold text-ink">
+                            <input type="radio" wire:model.live="delivery" value="delivery" style="accent-color:#c49a45">
+                            {{ __('store.delivery_to_address') }}
+                        </label>
+                        <label class="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-wire-dark/30 px-3 font-semibold text-ink">
+                            <input type="radio" wire:model.live="delivery" value="pickup" style="accent-color:#c49a45">
+                            {{ __('store.pickup_from_branch') }}
+                        </label>
+                    </fieldset>
+                @endif
+
                 <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                    @if($pickup)
+                        <div class="sm:col-span-2">
+                            <p class="font-extrabold text-ink">{{ $pickupAddress }}</p>
+                            <p class="mt-1 text-sm text-muted">{{ __('store.pickup_note') }}</p>
+                        </div>
+                    @else
                     <div>
                         <label for="co-gov" class="mb-1 block font-semibold text-ink">{{ __('store.governorate') }}</label>
                         <select id="co-gov" wire:model.live="governorateId" class="ui-select min-h-11 w-full rounded-lg border border-wire-dark/30 bg-surface px-3 focus:outline-none focus:ring-2 focus:ring-primary">
@@ -68,13 +95,14 @@
                         <textarea id="co-address" wire:model="address" rows="2" class="w-full rounded-lg border border-wire-dark/30 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
                         @error('address') <p class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
                     </div>
+                    @endif
                     <div class="sm:col-span-2">
                         <label for="co-notes" class="mb-1 block font-semibold text-ink">{{ __('store.notes_optional') }}</label>
                         <textarea id="co-notes" wire:model="notes" rows="2" class="w-full rounded-lg border border-wire-dark/30 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
                         @error('notes') <p class="mt-1 text-sm text-danger">{{ $message }}</p> @enderror
                     </div>
                 </div>
-                @if($selectedRate && $selectedRate->est_days_min)
+                @if(! $pickup && $selectedRate && $selectedRate->est_days_min)
                     <p class="mt-3 flex items-center gap-2 text-sm text-muted">
                         <x-icons.truck :size="18" aria-hidden="true" />
                         {{ __('store.delivery_estimate') }}: {{ $selectedRate->est_days_min }}@if($selectedRate->est_days_max)–{{ $selectedRate->est_days_max }}@endif {{ __('store.days') }}
@@ -124,9 +152,11 @@
                         <div class="flex justify-between"><dt class="text-muted">{{ __('store.coupon_code') }} <span dir="ltr" class="font-bold text-ink">{{ $coupon->code }}</span></dt><dd class="font-bold tabular-nums text-success">− {{ \App\Support\Money::format($discount) }}</dd></div>
                     @endif
                     <div class="flex justify-between">
-                        <dt class="text-muted">{{ __('store.shipping') }}</dt>
+                        <dt class="text-muted">{{ $pickup ? __('store.pickup_from_branch') : __('store.shipping') }}</dt>
                         <dd class="font-bold tabular-nums">
-                            @if($fee === null)
+                            @if($pickup)
+                                <span class="text-success">{{ __('store.free') }}</span>
+                            @elseif($fee === null)
                                 <span class="font-semibold text-muted">{{ __('store.shipping_at_checkout') }}</span>
                             @elseif($fee === '0.00')
                                 <span class="text-success">{{ __('store.free') }}</span>

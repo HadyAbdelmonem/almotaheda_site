@@ -19,7 +19,10 @@ final class PageContent
             return $html;
         }
 
-        if (! BankTransfer::hasDetails()) {
+        // The free-text note is not enough for this line: it is shown only once
+        // the owner has actually filled in the bank rows (owner decision,
+        // 21 Dec 2026).
+        if (BankTransfer::rows() === []) {
             // Drop the whole sentence, up to and including its full stop.
             return (string) preg_replace('/\s*'.preg_quote(self::PHRASE, '/').'[^<]*\./u', '', $html, 1);
         }

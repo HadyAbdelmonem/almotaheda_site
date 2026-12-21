@@ -13,11 +13,6 @@
     <script>
         (function () {
             var bind = function () {
-                // Only the fixed corner button can sit over the footer; on a
-                // phone it is part of the page flow right above it.
-                if (!window.matchMedia('(min-width: 768px)').matches) {
-                    return;
-                }
                 var float = document.querySelector('[data-wa-float]');
                 var footer = document.querySelector('footer') || document.querySelector('[data-site-footer]');
                 if (!float || !footer || !('IntersectionObserver' in window) || float.dataset.waBound === '1') {

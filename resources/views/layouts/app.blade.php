@@ -97,7 +97,16 @@
             /* relative, not static: the WhatsApp button's ring is absolutely
                positioned inside it, and with no positioned ancestor the ring
                stretched across the whole page. */
-            .ds-floatbar [data-wa-float], .ds-floatbar [data-back-to-top] { position: relative !important; }
+            .ds-floatbar [data-back-to-top] { position: relative !important; }
+            /* Owner decision, 21 Dec 2026: the WhatsApp button is the shop's
+               main sales button, so it keeps floating on a phone — on the left,
+               where an RTL product card's price is not. */
+            .ds-floatbar [data-wa-float] {
+                position: fixed !important;
+                left: .75rem;
+                right: auto !important;
+                bottom: 5rem;
+            }
         }
         @media (min-width: 768px) { .ds-floatbar { display: contents; } }
     </style>

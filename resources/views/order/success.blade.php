@@ -74,10 +74,12 @@
             </div>
         @endif
 
-        <div class="mt-5 flex flex-wrap justify-center gap-3">
-            <x-btn :href="route('orders.invoice', $order)">{{ __('store.print_receipt') }}</x-btn>
-            <x-btn :href="url('/')" variant="outline">{{ __('store.continue_shopping') }}</x-btn>
-            <x-whatsapp-button :message="__('store.whatsapp_order_followup', ['order' => $order->order_number])" :label="__('store.order_via_whatsapp')" />
+        {{-- Mobile: the three actions stack full-width and keep clear of the
+             floating WhatsApp widget, so none of them is cut off. --}}
+        <div class="mt-5 flex flex-col gap-3 pb-24 sm:flex-row sm:flex-wrap sm:justify-center sm:pb-0">
+            <x-btn :href="route('orders.invoice', $order)" class="w-full sm:w-auto">{{ __('store.print_receipt') }}</x-btn>
+            <x-btn :href="url('/')" variant="outline" class="w-full sm:w-auto">{{ __('store.continue_shopping') }}</x-btn>
+            <x-whatsapp-button :message="__('store.whatsapp_order_followup', ['order' => $order->order_number])" :label="__('store.order_via_whatsapp')" class="w-full sm:w-auto" />
         </div>
     </div>
 @endsection

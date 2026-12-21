@@ -747,6 +747,8 @@ html[data-dark] .pcard { background: #111d2b; border-color: #22344a; }
 html[data-dark] .pcard:hover { border-color: #c49a45; box-shadow: 0 18px 40px rgba(0, 0, 0, .55); }
 html[data-dark] .pcard__ph { background: #0b1420; border-color: #22344a; }
 html[data-dark] .pcard__ph [role="img"] { opacity: .32; }
+/* Price keeps the dark theme's ink, not the light theme's navy. */
+html[data-dark] .pcard__price, html[data-dark] .pcard__price .text-xl { color: #e8eef7; }
 html[data-dark] .pcard__name { color: #e8eef7; }
 html[data-dark] .pcard__brand { color: #9aa7b6; }
 html[data-dark] .pcard__meta { color: #8492a3; }

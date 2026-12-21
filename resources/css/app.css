@@ -1299,12 +1299,18 @@ html[data-dark] .pdp-enq__btn:hover { background: #d8ab52; }
    inquiry card and the order button). On a phone the floating bubble sat on
    top of the green order button, so it is not shown on this page at all. */
 body:has(.pdp-enq) [data-wa-float] { display: none !important; }
-/* The listing and search grids are card columns that reach both edges of the
-   screen, so the floating WhatsApp button sat on top of the last card's
-   add-to-cart button at phone and tablet widths (owner report, 22 Dec 2026).
-   It stays off those pages until the grid has a sidebar beside it; the header
-   and the drawer still carry WhatsApp there. */
-@media (max-width: 1023.98px) { body:has(.listing-results) [data-wa-float] { display: none !important; } }
+/* Card grids reach both edges of the screen, so the floating WhatsApp button
+   sat on top of a card's add-to-cart button at phone and tablet widths (owner
+   report, 22 Dec 2026). The button stays visible everywhere; the grid reserves
+   a strip the width of the button plus its margin instead. The strip is on the
+   physical right because the button is pinned there: in an RTL page
+   `padding-inline-end` is the left side, which is not where the button is.
+   The button is pulled to a 12px inset below the sidebar breakpoint so one
+   gutter size covers both the 44px and the 56px button. */
+@media (max-width: 1023.98px) {
+    body:has(.pcard) [data-wa-float] { right: 12px; }
+    div:has(> .pcard), ul:has(> .pcard) { padding-right: 68px; }
+}
 /* Results loading pill: a slow round trip on this host reads as a dead page
    without one. */
 .results-spinner { width: 16px; height: 16px; border-radius: 999px; border: 2px solid #e3e5e1;

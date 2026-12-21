@@ -583,7 +583,93 @@ class OrderService
             $this->releaseBridgeSale($updated);
         }
 
+        // The shopper hears about shipping and delivery. Best-effort and after
+        // the response is flushed: nothing here can fail or delay the change.
+        $this->sendStatusCustomerEmail($updated, $to);
+
         return $updated;
+    }
+
+    /**
+     * Customer email for the two statuses the shopper needs to hear about:
+     * shipped (with the courier and tracking number when they are filled in)
+     * and delivered. Sent after the response is flushed, only when the order
+     * carries a customer email, and only the first time the order reaches
+     * that status, so a status set back and forth never mails twice. Every
+     * failure is logged; the status change is already committed by then and
+     * is never affected.
+     */
+    private function sendStatusCustomerEmail(Order $order, OrderStatus $to): void
+    {
+        try {
+            if (! in_array($to, [OrderStatus::Shipped, OrderStatus::Delivered], true)) {
+                return;
+            }
+
+            if (! filled($order->email)) {
+                return;
+            }
+
+            // The history row for this change is written inside the status
+            // transaction; a second row for the same state means the order has
+            // been in that state before and the customer was already told.
+            if ($order->statusHistories()->where('to_status', $to->value)->count() > 1) {
+                $this->mailLog()->info('skipped: customer already told for this state', [
+                    'order' => $order->order_number,
+                    'status' => $to->value,
+                ]);
+
+                return;
+            }
+
+            $mailable = $to === OrderStatus::Shipped
+                ? new \App\Mail\OrderShippedCustomerMail($order)
+                : new \App\Mail\OrderDeliveredCustomerMail($order);
+
+            dispatch(function () use ($order, $mailable, $to): void {
+                try {
+                    Mail::to($order->email)->send($mailable);
+                    $this->mailLog()->info('sent', [
+                        'order' => $order->order_number,
+                        'status' => $to->value,
+                        'to' => $order->email,
+                        'subject' => $mailable->envelope()->subject,
+                    ]);
+                } catch (\Throwable $e) {
+                    $this->mailLog()->error('failed', [
+                        'order' => $order->order_number,
+                        'status' => $to->value,
+                        'to' => $order->email,
+                        'error' => $e->getMessage(),
+                    ]);
+                    Log::error('order status mail failed', [
+                        'order' => $order->order_number,
+                        'status' => $to->value,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            })->afterResponse();
+        } catch (\Throwable $e) {
+            Log::error('order status mail not scheduled', [
+                'order' => $order->order_number,
+                'status' => $to->value,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    /**
+     * Dedicated record of the customer order mail (logs/order-mail.log), so
+     * the shop can answer "was the customer told?" without a shell. The
+     * application log only keeps warnings and above.
+     */
+    private function mailLog(): \Psr\Log\LoggerInterface
+    {
+        return Log::build([
+            'driver' => 'single',
+            'path' => storage_path('logs/order-mail.log'),
+            'level' => 'debug',
+        ]);
     }
 
     /**

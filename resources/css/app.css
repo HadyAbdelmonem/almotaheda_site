@@ -637,7 +637,7 @@ html[data-dark] .shadow-sm,
 html[data-dark] .shadow-md { box-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
 html[data-dark] input,
 html[data-dark] textarea,
-html[data-dark] select { background-color: #17273a; color: #e8eef7; border-color: #25384d; }
+html[data-dark] select { background-color: #17273a; color: #e8eef7; border-color: #2e4763; }
 html[data-dark] .topbar { background-color: #0a1a31; }
 html[data-dark] footer,
 html[data-dark] .bg-canvas { background-color: #0b1420; }
@@ -655,6 +655,9 @@ html[data-dark] .ds .ds-card { background: #111d2b; border-color: #25384d; }
 html[data-dark] .bg-ink { background-color: #1e3e70; }
 html[data-dark] .bg-ink.text-white,
 html[data-dark] .bg-ink .text-white { color: #ffffff; }
+/* Headings on a navy plate: .ds forces --color-ink on h1-h3, which would paint
+   navy on navy. The plate is navy in both themes, so the lettering is white. */
+.bg-ink h1, .bg-ink h2, .bg-ink h3, .bg-ink h4 { color: #ffffff; }
 /* Component classes that paint a literal white/light plate. */
 html[data-dark] .stat-card,
 html[data-dark] .cat-tile,
@@ -1420,7 +1423,7 @@ html[data-dark] .ds-panel { background: #111d2b; border-color: #25384d; }
 html[data-dark] .ds-panel__title { color: #e8eef7; }
 html[data-dark] .ds-panel--dark { background: #0b1420; border-color: #25384d; }
 html[data-dark] .ds-label { color: #e8eef7; }
-html[data-dark] .ds-input { background: #0b1420; border-color: #22344a; color: #e8eef7; }
+html[data-dark] .ds-input { background: #0b1420; border-color: #2e4763; color: #e8eef7; }
 html[data-dark] .ds-input::placeholder { color: #7d8ea3; }
 html[data-dark] .ds-hint { color: #a9b8c9; }
 html[data-dark] .ds-state__ico { background: #16273a; color: #e2b95f; }

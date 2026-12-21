@@ -180,7 +180,7 @@
 
             {{-- M60: confirm button with bolt-loader state. --}}
             <button type="submit" wire:loading.attr="disabled" wire:target="submit"
-                    class="x-btn btn-sheen relative mt-6 w-full disabled:opacity-60">
+                    class="x-btn btn-sheen relative mt-6 w-full bg-primary text-ink hover:bg-primary-600 disabled:opacity-60">
                 <span wire:loading.remove wire:target="submit">{{ __('store.confirm_order') }}</span>
                 <span wire:loading wire:target="submit" class="inline-flex items-center gap-2">
                     <x-electric.bolt-loader :size="18" /> {{ __('store.confirming_order') }}

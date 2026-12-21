@@ -341,6 +341,8 @@ class CatalogImport extends Page
     /** Validate both uploads and show the plan. Writes nothing to the catalog. */
     public function previewCombined(CombinedCatalogImportService $combined): void
     {
+        $this->pruneOldArchives();
+
         $this->validate([
             'combinedSheet' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:20480'],
             'combinedZip' => ['required', 'file', 'mimes:zip', 'max:20480'],
@@ -534,11 +536,62 @@ class CatalogImport extends Page
         $this->combinedImagesDone += count($slice);
 
         if ($this->combinedImagesDone >= count($plan)) {
+            // Nothing reads the archive any more: deleting it here keeps a
+            // 20 MB upload per import from piling up on the shared host. The
+            // report rows stay in the cache so the CSV is still downloadable
+            // (audit, 21 Dec 2026).
+            $this->forgetCombinedArchive($state);
+
             Notification::make()
                 ->title('اكتمل ربط الصور')
                 ->body("رُبطت {$this->combinedImagesAttached} · موجودة مسبقاً {$this->combinedImagesSkipped} · غير مطابقة ".count($this->combinedImagesUnmatched))
                 ->success()
                 ->send();
+        }
+    }
+
+    /**
+     * Delete the uploaded ZIP and its temp folder once the images are attached.
+     *
+     * @param  array<string, mixed>  $state
+     */
+    private function forgetCombinedArchive(array $state): void
+    {
+        $zip = (string) ($state['zip'] ?? '');
+        if ($zip !== '' && is_file($zip)) {
+            @unlink($zip);
+        }
+
+        if ($this->combinedToken === null) {
+            return;
+        }
+
+        $tempDir = storage_path('app/imports/'.$this->combinedToken.'/tmp');
+        if (is_dir($tempDir)) {
+            @rmdir($tempDir);
+        }
+    }
+
+    /**
+     * Drop combined-import folders older than a day. An import that was
+     * previewed and then abandoned used to leave its archive on the disk
+     * forever; only this flow's own token folders are ever touched.
+     */
+    private function pruneOldArchives(): void
+    {
+        $cutoff = now()->subDay()->getTimestamp();
+
+        foreach (Storage::directories('imports') as $directory) {
+            if (preg_match('#^imports/(combined|catalog|prices)-\d{14}-\d{4}$#', $directory) !== 1) {
+                continue;
+            }
+
+            $modified = @filemtime(Storage::path($directory));
+            if ($modified === false || $modified > $cutoff) {
+                continue;
+            }
+
+            Storage::deleteDirectory($directory);
         }
     }
 

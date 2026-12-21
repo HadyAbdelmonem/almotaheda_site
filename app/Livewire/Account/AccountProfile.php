@@ -19,6 +19,9 @@ class AccountProfile extends Component
 
     public string $email = '';
 
+    /** Only read when the email address is being changed (see save()). */
+    public string $emailPassword = '';
+
     public string $currentPassword = '';
 
     public string $newPassword = '';
@@ -41,6 +44,31 @@ class AccountProfile extends Component
             throw ValidationException::withMessages(['phone' => __('store.invalid_phone')]);
         }
 
+        // The phone and the email are the only two ways in. Clearing both left
+        // an account nobody could ever sign into again, and the page looked
+        // saved afterwards (audit, 21 Dec 2026).
+        if ($phone === null && trim($this->email) === '') {
+            throw ValidationException::withMessages(['phone' => __('store.identifier_required')]);
+        }
+
+        // The email is where a password reset link goes, so changing it is a
+        // takeover path for anyone holding a borrowed session: it asks for the
+        // current password. The phone stays as it was (owner decision, 21 Dec
+        // 2026).
+        $email = trim($this->email) !== '' ? strtolower(trim($this->email)) : null;
+        $emailChanged = $email !== ($user->email !== null ? strtolower((string) $user->email) : null);
+
+        if ($emailChanged) {
+            if (trim($this->emailPassword) === '') {
+                throw ValidationException::withMessages(['emailPassword' => __('store.current_password_for_email')]);
+            }
+            if (! Hash::check($this->emailPassword, $user->password)) {
+                throw ValidationException::withMessages(['emailPassword' => __('store.wrong_current_password')]);
+            }
+        }
+
+        $this->email = $email ?? '';
+
         $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
@@ -52,8 +80,9 @@ class AccountProfile extends Component
         $user->update([
             'name' => $this->name,
             'phone' => $phone,
-            'email' => $this->email !== '' ? strtolower($this->email) : null,
+            'email' => $email,
         ]);
+        $this->reset('emailPassword');
         $this->dispatch('toast', message: __('store.saved_successfully'), type: 'success');
     }
 

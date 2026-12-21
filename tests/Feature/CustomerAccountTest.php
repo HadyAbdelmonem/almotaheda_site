@@ -5,6 +5,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\ReviewStatus;
 use App\Filament\Resources\Reviews\Pages\ListReviews;
 use App\Livewire\Account\AccountAddresses;
+use App\Livewire\Account\AccountProfile;
 use App\Livewire\Account\AccountOrders;
 use App\Livewire\Auth\LoginPage;
 use App\Livewire\Auth\RegisterPage;
@@ -279,4 +280,63 @@ test('admin can moderate reviews in Filament (approve action)', function () {
     Livewire::test(ListReviews::class)
         ->callTableAction('approve', $review);
     expect($review->fresh()->status)->toBe(ReviewStatus::Approved);
+});
+
+test('profile keeps one login identifier and asks for the password before changing the email', function () {
+    $user = p7User(['phone' => '01001234567', 'email' => 'buyer@example.com']);
+    $this->actingAs($user);
+
+    // Clearing both would leave an account nobody could sign into again.
+    Livewire::test(AccountProfile::class)
+        ->set('phone', '')
+        ->set('email', '')
+        ->call('save')
+        ->assertHasErrors('phone');
+    expect($user->fresh()->phone)->toBe('01001234567')
+        ->and($user->fresh()->email)->toBe('buyer@example.com');
+
+    // The email is where a reset link goes, so a change asks for the password.
+    Livewire::test(AccountProfile::class)
+        ->set('email', 'new@example.com')
+        ->call('save')
+        ->assertHasErrors('emailPassword');
+    expect($user->fresh()->email)->toBe('buyer@example.com');
+
+    Livewire::test(AccountProfile::class)
+        ->set('email', 'new@example.com')
+        ->set('emailPassword', 'not-the-password')
+        ->call('save')
+        ->assertHasErrors('emailPassword');
+    expect($user->fresh()->email)->toBe('buyer@example.com');
+
+    Livewire::test(AccountProfile::class)
+        ->set('email', ' New@Example.com ')
+        ->set('emailPassword', 'secret-password')
+        ->call('save')
+        ->assertHasNoErrors();
+    expect($user->fresh()->email)->toBe('new@example.com');
+
+    // Dropping the phone while the email stays is still allowed, no password.
+    Livewire::test(AccountProfile::class)
+        ->set('phone', '')
+        ->call('save')
+        ->assertHasNoErrors();
+    expect($user->fresh()->phone)->toBeNull();
+});
+
+test('order totals keep their piastres on the tracking and account pages', function () {
+    $user = p7User();
+    $product = Product::factory()->create(['price' => '1249.50', 'stock_quantity' => 5, 'track_stock' => true]);
+    $order = p7OrderFor($user, OrderStatus::New, $product); // 1,249.50 + 50 shipping
+
+    $this->actingAs($user);
+    $this->get(route('account.orders.show', $order->order_number))
+        ->assertOk()
+        ->assertSee('1,299.5 ج.م');
+
+    Livewire::test(TrackOrderPage::class)
+        ->set('orderNumber', $order->order_number)
+        ->set('phone', '01001234567')
+        ->call('track')
+        ->assertSee('1,299.5 ج.م');
 });

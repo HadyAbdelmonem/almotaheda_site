@@ -26,10 +26,15 @@ class ReceiptController extends Controller
 {
     public function upload(Request $request, string $orderNumber): RedirectResponse
     {
-        $order = Order::query()->where('order_number', $orderNumber)->firstOrFail();
+        // One answer for everything the caller may not act on: an order number
+        // that does not exist, somebody else's order, and a wrong phone all
+        // answer 403. Answering 404/422/403 told an anonymous visitor which
+        // order numbers exist and how each one was paid (audit, 21 Dec 2026).
+        $order = Order::query()->where('order_number', $orderNumber)->first();
+
+        abort_if($order === null || ! $this->canAccess($request, $order), 403);
 
         abort_unless($order->payment_method === PaymentMethod::BankTransfer, 422);
-        abort_unless($this->canAccess($request, $order), 403);
 
         $request->validate([
             'receipt' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],

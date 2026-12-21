@@ -135,8 +135,11 @@ Route::get('/payments/paymob/pay/{orderNumber}', [\App\Http\Controllers\PaymobCo
 Route::get('/payments/paymob/return/{orderNumber}', [\App\Http\Controllers\PaymobController::class, 'returnPage'])->name('payments.paymob.return');
 
 // Bank-transfer receipts: private upload (owner / tracked guest) and
-// admin-only viewing through an authorized route (Phase 10).
-Route::post('/orders/{orderNumber}/receipt', [\App\Http\Controllers\ReceiptController::class, 'upload'])->name('orders.receipt.upload');
+// admin-only viewing through an authorized route (Phase 10). The upload is
+// throttled per IP: the order number plus a phone number is the only proof a
+// guest has, so unlimited attempts would turn the form into a lookup oracle
+// (audit, 21 Dec 2026).
+Route::post('/orders/{orderNumber}/receipt', [\App\Http\Controllers\ReceiptController::class, 'upload'])->middleware('throttle:5,1')->name('orders.receipt.upload');
 Route::get('/admin/orders/{order}/receipt', [\App\Http\Controllers\ReceiptController::class, 'show'])->middleware('auth')->name('orders.receipt.show');
 
 // Customer account (auth + ownership enforced inside components).

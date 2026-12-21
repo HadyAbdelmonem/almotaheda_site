@@ -52,14 +52,14 @@
                             <tr>
                                 <td>{{ $item->name }}</td>
                                 <td class="text-muted">{{ rtrim(rtrim(number_format((float) $item->quantity, 3, '.', ''), '0'), '.') }} {{ $item->unit_label_ar }}</td>
-                                <td class="tabular-nums">{{ number_format((float) $item->line_total) }} ج.م</td>
+                                <td class="tabular-nums">{{ \App\Support\Money::format((string) $item->line_total) }}</td>
                             </tr>
                         @endforeach
                         </tbody>
                     </table>
                 </div>
 
-                <p class="mt-4 border-t border-wire pt-3 text-[15px] font-extrabold text-ink">{{ __('store.total') }}: {{ number_format((float) $found->total) }} ج.م</p>
+                <p class="mt-4 border-t border-wire pt-3 text-[15px] font-extrabold text-ink">{{ __('store.total') }}: {{ \App\Support\Money::format((string) $found->total) }}</p>
 
                 {{-- Bank-transfer receipt upload (Phase 10): the phone
                      already matched this order, which is the guest's

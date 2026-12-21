@@ -345,3 +345,38 @@ test('bank receipt is viewable by admins only through the authorized route', fun
     $customer = User::factory()->create(['is_admin' => false]);
     $this->actingAs($customer)->get(route('orders.receipt.show', $order))->assertForbidden();
 });
+
+test('receipt upload answers one uniform 403 so order numbers and payment methods stay private', function () {
+    Storage::fake('local');
+    $cod = paymobOrderFor(paymobProduct(), PaymentMethod::Cod);
+    $bank = paymobOrderFor(paymobProduct(), PaymentMethod::BankTransfer);
+    $file = UploadedFile::fake()->image('receipt.jpg');
+
+    // Wrong phone on a COD order, wrong phone on a bank-transfer order, and an
+    // order number that does not exist all answer 403. The old order of checks
+    // answered 422 / 403 / 404, which told an anonymous visitor which order
+    // numbers exist and how each one was paid (audit, 21 Dec 2026).
+    $this->post(route('orders.receipt.upload', $cod->order_number), ['phone' => '01009998877', 'receipt' => $file])
+        ->assertForbidden();
+    $this->post(route('orders.receipt.upload', $bank->order_number), ['phone' => '01009998877', 'receipt' => $file])
+        ->assertForbidden();
+    $this->post(route('orders.receipt.upload', 'ORD-1999-00001'), ['phone' => '01001234567', 'receipt' => $file])
+        ->assertForbidden();
+
+    expect($cod->fresh()->payment_proof)->toBeNull()
+        ->and($bank->fresh()->payment_proof)->toBeNull();
+});
+
+test('receipt upload is throttled to five attempts a minute per ip', function () {
+    Storage::fake('local');
+    $order = paymobOrderFor(paymobProduct(), PaymentMethod::BankTransfer);
+    $file = UploadedFile::fake()->image('receipt.jpg');
+
+    for ($attempt = 1; $attempt <= 5; $attempt++) {
+        $this->post(route('orders.receipt.upload', $order->order_number), ['phone' => '01009998877', 'receipt' => $file])
+            ->assertForbidden();
+    }
+
+    $this->post(route('orders.receipt.upload', $order->order_number), ['phone' => '01009998877', 'receipt' => $file])
+        ->assertStatus(429);
+});

@@ -21,6 +21,12 @@
             <input id="email" type="email" wire:model="email" dir="ltr" class="min-h-[46px] w-full rounded-[16px] border border-wire bg-white px-3 text-[15px] text-ink outline-none focus:border-[#c49a45]">
             @error('email') <p class="ds-error">{{ $message }}</p> @enderror
         </div>
+        <div>
+            <label for="email_password" class="mb-2 block text-xs font-bold tracking-wide text-muted">{{ __('store.current_password') }}</label>
+            <input id="email_password" type="password" wire:model="emailPassword" autocomplete="current-password" class="min-h-[46px] w-full rounded-[16px] border border-wire bg-white px-3 text-[15px] text-ink outline-none focus:border-[#c49a45]">
+            <p class="mt-1 text-xs text-muted">مطلوبة بس لما تغيّر البريد الإلكتروني.</p>
+            @error('emailPassword') <p class="ds-error">{{ $message }}</p> @enderror
+        </div>
         <button type="submit" class="ds-btn ds-btn--gold w-fit">{{ __('store.save') }}</button>
     </form>
 

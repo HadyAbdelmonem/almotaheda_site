@@ -21,8 +21,10 @@ and their MySQL setup guide (forum.infinityfree.com/t/how-to-setup-a-new-mysql-d
 - `laravel/tinker` removed (useless without a shell, and it pushed the
   autoloader over the limit);
 - `public/build/` compiled assets (`npm run build` already run);
-- `public/install.php` — a one-time installer that runs the migrations, the
-  production seeders and creates the admin user through the browser;
+- `deploy/infinityfree/install.php` — a one-time installer that runs the
+  migrations, the production seeders and creates the admin user through the
+  browser. It is **not** copied into `public/`: upload it there by hand for the
+  setup window and delete it right after (step 6);
 - `.htaccess` for `htdocs/` (rewrites into `public/` and maps `/storage/`);
 - `.env.example` with the production settings for this host.
 
@@ -72,7 +74,7 @@ Then set:
 
 | Key | Value |
 | --- | --- |
-| `APP_KEY` | a fresh key (already generated in the artifact as `.env.ready`) |
+| `APP_KEY` | the key `prepare.sh` prints at the end (it is not written to any file) |
 | `APP_URL` | `https://YOUR-SUBDOMAIN.infinityfreeapp.com` |
 | `DB_HOST` | the MySQL Host Name from step 3 |
 | `DB_DATABASE` | the MySQL DB Name |
@@ -110,6 +112,9 @@ Notes:
 
 ## 6. Install through the browser (no SSH needed)
 
+Upload `deploy/infinityfree/install.php` to `public/` **for this step only**.
+It is not part of the normal upload tree any more.
+
 Open, in this order:
 
 1. `https://YOUR-SITE/install.php?key=YOUR-INSTALL-KEY`
@@ -122,7 +127,7 @@ Open, in this order:
    a generated password **once**. Log in at `/admin` and change it immediately.
 5. `...&action=cache` → caches config, routes and views.
 6. **Delete `public/install.php`** from the server and remove `INSTALL_KEY`
-   from `.env`.
+   from `.env`. Check `https://YOUR-SITE/install.php` answers 404 afterwards.
 
 Products are added from `/admin` → الكتالوج → المنتجات. Images uploaded there
 go to `storage/app/public` and are served through the `/storage/` rewrite rule,

@@ -46,17 +46,17 @@
                     <tr class="border-b border-wire">
                         <td class="py-3 pe-3 text-ink">{{ $item->name }}@if($item->variant_name) — {{ $item->variant_name }}@endif</td>
                         <td class="py-3 pe-3 text-muted">{{ rtrim(rtrim(number_format((float) $item->quantity, 3, '.', ''), '0'), '.') }} {{ $item->unit_label_ar }}</td>
-                        <td class="py-3 text-ink">{{ number_format((float) $item->line_total) }} ج.م</td>
+                        <td class="py-3 text-ink">{{ \App\Support\Money::format((string) $item->line_total) }}</td>
                     </tr>
                 @endforeach
                 </tbody>
             </table>
 
             <dl class="mt-4 grid gap-1 text-sm text-muted">
-                <div>{{ __('store.subtotal') }}: {{ number_format((float) $detail->subtotal) }} ج.م</div>
-                @if((float) $detail->discount_total > 0)<div>الخصم: −{{ number_format((float) $detail->discount_total) }} ج.م</div>@endif
-                <div>{{ __('store.shipping') }}: {{ (float) $detail->shipping_fee > 0 ? number_format((float) $detail->shipping_fee).' ج.م' : __('store.free') }}</div>
-                <div class="mt-1 border-t border-wire pt-2 text-[15px] font-extrabold text-ink">{{ __('store.total') }}: {{ number_format((float) $detail->total) }} ج.م</div>
+                <div>{{ __('store.subtotal') }}: {{ \App\Support\Money::format((string) $detail->subtotal) }}</div>
+                @if((float) $detail->discount_total > 0)<div>الخصم: −{{ \App\Support\Money::format((string) $detail->discount_total) }}</div>@endif
+                <div>{{ __('store.shipping') }}: {{ (float) $detail->shipping_fee > 0 ? \App\Support\Money::format((string) $detail->shipping_fee) : __('store.free') }}</div>
+                <div class="mt-1 border-t border-wire pt-2 text-[15px] font-extrabold text-ink">{{ __('store.total') }}: {{ \App\Support\Money::format((string) $detail->total) }}</div>
                 <div class="mt-2">{{ $detail->governorate }}، {{ $detail->city }}، {{ $detail->address }}</div>
                 @if($detail->tracking_number)<div>رقم التتبع: <span dir="ltr">{{ $detail->tracking_number }}</span>@if($detail->shipping_company) ({{ $detail->shipping_company }})@endif</div>@endif
             </dl>
@@ -109,7 +109,7 @@
                         <span class="font-extrabold text-ink" dir="ltr">{{ $order->order_number }}</span>
                         <span class="text-[13px] text-muted" dir="ltr">{{ $order->created_at->format('Y-m-d') }}</span>
                         <span class="inline-flex min-h-[30px] w-fit items-center border border-wire px-3 text-xs font-bold text-ink">{{ $order->status->label() }}</span>
-                        <span class="font-extrabold text-ink md:text-end">{{ number_format((float) $order->total) }} ج.م</span>
+                        <span class="font-extrabold text-ink md:text-end">{{ \App\Support\Money::format((string) $order->total) }}</span>
                     </a>
                 @endforeach
             </div>

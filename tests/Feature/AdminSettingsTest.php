@@ -163,3 +163,21 @@ test('customers resource is read-only and lists only non-admin users', function 
         ->assertCanSeeTableRecords([$customer])
         ->assertCanNotSeeTableRecords([$admin]);
 });
+
+test('a duplicate coupon code is a form error, not a raw sql error', function () {
+    $this->actingAs(p8Admin());
+    Coupon::create(['code' => 'EID20', 'type' => CouponType::Percent->value, 'value' => 20, 'min_order' => 0, 'is_active' => true]);
+
+    Livewire::test(CreateCoupon::class)
+        ->fillForm([
+            'code' => 'eid20',
+            'type' => CouponType::Percent->value,
+            'value' => 15,
+            'min_order' => 0,
+            'is_active' => true,
+        ])
+        ->call('create')
+        ->assertHasErrors();
+
+    expect(Coupon::count())->toBe(1);
+});

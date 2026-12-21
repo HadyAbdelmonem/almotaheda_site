@@ -213,3 +213,17 @@ test('gallery shows edge navigation arrows and padded image only with multiple i
         ->assertDontSee('data-gallery-prev', false)
         ->assertDontSee('data-gallery-next', false);
 });
+
+test('product description is sanitized: no event handlers or javascript urls survive', function () {
+    $product = makePageProduct([
+        'description' => '<p onclick="alert(1)">نص <strong>عريض</strong></p>'
+            .'<a href="javascript:alert(2)">اضغط</a><script>alert(3)</script>',
+    ]);
+
+    $html = $this->get('/products/'.$product->slug)->assertOk()->getContent();
+
+    expect($html)->toContain('<strong>عريض</strong>')
+        ->and($html)->not->toContain('onclick="alert(1)"')
+        ->and($html)->not->toContain('javascript:alert(2)')
+        ->and($html)->not->toContain('alert(3)');
+});

@@ -21,7 +21,7 @@ use Illuminate\Support\Str;
  *    are never touched;
  *  - the bridge never changes visibility: a new product arrives hidden and
  *    only the shop owner publishes it from the admin; nothing is ever
- *    deleted here either;
+ *    deleted here either, and a product the owner deleted stays deleted;
  *  - only products created in DukkanOS after the bridge went live are
  *    created here, so switching the push on does not dump the whole shop
  *    catalog onto the site.
@@ -88,7 +88,13 @@ final class BridgeCatalogService
                     $created++;
                 } else {
                     if ($product->trashed()) {
-                        $product->restore();
+                        // The owner deleted this product here on purpose, and
+                        // the bridge brings the row back on every pull: silently
+                        // restoring it undid that decision. Leave it in the
+                        // trash and report why (audit, 21 Dec 2026).
+                        $skipped[] = ['sku' => $sku, 'reason' => 'trashed_by_admin'];
+
+                        continue;
                     }
                     // A product the shop already carries keeps its brand: a
                     // rename in the admin must never be undone by the next

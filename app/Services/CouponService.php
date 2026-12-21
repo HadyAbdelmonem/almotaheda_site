@@ -25,6 +25,19 @@ class CouponService
     }
 
     /**
+     * Is this code already on another coupon? The column is unique, so without
+     * asking first a duplicate ended the admin form in a raw SQL error page
+     * (audit, 21 Dec 2026).
+     */
+    public function codeTaken(string $code, ?int $ignoreId = null): bool
+    {
+        return Coupon::query()
+            ->where('code', $this->normalizeCode($code))
+            ->when($ignoreId !== null, fn ($query) => $query->whereKeyNot($ignoreId))
+            ->exists();
+    }
+
+    /**
      * Validate a coupon against a subtotal.
      * Returns null when valid, otherwise an internal error key.
      */

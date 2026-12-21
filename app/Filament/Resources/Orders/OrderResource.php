@@ -297,7 +297,7 @@ class OrderResource extends Resource
             ->label('واتساب')
             ->icon(Heroicon::OutlinedChatBubbleLeftRight)
             ->url(fn (Order $record) => 'https://wa.me/'.Phone::toWhatsApp($record->phone).'?text='.urlencode(
-                'أهلًا '.$record->customer_name.'، بنأكد معاك طلبك رقم '.$record->order_number.' بقيمة '.number_format((float) $record->total).' ج.م. هنجهزه ونبلغك بموعد الشحن.'
+                'أهلًا '.$record->customer_name.'، بنأكد معاك طلبك رقم '.$record->order_number.' بقيمة '.\App\Support\Money::format((string) $record->total).'. هنجهزه ونبلغك بموعد الشحن.'
                 ."\n".'فاتورتك: '.\App\Http\Controllers\InvoiceController::sharedUrl($record)
             ))
             ->openUrlInNewTab();

@@ -29,6 +29,12 @@ class CombinedCatalogImportService
 
     public const MAX_IMAGES_PER_REQUEST = 20;
 
+    /** Largest single image accepted from an archive (8 MB uncompressed). */
+    public const MAX_SINGLE_IMAGE_BYTES = 8 * 1024 * 1024;
+
+    /** Largest total uncompressed size accepted from one archive (100 MB). */
+    public const MAX_TOTAL_UNCOMPRESSED_BYTES = 100 * 1024 * 1024;
+
     private const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 
     public function __construct(private readonly ProductImportService $rows) {}
@@ -53,16 +59,40 @@ class CombinedCatalogImportService
             throw new \RuntimeException('ملف الصور ليس ZIP صالحاً.');
         }
         $entries = [];
+        $total = 0;
+        $error = null;
         for ($i = 0; $i < $zip->numFiles; $i++) {
             $name = (string) $zip->getNameIndex($i);
             if ($name === '' || str_ends_with($name, '/')) {
                 continue;
             }
-            if ($this->isImageEntry($name)) {
-                $entries[] = $name;
+            if (! $this->isImageEntry($name)) {
+                continue;
             }
+
+            // The size read here is the UNCOMPRESSED size: a small archive can
+            // expand into gigabytes, and reading one entry at a time into memory
+            // is how that took the whole request down (audit, 21 Dec 2026).
+            $size = (int) ($zip->statIndex($i)['size'] ?? 0);
+            if ($size > self::MAX_SINGLE_IMAGE_BYTES) {
+                $error = 'الصورة «'.basename($name).'» أكبر من الحد المسموح (8 ميجا). صغّرها وارفع الملف تاني.';
+
+                break;
+            }
+            $total += $size;
+            if ($total > self::MAX_TOTAL_UNCOMPRESSED_BYTES) {
+                $error = 'حجم الصور بعد فك الضغط أكبر من الحد المسموح (100 ميجا). قسّم الصور على أكتر من ملف.';
+
+                break;
+            }
+
+            $entries[] = $name;
         }
         $zip->close();
+
+        if ($error !== null) {
+            throw new \RuntimeException($error);
+        }
         natcasesort($entries);
 
         return array_values($entries);
@@ -256,19 +286,43 @@ class CombinedCatalogImportService
      */
     public function extractEntry(string $zipPath, string $entry, string $directory): ?string
     {
+        // A name ending in .jpg proves nothing: the bytes have to be an image
+        // before anything is written to the disk (audit, 21 Dec 2026).
+        if (! $this->isImageEntry($entry)) {
+            return null;
+        }
+
         $zip = new ZipArchive;
         if ($zip->open($zipPath) !== true) {
             return null;
         }
-        $contents = $zip->getFromName($entry);
-        $zip->close();
-        if ($contents === false) {
+
+        $stat = $zip->statName($entry);
+        $size = (int) ($stat['size'] ?? 0);
+        if ($size <= 0 || $size > self::MAX_SINGLE_IMAGE_BYTES) {
+            $zip->close();
+
             return null;
         }
+
+        $contents = $zip->getFromName($entry);
+        $zip->close();
+
+        if ($contents === false || $contents === '' || strlen($contents) > self::MAX_SINGLE_IMAGE_BYTES) {
+            return null;
+        }
+
+        $info = @getimagesizefromstring($contents);
+        if ($info === false || ! in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP, IMAGETYPE_GIF], true)) {
+            return null;
+        }
+
         if (! is_dir($directory)) {
             @mkdir($directory, 0775, true);
         }
-        $extension = strtolower(pathinfo($entry, PATHINFO_EXTENSION)) ?: 'jpg';
+
+        // The extension comes from the detected type, never from the entry name.
+        $extension = image_type_to_extension($info[2], false) ?: 'jpg';
         $target = rtrim($directory, '/').'/'.substr(hash('sha256', $entry.microtime(true)), 0, 16).'.'.$extension;
         if (@file_put_contents($target, $contents) === false) {
             return null;

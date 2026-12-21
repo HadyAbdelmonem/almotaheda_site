@@ -273,10 +273,13 @@
 
     {{-- 12. Description + why-us --}}
     @php
-        // Descriptions come from the admin rich-text editor as HTML. Keep a
-        // small formatting allow-list, drop everything else, and treat an
-        // empty <p></p> (editor default) as no description at all.
-        $safeDescription = trim(strip_tags((string) $product->description, '<p><br><strong><b><em><i><u><ul><ol><li><h2><h3><h4><blockquote>'));
+        // Descriptions come from the admin rich-text editor as HTML. They go
+        // through the same allow-list sanitizer the policy pages use: it keeps
+        // the formatting tags and strips scripts, event handlers and unsafe
+        // URLs. Plain strip_tags() used to keep onclick="..." and style="..."
+        // on every tag it allowed (audit, 21 Dec 2026). An empty <p></p> (the
+        // editor default) still counts as no description at all.
+        $safeDescription = trim(\App\Support\HtmlSanitizer::clean((string) $product->description));
         $safeDescription = trim(preg_replace('#<p>(\s|&nbsp;|<br\s*/?>)*</p>#u', '', $safeDescription));
     @endphp
     @if($safeDescription !== '')

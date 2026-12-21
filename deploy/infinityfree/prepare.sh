@@ -60,15 +60,22 @@ find storage/logs -type f ! -name '.gitignore' -delete 2>/dev/null || true
 rm -f database/database.sqlite
 
 echo "==> adding host-specific files"
-cp deploy/infinityfree/install.php public/install.php
+# install.php is deliberately NOT copied into public/ any more. It used to be
+# re-created on every deploy, so the live site carried a one-time installer
+# (table wipe, admin creation) long after setup was finished. Upload
+# deploy/infinityfree/install.php to public/ by hand for the setup window and
+# delete it right after (DEPLOY.md, step 6).
 cp deploy/infinityfree/htdocs.htaccess "$OUT/.htaccess"
 cp deploy/infinityfree/env.infinityfree "$OUT/.env.example"
 
-echo "==> generating a production APP_KEY into .env.ready"
+echo "==> generating a production APP_KEY"
 APP_KEY_VALUE=$("$PHP_BIN" artisan key:generate --show)
-sed "s|^APP_KEY=.*|APP_KEY=${APP_KEY_VALUE}|" deploy/infinityfree/env.infinityfree > "$OUT/.env.ready"
-echo "    .env.ready holds the key; fill in DB_* and INSTALL_KEY, then rename it to .env"
+# Printed, never written into the upload tree: a key file sitting next to
+# public/ is one FTP slip away from being uploaded (audit, 21 Dec 2026).
 
+echo
+echo "==> APP_KEY (paste this into .env on the server; it is not written to any file):"
+echo "    APP_KEY=${APP_KEY_VALUE}"
 echo
 echo "==> result"
 du -sh "$OUT"

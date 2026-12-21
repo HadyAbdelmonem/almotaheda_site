@@ -8,6 +8,7 @@ import './motion/fly-to-cart.js';
 import './motion/sticky-bar.js';
 import './motion/header.js';
 import './motion/header-height.js';
+import './motion/marquee-speed.js';
 import './motion/switch.js';
 import './motion/back-to-top.js';
 import './motion/theme.js';

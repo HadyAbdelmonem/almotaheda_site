@@ -252,7 +252,7 @@
                                             <img src="{{ $logoUrl }}" alt="{{ $half === 0 ? $brand->name : '' }}"
                                                  class="ds-brand__img" loading="lazy" decoding="async">
                                         @else
-                                            <span class="text-[15px] font-extrabold tracking-wide text-ink">{{ $brand->name }}</span>
+                                            <span class="ds-brand__word">{{ $brand->name }}</span>
                                         @endif
                                     </a>
                                 @endforeach

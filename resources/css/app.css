@@ -1570,4 +1570,9 @@ div:has(> #co-notes) { padding-right: 40px; }
    against the results column instead. */
 @media (max-width: 1023.98px) {
     .ds-filtwrap { display: contents; }
+    /* With the wrapper gone the panel sat at the bar's flow position, which is
+       above the screen once the page is scrolled: tapping the button looked
+       dead. It now pins right under the pinned bar, at the bar's measured
+       height (67px: 6px padding, the 54px button, the border). */
+    .ds-filtpane { position: sticky; top: calc(var(--hdr-h, 64px) + 67px); z-index: 29; }
 }

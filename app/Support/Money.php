@@ -83,8 +83,11 @@ final class Money
 
     /**
      * Format for display (spec §8.2): Western digits, thousands separator,
-     * no decimals when whole, otherwise 2 decimals, suffixed with ج.م.
-     * Example: "1,250 ج.م" / "1,250.50 ج.م".
+     * no decimals when whole, otherwise exactly 2 decimals, suffixed with ج.م.
+     * Example: "1,250 ج.م" / "74.50 ج.م" / "0.50 ج.م".
+     *
+     * A fraction always prints both decimals: "74.5 ج.م" reads like a number,
+     * not like money (owner decision, 22 Dec 2026).
      */
     public static function format(string|int $value, bool $alwaysDecimals = false): string
     {
@@ -93,7 +96,7 @@ final class Money
         $abs = $negative ? substr($v, 1) : $v;
         [$int, $frac] = array_pad(explode('.', $abs), 2, '00');
         $grouped = strrev(implode(',', str_split(strrev($int), 3)));
-        $out = ($frac === '00' && ! $alwaysDecimals) ? $grouped : $grouped.'.'.($alwaysDecimals ? $frac : rtrim($frac, '0'));
+        $out = ($frac === '00' && ! $alwaysDecimals) ? $grouped : $grouped.'.'.$frac;
 
         return ($negative ? '-' : '').$out.' ج.م';
     }

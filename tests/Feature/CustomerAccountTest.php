@@ -332,13 +332,13 @@ test('order totals keep their piastres on the tracking and account pages', funct
     $this->actingAs($user);
     $this->get(route('account.orders.show', $order->order_number))
         ->assertOk()
-        ->assertSee('1,299.5 ج.م');
+        ->assertSee('1,299.50 ج.م');
 
     Livewire::test(TrackOrderPage::class)
         ->set('orderNumber', $order->order_number)
         ->set('phone', '01001234567')
         ->call('track')
-        ->assertSee('1,299.5 ج.م');
+        ->assertSee('1,299.50 ج.م');
 });
 
 test('changing the password rotates the remember-me token', function () {

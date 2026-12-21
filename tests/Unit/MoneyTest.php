@@ -29,9 +29,11 @@ it('calculates percentages and discounts', function () {
 
 it('formats amounts in the Egyptian display format', function () {
     expect(Money::format('1250'))->toBe('1,250 ج.م')
-        ->and(Money::format('1250.5'))->toBe('1,250.5 ج.م')
+        ->and(Money::format('1250.5'))->toBe('1,250.50 ج.م')
+        ->and(Money::format('0.5'))->toBe('0.50 ج.م')
         ->and(Money::format('99.99'))->toBe('99.99 ج.م')
-        ->and(Money::format('1000000'))->toBe('1,000,000 ج.م');
+        ->and(Money::format('1000000'))->toBe('1,000,000 ج.م')
+        ->and(Money::format('1250', true))->toBe('1,250.00 ج.م');
 });
 
 it('compares amounts as decimals', function () {

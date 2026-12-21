@@ -226,14 +226,41 @@
                     <input type="file" wire:model="importFile" accept=".xlsx,.xls,.csv" class="mt-1 block w-full text-sm">
                     @error('importFile') <p class="mt-1 text-sm text-danger-600">{{ $message }}</p> @enderror
                 </div>
-                @if($plannedConflicts)
-                    <div class="rounded-lg border border-danger-300 bg-danger-50 p-3 text-sm text-danger-700">
-                        <p class="font-semibold">أسماء قريبة من أقسام/ماركات موجودة — الملف ما اتحمّلش. راجعها وعدّل الملف:</p>
-                        <ul class="mt-1 list-disc ps-5">
-                            @foreach($plannedConflicts as $conflict)
-                                <li>{{ $conflict }}</li>
-                            @endforeach
-                        </ul>
+                @if($taxonomyDecisions)
+                    <div class="rounded-lg border border-warning-300 bg-warning-50 p-3 text-sm text-gray-800">
+                        <p class="font-semibold">أسماء قريبة من أقسام أو ماركات موجودة ({{ count($taxonomyDecisions) }}) — اختار لكل واحد:</p>
+                        <div class="mt-2 overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead class="text-gray-500">
+                                    <tr>
+                                        <th class="p-2 text-start">النوع</th>
+                                        <th class="p-2 text-start">الاسم في الملف</th>
+                                        <th class="p-2 text-start">الموجود بالفعل</th>
+                                        <th class="p-2 text-start">القرار</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($taxonomyDecisions as $index => $decision)
+                                        <tr class="border-t border-gray-200">
+                                            <td class="p-2">{{ $decision['type'] }}</td>
+                                            <td class="p-2 font-semibold">{{ $decision['typed'] }}</td>
+                                            <td class="p-2">{{ $decision['existing'] }}</td>
+                                            <td class="p-2">
+                                                <select wire:model="taxonomyDecisions.{{ $index }}.action" class="rounded border-gray-300 text-sm">
+                                                    <option value="existing">استخدم الموجود ({{ $decision['existing'] }})</option>
+                                                    <option value="new">اعمل جديد ({{ $decision['typed'] }})</option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                        @if($awaitingTaxonomyConfirm)
+                            <x-filament::button wire:click="confirmTaxonomy" class="mt-3" color="warning" icon="heroicon-o-check">
+                                حفظ القرارات والسماح بالاستيراد
+                            </x-filament::button>
+                        @endif
                     </div>
                 @endif
 

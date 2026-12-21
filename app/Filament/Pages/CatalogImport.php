@@ -60,6 +60,12 @@ class CatalogImport extends Page
     /** Similar-name questions that must be answered before importing. */
     public array $plannedConflicts = [];
 
+    /** One line per look-alike name, answered by the owner (default: existing). */
+    public array $taxonomyDecisions = [];
+
+    /** True while the owner still has to answer the look-alike list. */
+    public bool $awaitingTaxonomyConfirm = false;
+
     public int $totalRows = 0;
 
     public int $processedRows = 0;
@@ -136,15 +142,29 @@ class CatalogImport extends Page
         $this->plannedCreations = $plan['creates'];
         $this->plannedConflicts = $plan['conflicts'];
 
-        if ($this->plannedConflicts !== []) {
-            Notification::make()
-                ->title('فيه أسماء قريبة من أقسام أو ماركات موجودة — راجعها قبل الاستيراد')
-                ->body(implode(' · ', array_slice($this->plannedConflicts, 0, 3)))
-                ->danger()
-                ->persistent()
-                ->send();
+        // Look-alike names never stop the file: every one of them is listed once,
+        // with "use the existing one" already chosen, and the owner answers them
+        // in one pass before the import runs.
+        $this->taxonomyDecisions = $service->taxonomyDecisions($dataRows);
+        $this->awaitingTaxonomyConfirm = $this->taxonomyDecisions !== [];
 
-            return;
+        // A name that is waiting for an answer is not announced as "will be
+        // created": it only becomes a new category if the owner says so.
+        if ($this->taxonomyDecisions !== []) {
+            $decided = array_map(fn (array $d): string => \App\Support\ArabicNormalizer::normalize($d['typed']), $this->taxonomyDecisions);
+            $this->plannedCreations = array_values(array_filter(
+                $this->plannedCreations,
+                function (string $creation) use ($decided): bool {
+                    $normal = \App\Support\ArabicNormalizer::normalize($creation);
+                    foreach ($decided as $name) {
+                        if ($name !== '' && str_contains($normal, $name)) {
+                            return false;
+                        }
+                    }
+
+                    return true;
+                }
+            ));
         }
 
         $this->importToken = 'catalog-'.now()->format('YmdHis').'-'.random_int(1000, 9999);
@@ -158,11 +178,23 @@ class CatalogImport extends Page
         Notification::make()->title("تم تحميل {$this->totalRows} صفاً — اضغط «معالجة الدفعة التالية» للبدء")->success()->send();
     }
 
+    /** The owner has answered the look-alike list; the import may run. */
+    public function confirmTaxonomy(): void
+    {
+        $this->awaitingTaxonomyConfirm = false;
+    }
+
     public function processNextChunk(ProductImportService $service): void
     {
         if ($this->importToken === null || $this->processedRows >= $this->totalRows) {
             return;
         }
+
+        if ($this->awaitingTaxonomyConfirm) {
+            return;
+        }
+
+        $service->setTaxonomyOverrides(ProductImportService::overridesFromDecisions($this->taxonomyDecisions));
         $rows = Cache::get("import.{$this->importToken}.rows", []);
         $result = $service->processChunk($rows, $this->processedRows, ProductImportService::MAX_ROWS_PER_REQUEST);
 

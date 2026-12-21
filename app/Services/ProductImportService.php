@@ -35,11 +35,32 @@ class ProductImportService
         'specs', 'attributes', 'short_description',
     ];
 
+    /**
+     * Owner answers for look-alike names: "cat|مراوح" => "existing:12" or "new".
+     * Set by the import page after the owner reviews the preview list.
+     *
+     * @var array<string, string>
+     */
+    private array $overrides = [];
+
     public function __construct(
         private readonly QuantityService $quantities,
         private readonly CatalogAttributeService $attributeService,
         private readonly StockService $stock,
     ) {}
+
+    /** @param array<string, string> $overrides */
+    public function setTaxonomyOverrides(array $overrides): void
+    {
+        $this->overrides = $overrides;
+    }
+
+    private function overrideFor(string $type, string $name): ?string
+    {
+        $key = $type.'|'.ArabicNormalizer::normalize($name);
+
+        return $this->overrides[$key] ?? null;
+    }
 
     /**
      * Process a slice of data rows (each row is a list of cells in
@@ -285,8 +306,11 @@ class ProductImportService
 
         $category = $this->findCategory($categoryName, null);
         if ($category === null) {
-            $this->refuseSimilarCategory($categoryName, null);
-            $category = $this->createCategory($categoryName, null);
+            $category = $this->resolvedSimilarCategory($categoryName, null);
+            if ($category === null) {
+                $this->refuseSimilarCategory($categoryName, null);
+                $category = $this->createCategory($categoryName, null);
+            }
         }
 
         if ($subcategoryName === '') {
@@ -295,8 +319,11 @@ class ProductImportService
 
         $child = $this->findCategory($subcategoryName, (int) $category->id);
         if ($child === null) {
-            $this->refuseSimilarCategory($subcategoryName, (int) $category->id);
-            $child = $this->createCategory($subcategoryName, (int) $category->id);
+            $child = $this->resolvedSimilarCategory($subcategoryName, (int) $category->id);
+            if ($child === null) {
+                $this->refuseSimilarCategory($subcategoryName, (int) $category->id);
+                $child = $this->createCategory($subcategoryName, (int) $category->id);
+            }
         }
 
         return $child;
@@ -315,6 +342,29 @@ class ProductImportService
         $key = preg_replace('/[اوي]/u', '', $key) ?? $key;
 
         return trim($key);
+    }
+
+    /**
+     * The owner's answer for a look-alike category: reuse the existing one, or
+     * nothing (null) and the caller either creates it or stops.
+     */
+    private function resolvedSimilarCategory(string $name, ?int $parentId): ?Category
+    {
+        $similar = $this->findSimilarCategory($name, $parentId);
+        if ($similar === null) {
+            return null;
+        }
+
+        $answer = $this->overrideFor($parentId === null ? 'cat' : 'sub', $name);
+        if ($answer === 'new') {
+            return null;
+        }
+        if ($answer !== null && str_starts_with($answer, 'existing:')) {
+            return Category::query()->find((int) substr($answer, 9)) ?? $similar;
+        }
+
+        // No answer yet: the existing category wins (never a duplicate).
+        return $similar;
     }
 
     private function findSimilarCategory(string $name, ?int $parentId): ?Category
@@ -428,13 +478,19 @@ class ProductImportService
         }
         $root = self::rootKey($brandName);
         foreach ($all as $candidate) {
-            if ($root !== '' && self::rootKey((string) $candidate->name) === $root) {
-                throw new InvalidArgumentException(sprintf(
-                    'ماركة مشابهة موجودة: %s — «%s» هتتعمل جديدة ولا نستخدم الموجودة؟',
-                    $candidate->name,
-                    $brandName,
-                ));
+            if ($root === '' || self::rootKey((string) $candidate->name) !== $root) {
+                continue;
             }
+            $answer = $this->overrideFor('brand', $brandName);
+            if ($answer === 'new') {
+                break;
+            }
+            if ($answer !== null && str_starts_with($answer, 'existing:')) {
+                return Brand::query()->find((int) substr($answer, 9)) ?? $candidate;
+            }
+
+            // No answer: the existing brand wins, never a duplicate.
+            return $candidate;
         }
 
         $slug = Str::slug($brandName) ?: 'brand-'.substr(hash('sha256', $brandName), 0, 8);
@@ -518,6 +574,75 @@ class ProductImportService
         }
 
         return $found;
+    }
+
+    /**
+     * Every look-alike name in the file, once, with the existing name it is one
+     * letter away from. The page shows this list and the owner answers each line
+     * (use the existing one — the default — or create a new one).
+     *
+     * @param  array<int, array<int, mixed>>  $rows
+     * @return array<int, array{key: string, type: string, typed: string, existing: string, existing_id: int, action: string}>
+     */
+    public function taxonomyDecisions(array $rows): array
+    {
+        $out = [];
+
+        foreach (array_values($rows) as $cells) {
+            $data = $this->mapRow(is_array($cells) ? array_values($cells) : []);
+            $category = trim((string) ($data['category'] ?? ''));
+            $sub = trim((string) ($data['subcategory'] ?? ''));
+            $brand = trim((string) ($data['brand'] ?? ''));
+
+            if ($category !== '' && $this->findCategory($category, null) === null) {
+                $similar = $this->findSimilarCategory($category, null);
+                if ($similar !== null) {
+                    $key = 'cat|'.ArabicNormalizer::normalize($category);
+                    $out[$key] ??= ['key' => $key, 'type' => 'قسم رئيسي', 'typed' => $category, 'existing' => $similar->name, 'existing_id' => (int) $similar->id, 'action' => 'existing'];
+                }
+            }
+
+            if ($category !== '' && $sub !== '') {
+                $parent = $this->findCategory($category, null);
+                if ($parent !== null && $this->findCategory($sub, (int) $parent->id) === null) {
+                    $similar = $this->findSimilarCategory($sub, (int) $parent->id);
+                    if ($similar !== null) {
+                        $key = 'sub|'.ArabicNormalizer::normalize($sub);
+                        $out[$key] ??= ['key' => $key, 'type' => 'قسم فرعي', 'typed' => $sub, 'existing' => $similar->name, 'existing_id' => (int) $similar->id, 'action' => 'existing'];
+                    }
+                }
+            }
+
+            if ($brand !== '') {
+                $normal = ArabicNormalizer::normalize($brand);
+                $root = self::rootKey($brand);
+                foreach (Brand::query()->get() as $candidate) {
+                    if (ArabicNormalizer::normalize((string) $candidate->name) === $normal) {
+                        break;
+                    }
+                    if ($root !== '' && self::rootKey((string) $candidate->name) === $root) {
+                        $key = 'brand|'.$normal;
+                        $out[$key] ??= ['key' => $key, 'type' => 'ماركة', 'typed' => $brand, 'existing' => $candidate->name, 'existing_id' => (int) $candidate->id, 'action' => 'existing'];
+                        break;
+                    }
+                }
+            }
+        }
+
+        return array_values($out);
+    }
+
+    /** @param array<int, array{key: string, action: string, existing_id?: int}> $decisions */
+    public static function overridesFromDecisions(array $decisions): array
+    {
+        $map = [];
+        foreach ($decisions as $decision) {
+            $map[$decision['key']] = ($decision['action'] ?? 'existing') === 'new'
+                ? 'new'
+                : 'existing:'.(int) ($decision['existing_id'] ?? 0);
+        }
+
+        return $map;
     }
 
     /**

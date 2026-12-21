@@ -270,7 +270,7 @@ class CheckoutPage extends Component
             'selectedRate' => $rate,
             'pickup' => $pickup,
             'pickupEnabled' => (bool) setting('pickup_enabled', true),
-            'pickupAddress' => (string) (setting('address') ?: 'التجمع الخامس، القاهرة'),
+            'pickupAddress' => \App\Support\StoreContact::address(),
         ])->layout('layouts.app', [
             'title' => __('store.checkout'),
             'robots' => 'noindex,follow',

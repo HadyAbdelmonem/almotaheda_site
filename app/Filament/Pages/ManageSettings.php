@@ -45,7 +45,7 @@ class ManageSettings extends Page
 
     /** All editable setting keys (spec §4.1). */
     public const KEYS = [
-        'store_name', 'logo', 'address', 'map_embed', 'email', 'tax_number', 'store_tax_note',
+        'store_name', 'logo', 'address', 'working_hours', 'map_embed', 'email', 'tax_number', 'store_tax_note',
         'whatsapp_number', 'phones', 'social_links',
         'free_shipping_threshold', 'delivery_estimate_text', 'return_policy_days', 'low_stock_default',
         'pickup_enabled',
@@ -106,7 +106,10 @@ class ManageSettings extends Page
                             ->default(true),
                         TextInput::make('store_name')->label('اسم المتجر'),
                         TextInput::make('logo')->label('رابط الشعار'),
-                        Textarea::make('address')->label('العنوان'),
+                        Textarea::make('address')->label('العنوان')
+                            ->helperText('العنوان الكامل اللي يظهر في صفحة الفرع وصفحة التواصل وسطور الفاتورة، وهو نفسه اللي بتتبني منه الخريطة لما كود التضمين يكون فاضي.'),
+                        TextInput::make('working_hours')->label('مواعيد العمل')
+                            ->helperText('تظهر في صفحة الفرع وصفحة التواصل. مثال: من ٨ صباحًا لـ١٠ مساءً كل يوم.'),
                         TextInput::make('email')->label('البريد الإلكتروني')->email(),
                         TextInput::make('tax_number')->label('الرقم الضريبي'),
                         Textarea::make('store_tax_note')->label('ملاحظة ضريبية/سعرية (اختيارية)')
@@ -118,7 +121,8 @@ class ManageSettings extends Page
                         TagsInput::make('phones')
                             ->label('أرقام التليفونات المعروضة')
                             ->helperText('الرقم اللي يظهر في الهيدر والفوتر وفي لينك الاتصال. أول رقم هو اللي يظهر في الشريط العلوي، وكل الأرقام تظهر في الفوتر. لو سيبته فاضي، الموقع يستخدم رقم الواتساب، ولو ده كمان فاضي يستخدم الرقم الافتراضي.'),
-                        Textarea::make('map_embed')->label('كود تضمين الخريطة'),
+                        Textarea::make('map_embed')->label('كود تضمين الخريطة')
+                            ->helperText('الصق كود الـ iframe من جوجل مابس أو رابط الخريطة بس. لو سيبته فاضي، الخريطة بتتبني من العنوان اللي في تاب «المتجر».'),
                         KeyValue::make('social_links')->label('روابط التواصل الاجتماعي')
                             ->keyLabel('المنصة')->valueLabel('الرابط'),
                     ]),
@@ -133,16 +137,16 @@ class ManageSettings extends Page
                     ]),
                     Tab::make('الدفع')->schema([
                         Toggle::make('payment_cod_enabled')->label('تفعيل الدفع عند الاستلام'),
-                        Toggle::make('payment_bank_enabled')->label('تفعيل التحويل البنكي'),
+                        Toggle::make('payment_bank_enabled')->label('تفعيل التحويل الفوري (إنستاباي / فودافون كاش)'),
                         Toggle::make('payment_card_enabled')->label('تفعيل الدفع بالبطاقة')
                             ->helperText('يبقى مخفيًا في المتجر حتى تكتمل إعدادات Paymob واختبار الكولباك (Phase 10).'),
-                        Textarea::make('bank_transfer_details')->label('بيانات التحويل البنكي المعروضة عند إتمام الطلب')
+                        Textarea::make('bank_transfer_details')->label('بيانات التحويل المعروضة عند إتمام الطلب')
                             ->helperText('نص حر يظهر عند الدفع وصفحة الشكر. لو مليت الحقول اللي تحت، هتظهر كسطور منفصلة فوق النص ده.'),
-                        TextInput::make('bank_transfer_bank_name')->label('اسم البنك'),
-                        TextInput::make('bank_transfer_account_name')->label('اسم صاحب الحساب'),
+                        TextInput::make('bank_transfer_bank_name')->label('البنك / المحفظة'),
+                        TextInput::make('bank_transfer_account_name')->label('اسم المستلم'),
                         TextInput::make('bank_transfer_account_number')->label('رقم الحساب / IBAN'),
                         TextInput::make('bank_transfer_instapay')->label('رقم إنستاباي / المحفظة')
-                            ->helperText('كل حقل سايبه فاضي مش بيظهر للعميل خالص. الحقول دي بتظهر في صفحة الشكر بعد طلب التحويل البنكي.'),
+                            ->helperText('كل حقل سايبه فاضي مش بيظهر للعميل خالص. الحقول دي بتظهر في صفحة الشكر بعد طلب التحويل.'),
                     ]),
                     Tab::make('الصفحة الرئيسية')->schema([
                         TextInput::make('topbar_text')->label('نص الشريط العلوي'),

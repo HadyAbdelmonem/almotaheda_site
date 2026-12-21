@@ -1,4 +1,4 @@
-<div class="mx-auto max-w-7xl px-4 py-6 md:px-6">
+<div class="mx-auto max-w-7xl px-4 pt-6 pb-24 md:px-6 md:pb-6">
     <x-breadcrumbs :items="array_filter([
         $category?->parent ? ['label' => $category->parent->name, 'url' => route('categories.show', $category->parent->slug)] : null,
         ['label' => $title],
@@ -52,8 +52,13 @@
             @include('livewire.partials.listing-filters', ['prefix' => 'd'])
         </aside>
 
-        {{-- Results. M34: the grid dims and shows skeletons while loading. --}}
-        <section class="relative" wire:loading.class="opacity-50" wire:target="brandIds,priceMin,priceMax,inStock,sort,attr,childId,page">
+        {{-- Results. Every update of this component - a filter, a sort, a page -
+             puts a spinner over the old results. Deliberately no wire:target:
+             the in-stock switch, the attribute chips and the clear button are
+             Livewire actions, and the old target list named only properties, so
+             exactly those three showed nothing at all while the server took its
+             ~3 seconds (owner report, 22 Dec 2026). --}}
+        <section class="listing-results relative">
             <div class="ds-resultbar">
                 <p class="ds-resultbar__count">{{ __('store.products_count', ['count' => $products->total()]) }}</p>
                 <label class="ds-resultbar__sort">
@@ -66,8 +71,14 @@
                     </select>
                 </label>
             </div>
-            <div wire:loading wire:target="brandIds,priceMin,priceMax,inStock,sort,attr,childId,page"
-                 class="pointer-events-none absolute inset-0 z-10 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4" aria-hidden="true">
+            <div wire:loading
+                 class="pointer-events-none absolute inset-0 z-20 grid grid-cols-2 content-start gap-3 rounded-sm bg-surface/70 pt-3 backdrop-blur-[1px] md:grid-cols-3 xl:grid-cols-4" aria-hidden="true">
+                <div class="col-span-full flex justify-center">
+                    <span class="inline-flex items-center gap-2 rounded-full border border-wire bg-white px-4 py-2 text-sm font-bold text-ink shadow-md">
+                        <span class="results-spinner" aria-hidden="true"></span>
+                        {{ __('store.loading_results') }}
+                    </span>
+                </div>
                 @for($i = 0; $i < 4; $i++)
                     <div class="ambient aspect-[3/4] animate-pulse rounded-xl bg-wire/60" x-live></div>
                 @endfor

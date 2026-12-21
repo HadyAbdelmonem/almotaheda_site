@@ -170,38 +170,28 @@ class CartService
     }
 
     /**
-     * Total pieces in the cart, which is what the header badge shows: two
-     * pieces of one product is 2, not 1. Measured items (metres) are rounded
-     * to the nearest whole piece so the badge stays a whole number.
+     * How many lines the cart holds, which is what the header badge shows.
+     *
+     * Not the sum of the quantities: a measured item's quantity is metres, so
+     * 2.5 metres of cable plus one socket summed to a badge reading "3.5" for
+     * two things the customer is buying (owner decision, 22 Dec 2026). Two
+     * pieces of one product on one line are still one line; adding the same
+     * product again merges into that line.
      */
     public function count(): int
     {
-        $pieces = 0.0;
-        foreach ($this->items() as $item) {
-            $pieces += (float) ($item['quantity'] ?? 0);
-        }
-
-        return (int) round($pieces);
+        return count($this->items());
     }
 
     /**
-     * The count as the header badge states it. A cart can hold fractional
-     * quantities (cable by the metre), and rounding 1.5 up to 2 would state a
-     * number the cart does not contain. Whole totals print as they are,
-     * fractional ones to one decimal, and anything over 99 reads "99+".
+     * The count as the header badge states it: a line count, so it is always a
+     * whole number and never a fraction. Anything over 99 reads "99+".
      */
     public function countLabel(): string
     {
-        $total = 0.0;
-        foreach ($this->items() as $item) {
-            $total += (float) ($item['quantity'] ?? 0);
-        }
+        $lines = $this->count();
 
-        if ($total > 99) {
-            return '99+';
-        }
-
-        return rtrim(rtrim(number_format($total, 1, '.', ''), '0'), '.') ?: '0';
+        return $lines > 99 ? '99+' : (string) $lines;
     }
 
     public function setCouponCode(?string $code): void

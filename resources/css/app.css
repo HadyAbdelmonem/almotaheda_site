@@ -600,7 +600,15 @@ html[data-dark] .ds-searchwrap.is-open { background: #111d2b; }
     .ds-burger { order: 1; }
     .ds-lock { order: 2; margin-inline-start: 0; margin-inline-end: auto; }
     .ds-ico { order: 3; }
-    .ds-ico, .ds-burger { min-width: 34px; min-height: 34px; }
+    .ds-ico, .ds-burger { position: relative; min-width: 34px; min-height: 34px; }
+    /* Touch target: the box stays 34px so the row still fits a 360px phone,
+       but the area a finger can hit is the 44px the guidelines ask for
+       (owner report, 22 Dec 2026). The glyph is 18px in the middle, so a tap
+       aimed at it never lands in the overlap between two neighbours. */
+    .ds-ico::after, .ds-burger::after {
+        content: ""; position: absolute; top: 50%; left: 50%;
+        width: 44px; height: 44px; transform: translate(-50%, -50%);
+    }
     /* Five icons, the logo and the menu in one 390px row: 18px glyphs in a
        34px target, and the count shrinks to a corner dot. */
     .ds-ico svg { width: 18px; height: 18px; }
@@ -1291,6 +1299,17 @@ html[data-dark] .pdp-enq__btn:hover { background: #d8ab52; }
    inquiry card and the order button). On a phone the floating bubble sat on
    top of the green order button, so it is not shown on this page at all. */
 body:has(.pdp-enq) [data-wa-float] { display: none !important; }
+/* The listing and search grids are card columns that reach both edges of the
+   screen, so the floating WhatsApp button sat on top of the last card's
+   add-to-cart button at phone and tablet widths (owner report, 22 Dec 2026).
+   It stays off those pages until the grid has a sidebar beside it; the header
+   and the drawer still carry WhatsApp there. */
+@media (max-width: 1023.98px) { body:has(.listing-results) [data-wa-float] { display: none !important; } }
+/* Results loading pill: a slow round trip on this host reads as a dead page
+   without one. */
+.results-spinner { width: 16px; height: 16px; border-radius: 999px; border: 2px solid #e3e5e1;
+    border-top-color: #c49a45; animation: spin-linear .7s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .results-spinner { animation-duration: 1.6s; } }
 
 /* ── Home sections from the design (net / catsec / trade) ──────────────────
    The design's composition, in the site's own type and tokens. Order on the

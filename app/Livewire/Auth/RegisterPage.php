@@ -44,9 +44,18 @@ class RegisterPage extends Component
 
         if (str_contains($identifier, '@')) {
             $email = strtolower($identifier);
-            if (filter_var($email, FILTER_VALIDATE_EMAIL) === false || User::query()->where('email', $email)->exists()) {
+
+            // A malformed address used to fall into the "already registered"
+            // branch, so `a@b` was answered with "مسجل بالفعل" - a message about
+            // the wrong problem (owner report, 22 Dec 2026).
+            if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+                throw ValidationException::withMessages(['identifier' => __('store.invalid_email')]);
+            }
+
+            if (User::query()->where('email', $email)->exists()) {
                 throw ValidationException::withMessages(['identifier' => __('store.identifier_taken')]);
             }
+
             $attrs['email'] = $email;
         } else {
             $phone = Phone::normalize($identifier);

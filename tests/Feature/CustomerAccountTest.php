@@ -398,3 +398,17 @@ test('a guest cannot submit a review through the component', function () {
 
     expect(Review::count())->toBe(0);
 });
+
+test('a malformed email is answered with the format message, not "already registered"', function () {
+    Livewire::test(RegisterPage::class)
+        ->set('name', 'محمود')
+        ->set('identifier', 'a@b')
+        ->set('password', 'secret-password')
+        ->set('passwordConfirmation', 'secret-password')
+        ->call('register')
+        ->assertHasErrors('identifier')
+        ->assertSee(__('store.invalid_email'))
+        ->assertDontSee(__('store.identifier_taken'));
+
+    expect(User::count())->toBe(0);
+});

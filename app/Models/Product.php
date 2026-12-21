@@ -126,7 +126,11 @@ class Product extends Model implements HasMedia
             }
         }
 
-        return ArabicNormalizer::normalize(implode(' ', array_filter($parts)));
+        // Separators become spaces so a model code stored as `ELSW-CAB-2X1_5`
+        // is found by the same code typed with a dot, a hyphen or a space.
+        return ArabicNormalizer::unifySeparators(
+            ArabicNormalizer::normalize(implode(' ', array_filter($parts)))
+        );
     }
 
     public function category(): BelongsTo

@@ -38,6 +38,32 @@ final class ArabicNormalizer
         return trim($text);
     }
 
+    /**
+     * Treat a catalogue code's separators as spaces, so the same code matches
+     * however it is typed: `ELSW-CAB-2X1_5`, `ELSW-CAB-2X1.5`,
+     * `elsw cab 2x1 5` and `ELSW/CAB/2X1-5` all become the same words (owner
+     * decision, 22 Dec 2026). Run it on both sides - the stored search text and
+     * the typed query - so a product is found by any of those forms while the
+     * code it was saved with is left exactly as the admin typed it.
+     *
+     * Only the search text is normalized this way: `catalogIdentity()` still
+     * reads the raw code, so import matching and duplicate detection do not
+     * change.
+     */
+    public static function unifySeparators(?string $text): string
+    {
+        if ($text === null || $text === '') {
+            return '';
+        }
+
+        // Dot, underscore, hyphen, slash, backslash and the Arabic/Latin comma
+        // are all the same separator to a shopper typing a model code.
+        $text = preg_replace('/[._\-\/\\\\،,]+/u', ' ', $text) ?? $text;
+        $text = preg_replace('/\s+/u', ' ', $text) ?? $text;
+
+        return trim($text);
+    }
+
     /** Convert Arabic-Indic (٠-٩) and Eastern Arabic (۰-۹) digits to Western digits. */
     public static function digitsToWestern(string $text): string
     {

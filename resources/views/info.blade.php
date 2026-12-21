@@ -14,7 +14,7 @@
                         <li><span class="font-bold text-ink">الدفع عند الاستلام:</span> بتدفع للمندوب لما الطلب يوصلك.</li>
                     @endif
                     @if(setting('payment_bank_enabled', true))
-                        <li><span class="font-bold text-ink">تحويل بنكي:</span> بيانات التحويل بتتبعتلك على واتساب بعد تأكيد الطلب.</li>
+                        <li><span class="font-bold text-ink">تحويل فوري يدوي (إنستاباي / فودافون كاش):</span> بيانات التحويل بتتبعتلك على واتساب بعد تأكيد الطلب.</li>
                     @endif
                 </ul>
                 <p class="mt-3 text-sm text-muted">مش بنطلب أي بيانات بطاقة بنكية على الموقع.</p>
@@ -22,7 +22,7 @@
 
             <div class="ds-panel">
                 <h2 class="ds-panel__title">الاستلام من الفرع</h2>
-                <p class="mt-2 text-body">تقدر تستلم طلبك من الفرع في التجمع الخامس، القاهرة. كلمنا على واتساب قبل ما تيجي عشان نجهّز الطلب.</p>
+                <p class="mt-2 text-body">تقدر تستلم طلبك من الفرع: {{ \App\Support\StoreContact::address() }}. كلمنا على واتساب قبل ما تيجي عشان نجهّز الطلب.</p>
                 <x-whatsapp-button :message="__('store.whatsapp_general_message')" class="mt-4" />
             </div>
 

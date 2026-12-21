@@ -18,7 +18,10 @@ class ProductSearchService
     /** @return array<int, string> normalized non-empty tokens */
     public function tokens(string $query): array
     {
-        $normalized = ArabicNormalizer::normalize($query);
+        // Separators are unified on the query side too, so `ELSW-CAB-2X1.5`
+        // asks for the same words as the stored `ELSW-CAB-2X1_5`
+        // (see ArabicNormalizer::unifySeparators).
+        $normalized = ArabicNormalizer::unifySeparators(ArabicNormalizer::normalize($query));
 
         return array_values(array_filter(explode(' ', $normalized), fn ($t) => $t !== ''));
     }

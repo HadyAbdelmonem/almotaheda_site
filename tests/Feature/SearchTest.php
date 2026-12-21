@@ -127,11 +127,28 @@ test('search text is rebuilt when a variant sku changes and when a brand is rena
         'stock_quantity' => 3, 'is_active' => true,
     ]);
 
-    expect($product->fresh()->search_text)->toContain('old-sku-1');
+    // Separators are stored as spaces (ArabicNormalizer::unifySeparators).
+    expect($product->fresh()->search_text)->toContain('old sku 1');
 
     $variant->update(['sku' => 'NEW-SKU-9']);
-    expect($product->fresh()->search_text)->toContain('new-sku-9');
+    expect($product->fresh()->search_text)->toContain('new sku 9');
 
     $brand->update(['name' => 'ماركة جديدة']);
     expect($product->fresh()->search_text)->toContain('ماركه جديده');
+});
+
+test('a model code is found however its separators are typed', function () {
+    $category = Category::factory()->create();
+    makeSearchProduct([
+        'category_id' => $category->id,
+        'name' => 'كابل 2x1.5',
+        'model_code' => 'ELSW-CAB-2X1_5',
+    ]);
+
+    // The stored code keeps the underscore; the shopper types a dot, a hyphen
+    // or a space and still finds it (owner report, 22 Dec 2026).
+    foreach (['ELSW-CAB-2X1.5', 'ELSW CAB 2X1 5', 'elsw-cab-2x1_5'] as $query) {
+        $html = $this->get('/search?q='.urlencode($query))->assertOk()->getContent();
+        expect($html)->toContain('كابل 2x1.5');
+    }
 });

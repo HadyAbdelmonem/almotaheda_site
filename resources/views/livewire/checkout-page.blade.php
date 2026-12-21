@@ -174,9 +174,14 @@
                 </dl>
             </div>
 
-            <div class="mt-5">
-                <x-free-shipping-strip />
-            </div>
+            {{-- Shipping cost and timing are confirmed on WhatsApp, which is
+                 only true for a delivery. A pickup order pays no shipping, so
+                 the note is not shown at all (owner decision, 22 Dec 2026). --}}
+            @if(! $pickup)
+                <div class="mt-5">
+                    <x-free-shipping-strip />
+                </div>
+            @endif
 
             {{-- M60: confirm button with bolt-loader state. --}}
             <button type="submit" wire:loading.attr="disabled" wire:target="submit"

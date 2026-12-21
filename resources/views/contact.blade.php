@@ -19,8 +19,10 @@
                     if ($contactPhones === [] && filled(setting('whatsapp_number'))) {
                         $contactPhones = [trim((string) setting('whatsapp_number'))];
                     }
-                    $contactAddress = trim((string) setting('address', ''));
-                    $contactEmail = trim((string) setting('email', ''));
+                    $contactAddress = \App\Support\StoreContact::address();
+                    $contactEmail = \App\Support\StoreContact::email();
+                    $contactHours = \App\Support\StoreContact::hours();
+                    $contactMap = \App\Support\StoreContact::mapEmbedUrl();
                 @endphp
                 @if($contactPhones !== [])
                     <ul class="mt-3 space-y-1">
@@ -40,11 +42,26 @@
                         <span>{{ $contactAddress }}</span>
                     </p>
                 @endif
+                @if($contactHours !== '')
+                    <p class="mt-1 flex items-start gap-2 text-sm font-semibold text-white/80">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mt-1 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                        <span>{{ $contactHours }}</span>
+                    </p>
+                @endif
                 @if($contactEmail !== '')
                     <a href="mailto:{{ $contactEmail }}" dir="ltr" class="mt-1 block text-sm text-white/80 hover:text-primary">{{ $contactEmail }}</a>
                 @endif
                 <x-whatsapp-button :message="__('store.whatsapp_general_message')" :label="__('store.contact_whatsapp')" class="mt-5 w-full" />
             </aside>
         </div>
+
+        @if($contactMap)
+            <div class="mt-5 overflow-hidden rounded-[16px] border border-wire">
+                <iframe src="{{ $contactMap }}"
+                        title="خريطة الفرع — {{ $contactAddress }}"
+                        width="100%" height="340" style="border:0" loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+            </div>
+        @endif
     </section>
 @endsection

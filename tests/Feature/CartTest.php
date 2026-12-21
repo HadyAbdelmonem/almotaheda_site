@@ -211,3 +211,26 @@ test('empty cart page shows the empty scene and no checkout button', function ()
         ->assertSee(__('store.empty_cart'))
         ->assertSee(__('store.browse_products'));
 });
+
+test('the cart badge counts lines, not the metres inside them', function () {
+    $cable = cartProduct(['name' => 'سلك 2 مم']);
+    $socket = cartProduct(['name' => 'مخرج كهرباء']);
+
+    $cart = app(CartService::class);
+    $cart->addItem($cable->id, null, '2.5');
+    $cart->addItem($socket->id, null, '1');
+
+    // Two things in the cart: the badge says 2, never "3.5" - the quantity of
+    // a measured item is metres (owner decision, 22 Dec 2026).
+    expect($cart->count())->toBe(2)
+        ->and($cart->countLabel())->toBe('2');
+});
+
+test('the cart badge caps at 99+', function () {
+    $cart = app(CartService::class);
+    for ($i = 0; $i < 100; $i++) {
+        $cart->addItem(cartProduct(['model_code' => 'CAP'.$i])->id, null, '1');
+    }
+
+    expect($cart->countLabel())->toBe('99+');
+});

@@ -85,7 +85,9 @@ test('guest COD checkout succeeds end to end with stock deduction and snapshots'
     $this->get('/order/success/'.$order->order_number)
         ->assertOk()
         ->assertSee($order->order_number)
-        ->assertSee(__('store.order_success_hint'));
+        ->assertSee(__('store.order_success_hint'))
+        // The tracking link is on the page for a guest order too.
+        ->assertSee(__('store.track_order'));
 });
 
 test('checkout rejects an invalid egyptian phone and creates nothing', function () {
@@ -285,4 +287,16 @@ test('card method stays hidden while disabled in settings', function () {
 
 test('empty cart redirects checkout to the cart page', function () {
     $this->get('/checkout')->assertRedirect('/cart');
+});
+
+test('the whatsapp shipping note is hidden when the customer collects from the branch', function () {
+    checkoutRate();
+    app(CartService::class)->addItem(checkoutProduct()->id, null, '1');
+
+    $note = 'التكلفة والمدة بتتأكد معاك على واتساب قبل الشحن';
+
+    Livewire::test(CheckoutPage::class)->assertSee($note);
+
+    // A pickup order pays no shipping, so the note has nothing to confirm.
+    Livewire::test(CheckoutPage::class)->set('delivery', 'pickup')->assertDontSee($note);
 });

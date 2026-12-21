@@ -322,7 +322,7 @@
     @if($related->isNotEmpty())
         <section class="mt-10">
             <x-section-title :title="__('store.related_products')" />
-            <div class="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4 xl:gap-8">
+            <div class="ds-cards grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4 xl:gap-8">
                 @foreach($related as $item)
                     <x-product-card :product="$item" />
                 @endforeach

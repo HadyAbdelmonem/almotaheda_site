@@ -20,7 +20,7 @@
             </div>
         </div>
     @else
-        <div class="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4 xl:gap-8">
+        <div class="ds-cards mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4 xl:gap-8">
             @foreach($products as $product)
                 <x-product-card :product="$product" />
             @endforeach

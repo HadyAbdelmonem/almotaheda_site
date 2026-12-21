@@ -1167,7 +1167,13 @@ html[data-dark] .ds-filtpane { background: #111d2b; border-color: #22344a; }
         max-height: calc(100dvh - var(--hdr-h, 84px) - 32px);
         overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 }
+/* x-cloak hides the Alpine elements that have not been initialised yet. This
+   is the rule the site already shipped and three other elements still rely on
+   it (the live search results, the toast, the "copied" line on a receipt), so
+   it stays as it was. The panel keeps its own copy so the intent is written
+   where the panel is defined. */
 [x-cloak] { display: none !important; }
+.ds-filtpane[x-cloak] { display: none !important; }
 .ds-bar__btn { flex: 1 1 auto; min-height: 54px; border-radius: 2px; background: #0e2340; color: #fff;
     font-size: 14px; font-weight: 700; }
 .ds-bar__sort { display: flex; flex: 1 1 auto; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px;
@@ -1372,14 +1378,18 @@ body:has(.pdp-enq) [data-wa-float] { display: none !important; }
    The button is pulled to a 12px inset below the sidebar breakpoint so one
    gutter size covers both the 44px and the 56px button. */
 @media (max-width: 1023.98px) {
-    body:has(.pcard) [data-wa-float] { right: 12px; }
-    /* Card grids reserve the button's strip. A travelling row does not: each
-       of its items is a single card, so the gutter was taken out of the card
-       itself - 168px became 100px on a 360 screen, the photo window shrank to
-       74x150 and the card grew to 458px tall around it (owner report, 22 Dec
-       2026). The row reserves the gutter on the strip instead, so the button
-       still never sits on a card. */
-    div:has(> .pcard):not(.ds-pmarq__item), ul:has(> .pcard) { padding-right: 68px; }
+    /* The WhatsApp button is pinned to the physical right, so the card grids
+       that reach the screen edge carry the .ds-cards class and reserve its
+       strip themselves. Nothing here matches by structure: the previous rule
+       was `div:has(> .pcard)`, which also matched the home rows' item wrappers
+       and took 68px out of every card there (168px became 100px on a 360
+       screen, the photo window shrank to 74x150, the card grew to 458px tall;
+       owner report, 22 Dec 2026). Owner rule, 22 Dec 2026: scope every change
+       to the element it targets, never a broad selector. */
+    .ds-cards { padding-right: 68px; }
+    body:has(.ds-cards) [data-wa-float] { right: 12px; }
+    /* A travelling row reserves the same strip on the row itself, so its cards
+       keep their full width and the button still never sits on one. */
     .ds-pmarq { padding-right: 68px; }
 }
 /* Results loading pill: a slow round trip on this host reads as a dead page

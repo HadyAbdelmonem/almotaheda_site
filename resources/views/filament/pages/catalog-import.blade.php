@@ -71,6 +71,7 @@
                                             <th class="p-2 text-start">الاسم</th>
                                             <th class="p-2 text-start">النتيجة</th>
                                             <th class="p-2 text-start">السبب</th>
+                                            <th class="p-2 text-start">هيتعمل جديد</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -86,6 +87,11 @@
                                                     @endif
                                                 </td>
                                                 <td class="p-2 text-gray-500">{{ $row['reason'] }}</td>
+                                                <td class="p-2 text-gray-700">
+                                                    @foreach(($row['creates'] ?? []) as $creation)
+                                                        <span class="block">{{ $creation }}</span>
+                                                    @endforeach
+                                                </td>
                                             </tr>
                                         @endforeach
                                     </tbody>
@@ -220,6 +226,28 @@
                     <input type="file" wire:model="importFile" accept=".xlsx,.xls,.csv" class="mt-1 block w-full text-sm">
                     @error('importFile') <p class="mt-1 text-sm text-danger-600">{{ $message }}</p> @enderror
                 </div>
+                @if($plannedConflicts)
+                    <div class="rounded-lg border border-danger-300 bg-danger-50 p-3 text-sm text-danger-700">
+                        <p class="font-semibold">أسماء قريبة من أقسام/ماركات موجودة — الملف ما اتحمّلش. راجعها وعدّل الملف:</p>
+                        <ul class="mt-1 list-disc ps-5">
+                            @foreach($plannedConflicts as $conflict)
+                                <li>{{ $conflict }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                @if($plannedCreations)
+                    <div class="rounded-lg border border-warning-300 bg-warning-50 p-3 text-sm text-gray-800">
+                        <p class="font-semibold">هيتعمل جديد مع الاستيراد:</p>
+                        <ul class="mt-1 list-disc ps-5">
+                            @foreach($plannedCreations as $creation)
+                                <li>{{ $creation }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 <x-filament::button wire:click="startImport" wire:loading.attr="disabled">
                     رفع الملف وبدء الاستيراد
                 </x-filament::button>

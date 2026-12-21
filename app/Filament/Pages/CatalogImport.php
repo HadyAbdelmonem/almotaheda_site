@@ -54,6 +54,12 @@ class CatalogImport extends Page
 
     public ?string $importToken = null;
 
+    /** What the single-file import would create (shown before it writes). */
+    public array $plannedCreations = [];
+
+    /** Similar-name questions that must be answered before importing. */
+    public array $plannedConflicts = [];
+
     public int $totalRows = 0;
 
     public int $processedRows = 0;
@@ -81,7 +87,7 @@ class CatalogImport extends Page
         return Excel::download(new ProductCatalogExport, 'products-export.xlsx');
     }
 
-    public function startImport(): void
+    public function startImport(ProductImportService $service): void
     {
         $this->validate([
             'importFile' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:20480'],
@@ -117,6 +123,25 @@ class CatalogImport extends Page
                 ->title('الملف أكبر من الحد الأقصى')
                 ->body('الحد الأقصى 5,000 صف لكل ملف. قسّم الملف وحاول مرة أخرى.')
                 ->danger()
+                ->send();
+
+            return;
+        }
+
+        // Owner decision, 21 Dec 2026: categories and brands that do not exist
+        // are created with the row, but a name one letter away from an existing
+        // one is never created silently — the file stops and the questions are
+        // shown, so the same word never becomes two categories.
+        $plan = $service->taxonomyPlan($dataRows);
+        $this->plannedCreations = $plan['creates'];
+        $this->plannedConflicts = $plan['conflicts'];
+
+        if ($this->plannedConflicts !== []) {
+            Notification::make()
+                ->title('فيه أسماء قريبة من أقسام أو ماركات موجودة — راجعها قبل الاستيراد')
+                ->body(implode(' · ', array_slice($this->plannedConflicts, 0, 3)))
+                ->danger()
+                ->persistent()
                 ->send();
 
             return;

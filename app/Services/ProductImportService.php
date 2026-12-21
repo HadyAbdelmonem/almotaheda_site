@@ -270,45 +270,279 @@ class ProductImportService
         return ['title' => $title, 'description' => $description];
     }
 
+    /**
+     * A missing category or subcategory is created instead of failing the row
+     * (owner decision, 21 Dec 2026): the shop uploads a whole catalogue at once
+     * and cannot stop to add every category by hand first. Names are matched on
+     * their normalised form, so «مراوح» and « مروحه » are the same category.
+     */
     private function resolveCategory(string $categoryName, string $subcategoryName): Category
     {
+        $categoryName = trim($categoryName);
         if ($categoryName === '') {
             throw new InvalidArgumentException('التصنيف مطلوب.');
         }
-        $category = Category::query()->whereNull('parent_id')->where('name', $categoryName)->first()
-            ?? Category::query()->where('name', $categoryName)->first();
+
+        $category = $this->findCategory($categoryName, null);
         if ($category === null) {
-            throw new InvalidArgumentException("التصنيف غير موجود: {$categoryName}");
+            $this->refuseSimilarCategory($categoryName, null);
+            $category = $this->createCategory($categoryName, null);
         }
-        if ($subcategoryName !== '') {
-            $child = Category::query()->where('parent_id', $category->id)->where('name', $subcategoryName)->first();
-            if ($child === null) {
-                throw new InvalidArgumentException("التصنيف الفرعي غير موجود: {$subcategoryName}");
+
+        if ($subcategoryName === '') {
+            return $category;
+        }
+
+        $child = $this->findCategory($subcategoryName, (int) $category->id);
+        if ($child === null) {
+            $this->refuseSimilarCategory($subcategoryName, (int) $category->id);
+            $child = $this->createCategory($subcategoryName, (int) $category->id);
+        }
+
+        return $child;
+    }
+
+    /**
+     * Root form of a name: the word without its final ة/ه and without the long
+     * vowels inside. «مروحة» and «مراوح» share the root «مروح»; two names are
+     * treated as the same word only when these roots are EXACTLY equal, so no
+     * two different categories are ever merged by guesswork.
+     */
+    private static function rootKey(string $name): string
+    {
+        $key = ArabicNormalizer::normalize($name);
+        $key = rtrim($key, 'ه');
+        $key = preg_replace('/[اوي]/u', '', $key) ?? $key;
+
+        return trim($key);
+    }
+
+    private function findSimilarCategory(string $name, ?int $parentId): ?Category
+    {
+        $root = self::rootKey($name);
+        $normal = ArabicNormalizer::normalize($name);
+        if ($root === '') {
+            return null;
+        }
+
+        $candidates = Category::query()
+            ->when($parentId === null, fn ($q) => $q->whereNull('parent_id'), fn ($q) => $q->where('parent_id', $parentId))
+            ->get();
+
+        foreach ($candidates as $candidate) {
+            if (ArabicNormalizer::normalize((string) $candidate->name) === $normal) {
+                continue;
             }
-
-            return $child;
+            if (self::rootKey((string) $candidate->name) === $root) {
+                return $candidate;
+            }
         }
 
-        return $category;
+        return null;
+    }
+
+    /**
+     * A name one letter away from an existing category is NOT created: the row
+     * stops and the preview asks the owner which one he means.
+     */
+    private function refuseSimilarCategory(string $name, ?int $parentId): void
+    {
+        $similar = $this->findSimilarCategory($name, $parentId);
+        if ($similar === null) {
+            return;
+        }
+
+        throw new InvalidArgumentException(sprintf(
+            'قسم مشابه موجود: %s — «%s» هيتعمل جديد ولا نستخدم الموجود؟ غيّر الاسم في الملف لاسم القسم الموجود لو عايز تستخدمه.',
+            $similar->name,
+            $name,
+        ));
+    }
+
+    /** Same name up to Arabic spelling: spaces, tashkeel, أ/ا, ة/ه, ى/ي. */
+    private function findCategory(string $name, ?int $parentId): ?Category
+    {
+        $key = ArabicNormalizer::normalize($name);
+        if ($key === '') {
+            return null;
+        }
+
+        $candidates = Category::query()
+            ->when($parentId === null, fn ($q) => $q->whereNull('parent_id'), fn ($q) => $q->where('parent_id', $parentId))
+            ->get();
+
+        foreach ($candidates as $candidate) {
+            if (ArabicNormalizer::normalize((string) $candidate->name) === $key) {
+                return $candidate;
+            }
+        }
+
+        // A top-level name that already exists as a child is reused rather than
+        // duplicated, so one catalogue never carries the same word twice.
+        if ($parentId === null) {
+            foreach (Category::query()->whereNotNull('parent_id')->get() as $candidate) {
+                if (ArabicNormalizer::normalize((string) $candidate->name) === $key) {
+                    return $candidate;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private function createCategory(string $name, ?int $parentId): Category
+    {
+        $name = trim(preg_replace('/\s+/u', ' ', $name) ?? $name);
+        $slug = Str::slug($name);
+        if ($slug === '') {
+            $slug = 'cat-'.substr(hash('sha256', $name), 0, 8);
+        }
+        $base = $slug;
+        $i = 1;
+        while (Category::query()->where('slug', $slug)->exists()) {
+            $slug = $base.'-'.(++$i);
+        }
+
+        return Category::create([
+            'name' => $name,
+            'slug' => $slug,
+            'parent_id' => $parentId,
+            'is_active' => true,
+            'sort_order' => (int) (Category::query()->max('sort_order') ?? 0) + 1,
+        ]);
     }
 
     private function resolveBrand(string $brandName): ?Brand
     {
+        $brandName = trim(preg_replace('/\s+/u', ' ', $brandName) ?? $brandName);
         if ($brandName === '') {
             return null;
         }
-        $brand = Brand::query()->where('name', $brandName)->first();
-        if ($brand !== null) {
-            return $brand;
+
+        $key = ArabicNormalizer::normalize($brandName);
+        $all = Brand::query()->get();
+        foreach ($all as $candidate) {
+            if (ArabicNormalizer::normalize((string) $candidate->name) === $key) {
+                return $candidate;
+            }
         }
-        // Missing brands are auto-created INACTIVE (spec 7.1); an existing
-        // brand identity is never overwritten silently.
+        $root = self::rootKey($brandName);
+        foreach ($all as $candidate) {
+            if ($root !== '' && self::rootKey((string) $candidate->name) === $root) {
+                throw new InvalidArgumentException(sprintf(
+                    'ماركة مشابهة موجودة: %s — «%s» هتتعمل جديدة ولا نستخدم الموجودة؟',
+                    $candidate->name,
+                    $brandName,
+                ));
+            }
+        }
+
         $slug = Str::slug($brandName) ?: 'brand-'.substr(hash('sha256', $brandName), 0, 8);
         if (Brand::query()->where('slug', $slug)->exists()) {
             $slug .= '-'.substr(hash('sha256', $brandName.microtime()), 0, 6);
         }
 
-        return Brand::create(['name' => $brandName, 'slug' => $slug, 'is_active' => false]);
+        // Created active (owner decision, 21 Dec 2026): a brand that arrives with
+        // the catalogue is meant to be used, not left switched off.
+        return Brand::create(['name' => $brandName, 'slug' => $slug, 'is_active' => true]);
+    }
+
+    /**
+     * What this row would create in the tree, WITHOUT writing anything — the
+     * import preview shows it so the owner approves new categories first.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<int, string> e.g. ['قسم: مراوح', 'ماركة: أوسا']
+     */
+    public function plannedTaxonomy(array $data): array
+    {
+        $planned = [];
+
+        $categoryName = trim((string) ($data['category'] ?? ''));
+        $subName = trim((string) ($data['subcategory'] ?? ''));
+        $brandName = trim((string) ($data['brand'] ?? ''));
+
+        if ($categoryName !== '' && $this->findCategory($categoryName, null) === null) {
+            $planned[] = 'قسم رئيسي: '.$categoryName;
+        }
+        if ($categoryName !== '' && $subName !== '') {
+            $parent = $this->findCategory($categoryName, null);
+            $parentId = $parent?->id;
+            if ($parentId !== null && $this->findCategory($subName, (int) $parentId) === null) {
+                $planned[] = 'قسم فرعي: '.$subName.' (تحت '.$categoryName.')';
+            }
+        }
+        if ($brandName !== '') {
+            $key = ArabicNormalizer::normalize($brandName);
+            $exists = Brand::query()->get()->contains(
+                fn ($b): bool => ArabicNormalizer::normalize((string) $b->name) === $key
+            );
+            if (! $exists) {
+                $planned[] = 'ماركة: '.$brandName;
+            }
+        }
+
+        return $planned;
+    }
+
+    /**
+     * Similar-but-not-identical names in one row, as questions for the owner.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<int, string>
+     */
+    public function similarTaxonomy(array $data): array
+    {
+        $found = [];
+
+        $categoryName = trim((string) ($data['category'] ?? ''));
+        $subName = trim((string) ($data['subcategory'] ?? ''));
+        $brandName = trim((string) ($data['brand'] ?? ''));
+
+        if ($categoryName !== '' && $this->findCategory($categoryName, null) === null) {
+            $similar = $this->findSimilarCategory($categoryName, null);
+            if ($similar !== null) {
+                $found[] = 'قسم مشابه موجود: '.$similar->name.' — «'.$categoryName.'» هيتعمل جديد ولا نستخدم الموجود؟';
+            }
+        }
+        if ($brandName !== '' && $categoryName !== '') {
+            $key = ArabicNormalizer::normalize($brandName);
+            $root = self::rootKey($brandName);
+            foreach (Brand::query()->get() as $candidate) {
+                $same = ArabicNormalizer::normalize((string) $candidate->name) === $key;
+                if (! $same && $root !== '' && self::rootKey((string) $candidate->name) === $root) {
+                    $found[] = 'ماركة مشابهة موجودة: '.$candidate->name.' — «'.$brandName.'» هتتعمل جديدة ولا نستخدم الموجودة؟';
+                    break;
+                }
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * Whole-file taxonomy plan: what the import would create, and every
+     * similar-name question, before a single row is written.
+     *
+     * @param  array<int, array<int, mixed>>  $rows
+     * @return array{creates: array<int, string>, conflicts: array<int, string>}
+     */
+    public function taxonomyPlan(array $rows): array
+    {
+        $creates = [];
+        $conflicts = [];
+
+        foreach (array_values($rows) as $i => $cells) {
+            $data = $this->mapRow(is_array($cells) ? array_values($cells) : []);
+            foreach ($this->plannedTaxonomy($data) as $creation) {
+                $creates[$creation] = true;
+            }
+            foreach ($this->similarTaxonomy($data) as $question) {
+                $conflicts[] = 'صف '.($i + 2).': '.$question;
+            }
+        }
+
+        return ['creates' => array_keys($creates), 'conflicts' => $conflicts];
     }
 
     /** @return array<int, array{label: string, value: string}> */

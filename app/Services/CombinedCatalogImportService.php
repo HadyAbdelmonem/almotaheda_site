@@ -104,6 +104,9 @@ class CombinedCatalogImportService
                     'name' => (string) ($data['name'] ?? ''),
                     'action' => $action,
                     'reason' => '',
+                    // Categories and brands this row would create; the preview
+                    // shows them so the owner approves before anything is added.
+                    'creates' => $this->rows->plannedTaxonomy($data),
                 ];
             } catch (\Throwable $e) {
                 $summary['error']++;
@@ -113,6 +116,7 @@ class CombinedCatalogImportService
                     'name' => (string) ($data['name'] ?? ''),
                     'action' => 'error',
                     'reason' => $e->getMessage(),
+                    'creates' => [],
                 ];
             }
         }

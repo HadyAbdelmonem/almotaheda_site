@@ -1224,6 +1224,10 @@ html[data-dark] .ds-brands__grid .ds-brand:not(.ds-brand--swap):has(> span) { ba
    phone never widens the page; the label column stays put while the
    products scroll under it. */
 .ds-cmpwrap { background: #fff; }
+/* Without this the table's min-width escaped the scroller and widened the
+   document to 415px on a 360px phone (measured), so the page itself scrolled
+   sideways. contain: paint clips the table to its own box. */
+.ds-cmpwrap { contain: paint; }
 html[data-dark] .ds-cmpwrap { background: #111d2b; border-color: #22344a; }
 .ds-cmp { min-width: calc(112px + var(--cmp-cols, 2) * 190px); }
 @media (min-width: 768px) { .ds-cmp { min-width: max(640px, calc(112px + var(--cmp-cols, 2) * 190px)); } }
@@ -1387,7 +1391,6 @@ body:has(.pdp-enq) [data-wa-float] { display: none !important; }
 html[data-dark] .ds-cov { background: #111d2b; border-color: #22344a; }
 html[data-dark] .ds-cov:hover { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
 html[data-dark] .ds-cov__art { background: #0f1a27; border-bottom-color: #22344a; }
-html[data-dark] .ds-cov__art:has(img) { background: #f5f6f8; border-bottom-color: #e5e6e2; }
 html[data-dark] .ds-cov__in h3 { color: #e8eef7; }
 html[data-dark] .ds-cov__in p { color: #9aa7b6; }
 

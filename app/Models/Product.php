@@ -44,6 +44,56 @@ class Product extends Model implements HasMedia
     }
 
     /**
+     * The product's URL segment: "led-9w-1573" (slug + id).
+     *
+     * The id is what keeps a link working after the slug is renamed; the slug
+     * is what a shopper (and a search engine) reads. Same shape as noon.com
+     * (owner decision, 22 Dec 2026).
+     */
+    public function urlKey(): string
+    {
+        $slug = trim((string) $this->slug);
+
+        return $slug !== '' ? $slug.'-'.$this->getKey() : (string) $this->getKey();
+    }
+
+    /** Every generated product URL uses the slug + id form. */
+    public function getRouteKey(): mixed
+    {
+        return $this->urlKey();
+    }
+
+    /**
+     * Resolve a product URL segment back to an active product.
+     *
+     * Accepts the canonical "slug-id", an old "/products/{slug}" link, and a
+     * link left behind by a rename ("old-slug-{id}"). Null when nothing
+     * matches, so the page can answer 404.
+     */
+    public static function findByUrlKey(string $key): ?self
+    {
+        $key = trim($key);
+        if ($key === '') {
+            return null;
+        }
+
+        // An exact slug wins: slugs are unique, so an old "/products/led-9w"
+        // still opens the right product even when "9w" looks like an id.
+        $bySlug = static::query()->where('slug', $key)->where('is_active', true)->first();
+        if ($bySlug !== null) {
+            return $bySlug;
+        }
+
+        // Otherwise the trailing number is the id, which is the whole point of
+        // carrying it: a renamed slug does not break the old link.
+        if (preg_match('/^(.*)-(\d+)$/', $key, $matches) === 1) {
+            return static::query()->whereKey((int) $matches[2])->where('is_active', true)->first();
+        }
+
+        return null;
+    }
+
+    /**
      * True when DukkanOS owns this product's stock, so the bridge must ask
      * DukkanOS to accept the sale. Site-owned products never touch the bridge.
      */

@@ -30,11 +30,11 @@ final class Seo
             '@type' => 'Product',
             'name' => $product->name,
             'sku' => $product->model_code,
-            'url' => route('products.show', $product->slug),
+            'url' => route('products.show', $product),
             'description' => $product->meta_description ?: ($product->short_description ?: $product->name),
             'offers' => [
                 '@type' => 'Offer',
-                'url' => route('products.show', $product->slug),
+                'url' => route('products.show', $product),
                 'priceCurrency' => 'EGP',
                 'price' => Money::of($price),
                 'availability' => $state === 'out'

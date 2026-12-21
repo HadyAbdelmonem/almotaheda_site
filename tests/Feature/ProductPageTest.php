@@ -31,7 +31,7 @@ function makePageProduct(array $attrs = []): Product
 test('product page renders with price, stock and unit label', function () {
     $product = makePageProduct();
 
-    $this->get('/products/'.$product->slug)
+    $this->get(route('products.show', $product))
         ->assertOk()
         ->assertSee('قاطع كهربائي شنايدر')
         ->assertSee($product->model_code)
@@ -44,7 +44,7 @@ test('product page renders with price, stock and unit label', function () {
 test('inactive or missing product returns 404', function () {
     $product = makePageProduct(['is_active' => false]);
 
-    $this->get('/products/'.$product->slug)->assertNotFound();
+    $this->get(route('products.show', $product))->assertNotFound();
     $this->get('/products/does-not-exist')->assertNotFound();
 });
 
@@ -59,7 +59,7 @@ test('variant selection updates price, sku and stock state', function () {
         'price' => 450, 'stock_quantity' => 0, 'is_active' => true, 'sort_order' => 2,
     ]);
 
-    $component = Livewire::test(ProductPage::class, ['slug' => $product->slug])
+    $component = Livewire::test(ProductPage::class, ['productKey' => $product->urlKey()])
         ->assertSee('تبدأ من')
         ->assertSee('300 ج.م');
 
@@ -81,7 +81,7 @@ test('inactive variant cannot be selected', function () {
         'price' => 999, 'stock_quantity' => 5, 'is_active' => false, 'sort_order' => 1,
     ]);
 
-    Livewire::test(ProductPage::class, ['slug' => $product->slug])
+    Livewire::test(ProductPage::class, ['productKey' => $product->urlKey()])
         ->call('selectVariant', $inactive->id)
         ->assertSet('variantId', null)
         ->assertDontSee('999 ج.م');
@@ -89,14 +89,14 @@ test('inactive variant cannot be selected', function () {
 
 test('valid sale shows struck regular price and discount badge, expired sale does not', function () {
     $onSale = makePageProduct(['price' => 400, 'sale_price' => 300, 'sale_ends_at' => now()->addDays(3)]);
-    $this->get('/products/'.$onSale->slug)
+    $this->get(route('products.show', $onSale))
         ->assertOk()
         ->assertSee('300 ج.م')
         ->assertSee('400 ج.م')
         ->assertSee('-25%');
 
     $expired = makePageProduct(['price' => 400, 'sale_price' => 300, 'sale_ends_at' => now()->subDay()]);
-    $this->get('/products/'.$expired->slug)
+    $this->get(route('products.show', $expired))
         ->assertOk()
         ->assertSee('400 ج.م')
         ->assertDontSee('-25%');
@@ -109,7 +109,7 @@ test('fractional meter quantity and tier pricing compute on the server', functio
     ]);
     ProductPriceTier::create(['product_id' => $product->id, 'min_qty' => 10, 'discount_percent' => 10]);
 
-    Livewire::test(ProductPage::class, ['slug' => $product->slug])
+    Livewire::test(ProductPage::class, ['productKey' => $product->urlKey()])
         ->set('quantity', '2.5')
         ->assertSet('quantity', '2.5')
         ->assertSee('250 ج.م') // line total 2.5 x 100
@@ -123,7 +123,7 @@ test('fractional meter quantity and tier pricing compute on the server', functio
 test('quantity is clamped to available stock', function () {
     $product = makePageProduct(['stock_quantity' => 5]);
 
-    Livewire::test(ProductPage::class, ['slug' => $product->slug])
+    Livewire::test(ProductPage::class, ['productKey' => $product->urlKey()])
         ->set('quantity', '50')
         ->assertSet('quantity', '5');
 });
@@ -132,7 +132,7 @@ test('out of stock product cannot be added and whatsapp asks about availability'
     Setting::create(['key' => 'whatsapp_number', 'value' => '201001234567']);
     $product = makePageProduct(['stock_quantity' => 0]);
 
-    $response = $this->get('/products/'.$product->slug);
+    $response = $this->get(route('products.show', $product));
     $response->assertOk()
         ->assertSee('غير متوفر')
         ->assertSee('اسأل عن التوفر')
@@ -144,7 +144,7 @@ test('out of stock product cannot be added and whatsapp asks about availability'
 test('whatsapp button is hidden when no number is configured', function () {
     $product = makePageProduct();
 
-    $this->get('/products/'.$product->slug)
+    $this->get(route('products.show', $product))
         ->assertOk()
         ->assertDontSee('wa.me/');
 });
@@ -160,7 +160,7 @@ test('technical attributes and descriptive specs render in the spec table', func
         'product_id' => $product->id, 'category_attribute_id' => $attribute->id, 'value_number' => 16,
     ]);
 
-    $this->get('/products/'.$product->slug)
+    $this->get(route('products.show', $product))
         ->assertOk()
         ->assertSee('التيار')
         ->assertSee('16')
@@ -174,7 +174,7 @@ test('only approved reviews are shown with the average rating', function () {
     Review::create(['product_id' => $product->id, 'user_id' => $user->id, 'rating' => 5, 'comment' => 'ممتاز جدًا', 'status' => 'approved']);
     Review::create(['product_id' => $product->id, 'user_id' => User::factory()->create()->id, 'rating' => 1, 'comment' => 'تعليق مرفوض', 'status' => 'rejected']);
 
-    $this->get('/products/'.$product->slug)
+    $this->get(route('products.show', $product))
         ->assertOk()
         ->assertSee('ممتاز جدًا')
         ->assertDontSee('تعليق مرفوض');
@@ -188,7 +188,7 @@ test('related products come from the same category, preferring the same brand', 
     $sameBrand = makePageProduct(['category_id' => $category->id, 'brand_id' => $brand->id, 'name' => 'منتج نفس الماركة', 'sales_count' => 1]);
     makePageProduct(['category_id' => $category->id, 'brand_id' => $otherBrand->id, 'name' => 'منتج ماركة أخرى', 'sales_count' => 999]);
 
-    $html = $this->get('/products/'.$product->slug)->assertOk()->getContent();
+    $html = $this->get(route('products.show', $product))->assertOk()->getContent();
     expect(strpos($html, 'منتج نفس الماركة'))->toBeLessThan(strpos($html, 'منتج ماركة أخرى'));
 });
 
@@ -199,7 +199,7 @@ test('gallery shows edge navigation arrows and padded image only with multiple i
     $product->addMedia(UploadedFile::fake()->image('one.jpg', 800, 800))->toMediaCollection('gallery');
     $product->addMedia(UploadedFile::fake()->image('two.jpg', 800, 800))->toMediaCollection('gallery');
 
-    $this->get(route('products.show', $product->slug))
+    $this->get(route('products.show', $product))
         ->assertOk()
         ->assertSee('data-gallery-prev', false)
         ->assertSee('data-gallery-next', false)
@@ -208,7 +208,7 @@ test('gallery shows edge navigation arrows and padded image only with multiple i
     $single = makePageProduct();
     $single->addMedia(UploadedFile::fake()->image('only.jpg', 800, 800))->toMediaCollection('gallery');
 
-    $this->get(route('products.show', $single->slug))
+    $this->get(route('products.show', $single))
         ->assertOk()
         ->assertDontSee('data-gallery-prev', false)
         ->assertDontSee('data-gallery-next', false);
@@ -220,10 +220,58 @@ test('product description is sanitized: no event handlers or javascript urls sur
             .'<a href="javascript:alert(2)">اضغط</a><script>alert(3)</script>',
     ]);
 
-    $html = $this->get('/products/'.$product->slug)->assertOk()->getContent();
+    $html = $this->get(route('products.show', $product))->assertOk()->getContent();
 
     expect($html)->toContain('<strong>عريض</strong>')
         ->and($html)->not->toContain('onclick="alert(1)"')
         ->and($html)->not->toContain('javascript:alert(2)')
         ->and($html)->not->toContain('alert(3)');
+});
+
+test('the product URL carries the slug and the id, and the old slug URL redirects to it', function () {
+    $product = makePageProduct();
+
+    $this->get('/products/'.$product->urlKey())
+        ->assertOk()
+        ->assertSee($product->name);
+
+    // "/products/{slug}" is the address the page used before the change: it
+    // still opens the product, permanently redirected to the canonical form.
+    $this->get('/products/'.$product->slug)
+        ->assertStatus(301)
+        ->assertRedirect(route('products.show', $product));
+});
+
+test('a renamed slug redirects to the canonical URL, and the old id still reaches the product', function () {
+    $product = makePageProduct();
+    $oldKey = $product->urlKey();
+
+    $product->update(['slug' => $product->slug.'-renamed']);
+
+    $this->get('/products/'.$oldKey)
+        ->assertStatus(301)
+        ->assertRedirect(route('products.show', $product));
+
+    // A slug that no longer matches with the right id lands on the product
+    // instead of a 404: that is what the id in the URL is for.
+    $this->get('/products/anything-'.$product->id)
+        ->assertStatus(301)
+        ->assertRedirect(route('products.show', $product));
+});
+
+test('the canonical product URL keeps its query string when it redirects', function () {
+    $product = makePageProduct();
+
+    $this->get('/products/'.$product->slug.'?utm_source=whatsapp')
+        ->assertStatus(301)
+        ->assertRedirect(route('products.show', $product).'?utm_source=whatsapp');
+});
+
+test('internal product links use the canonical slug-id URL', function () {
+    $product = makePageProduct();
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('/products/'.$product->urlKey(), false)
+        ->assertDontSee('/products/'.$product->slug.'"', false);
 });

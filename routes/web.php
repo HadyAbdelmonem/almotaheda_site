@@ -59,7 +59,12 @@ Route::redirect('/faq', '/pages/faq', 301);
 Route::redirect('/terms', '/pages/terms', 301);
 Route::redirect('/shipping-policy', '/pages/shipping-policy', 301);
 Route::redirect('/return-policy', '/pages/return-policy', 301);
-Route::get('/products/{slug}', ProductPage::class)->name('products.show');
+// The product URL carries the id as well as the slug ("/products/led-9w-1573"):
+// a renamed slug never breaks an old link. CanonicalProductUrl answers 301 for
+// the old "/products/{slug}" form and for a slug that no longer matches.
+Route::get('/products/{productKey}', ProductPage::class)
+    ->middleware(\App\Http\Middleware\CanonicalProductUrl::class)
+    ->name('products.show');
 
 Route::get('/categories/{slug}', ListingPage::class)->defaults('mode', 'category')->name('categories.show');
 Route::get('/brands', [\App\Http\Controllers\BrandIndexController::class, 'index'])->name('brands.index');

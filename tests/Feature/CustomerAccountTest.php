@@ -205,7 +205,7 @@ test('reviews: pending on submit, one per user, verified only with a delivered o
     expect($agg['count'])->toBe(1)->and($agg['average'])->toBe(5.0);
 
     // Storefront product page shows approved reviews only.
-    $this->get(route('products.show', $product->slug))->assertOk()->assertSee('ممتاز');
+    $this->get(route('products.show', $product))->assertOk()->assertSee('ممتاز');
 });
 
 test('review form component enforces auth and duplicate rule', function () {

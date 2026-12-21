@@ -187,7 +187,7 @@ test('cart states that shipping cost and timing are confirmed on whatsapp', func
 test('product page add to cart dispatches cart-added only after server success', function () {
     $product = cartProduct();
 
-    Livewire::test(ProductPage::class, ['slug' => $product->slug])
+    Livewire::test(ProductPage::class, ['productKey' => $product->urlKey()])
         ->call('addToCart')
         ->assertDispatched('cart-added')
         ->assertDispatched('cart-updated');

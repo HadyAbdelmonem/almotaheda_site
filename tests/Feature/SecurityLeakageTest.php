@@ -24,7 +24,7 @@ test('storefront pages and JSON-LD never leak cost price', function () {
     $product = leakageProduct();
 
     foreach ([
-        route('products.show', $product->slug),
+        route('products.show', $product),
         route('categories.show', $product->category->slug),
         url('/search?q='.urlencode('قاطع')),
         url('/'),

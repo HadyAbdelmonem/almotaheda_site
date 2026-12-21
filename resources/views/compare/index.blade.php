@@ -44,7 +44,7 @@
                                     @else
                                         <x-placeholder-image :product="$product" tone="neutral" class="h-[120px] w-[120px] border border-[#e5e6e2] [&_svg]:h-10 [&_svg]:w-10" />
                                     @endif
-                                    <a href="{{ route('products.show', $product->slug) }}" wire:navigate class="text-[15px] font-bold text-ink hover:text-[#c49a45]">{{ $product->name }}</a>
+                                    <a href="{{ route('products.show', $product) }}" wire:navigate class="text-[15px] font-bold text-ink hover:text-[#c49a45]">{{ $product->name }}</a>
                                     <livewire:compare-button :product-id="$product->id" :key="'cmp-page-'.$product->id" />
                                 </div>
                             </th>

@@ -102,7 +102,7 @@
                     $inquiryLines = [
                         __('store.whatsapp_inquiry_message', ['product' => $product->name]),
                         __('store.model_code').': '.$product->model_code,
-                        route('products.show', $product->slug),
+                        route('products.show', $product),
                     ];
                 @endphp
                 <div class="pdp-enq">

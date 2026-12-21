@@ -15,6 +15,7 @@ use App\Support\Money;
 use App\Support\ProductDisplay;
 use App\Support\Seo;
 use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 /**
@@ -27,23 +28,38 @@ use Livewire\Component;
  */
 class ProductPage extends Component
 {
-    public string $slug;
+    /**
+     * The product row this page shows. Locked: the id comes from the URL and
+     * never from the client, so a crafted update cannot swap the product out
+     * from under an add-to-cart.
+     */
+    #[Locked]
+    public ?int $productId = null;
 
     public ?int $variantId = null;
 
     public string $quantity = '1';
 
-    public function mount(string $slug): void
+    public function mount(string $productKey): void
     {
-        $this->slug = $slug;
-        $product = $this->product();
+        // CanonicalProductUrl already resolved the segment and answered any
+        // redirect; this fallback covers a direct component call.
+        $product = request()->attributes->get('product');
+
+        if (! $product instanceof Product) {
+            $product = Product::findByUrlKey($productKey);
+        }
+
+        abort_if($product === null, 404);
+
+        $this->productId = (int) $product->getKey();
         $this->quantity = app(QuantityService::class)->normalize((string) $product->min_order_quantity);
     }
 
     public function product(): Product
     {
         return Product::query()
-            ->where('slug', $this->slug)
+            ->whereKey($this->productId)
             ->where('is_active', true)
             ->with([
                 'category.parent',
@@ -276,7 +292,7 @@ class ProductPage extends Component
         ])->layout('layouts.app', [
             'title' => $product->meta_title ?: $product->name,
             'metaDescription' => $product->meta_description ?: ($product->short_description ?: $product->name),
-            'canonical' => route('products.show', $product->slug),
+            'canonical' => route('products.show', $product),
             'ogType' => 'product',
             'ogImage' => $product->getFirstMediaUrl('gallery', 'large') ?: null,
             'jsonLd' => [
@@ -284,7 +300,7 @@ class ProductPage extends Component
                 Seo::breadcrumbJsonLd(array_filter([
                     $product->category?->parent ? ['label' => $product->category->parent->name, 'url' => route('categories.show', $product->category->parent->slug)] : null,
                     $product->category ? ['label' => $product->category->name, 'url' => route('categories.show', $product->category->slug)] : null,
-                    ['label' => $product->name, 'url' => route('products.show', $product->slug)],
+                    ['label' => $product->name, 'url' => route('products.show', $product)],
                 ])),
             ],
             'gaEvents' => [Analytics::viewItem($product)],
@@ -304,7 +320,7 @@ class ProductPage extends Component
             $lines[] = __('store.quantity').': '.ProductDisplay::formatQuantity($this->quantity).' '.unit_label($product->unit_code);
             $lines[] = Money::format($pricing['unit_price']).' '.ProductDisplay::perUnitLabel($product);
         }
-        $lines[] = route('products.show', $product->slug);
+        $lines[] = route('products.show', $product);
 
         return implode("\n", $lines);
     }

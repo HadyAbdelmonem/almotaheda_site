@@ -12,7 +12,7 @@
     $pricing = $card['pricing'];
     $state = \App\Support\ProductDisplay::stockState($product, null);
     $imageUrl = \App\Support\ProductDisplay::primaryImageUrl($product, 'thumb');
-    $url = route('products.show', $product->slug);
+    $url = route('products.show', $product);
     // The design's spec line: the product's own spec values joined with a
     // middle dot. Nothing is invented — a product with no specs has no line.
     $cardSpecs = collect($product->specs ?? [])

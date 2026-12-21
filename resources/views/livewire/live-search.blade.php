@@ -39,7 +39,7 @@
             <div wire:loading.remove wire:target="query">
                 @forelse($results as $i => $result)
                     @php $card = \App\Support\ProductDisplay::cardPricing($result); @endphp
-                    <a id="live-search-result-{{ $i }}" href="{{ route('products.show', $result->slug) }}" wire:navigate
+                    <a id="live-search-result-{{ $i }}" href="{{ route('products.show', $result) }}" wire:navigate
                        role="option" x-bind:aria-selected="(active === {{ $i }}).toString()"
                        class="flex min-h-11 items-center gap-3 px-3 py-2 hover:bg-canvas focus:bg-canvas focus:outline-none"
                        x-bind:class="active === {{ $i }} ? 'bg-canvas' : ''"

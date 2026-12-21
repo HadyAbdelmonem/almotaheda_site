@@ -31,11 +31,11 @@ test('sitemap lists active catalog and pages, never _ui or inactive items', func
     $response = $this->get('/sitemap.xml')->assertOk()
         ->assertSee(route('categories.show', $category->slug), false)
         ->assertSee(route('brands.show', $brand->slug), false)
-        ->assertSee(route('products.show', $product->slug), false)
+        ->assertSee(route('products.show', $product), false)
         ->assertSee(route('pages.show', $page->slug), false);
 
     $response->assertDontSee('_ui', false)
-        ->assertDontSee(route('products.show', $hidden->slug), false)
+        ->assertDontSee(route('products.show', $hidden), false)
         ->assertDontSee('/admin', false);
 });
 
@@ -56,8 +56,8 @@ test('product page carries canonical, meta description and Product + Breadcrumb 
         'meta_description' => 'وصف مخصص للمنتج', 'cost_price' => 777777,
     ]);
 
-    $response = $this->get(route('products.show', $product->slug))->assertOk()
-        ->assertSee('<link rel="canonical" href="'.route('products.show', $product->slug).'">', false)
+    $response = $this->get(route('products.show', $product))->assertOk()
+        ->assertSee('<link rel="canonical" href="'.route('products.show', $product).'">', false)
         ->assertSee('وصف مخصص للمنتج', false)
         ->assertSee('"@type":"Product"', false)
         ->assertSee('"priceCurrency":"EGP"', false)
@@ -76,7 +76,7 @@ test('product JSON-LD includes aggregateRating only from approved reviews', func
     $other = User::factory()->create();
     Review::create(['product_id' => $product->id, 'user_id' => $other->id, 'rating' => 1, 'status' => ReviewStatus::Pending]);
 
-    $this->get(route('products.show', $product->slug))->assertOk()
+    $this->get(route('products.show', $product))->assertOk()
         ->assertSee('"@type":"AggregateRating"', false)
         ->assertSee('"ratingValue":5', false)
         ->assertSee('"reviewCount":1', false);
@@ -118,7 +118,7 @@ test('GA4 meta and server events render only when a measurement id is configured
         ->assertSee('verify-token-abc', false);
 
     $product = Product::factory()->create(['is_active' => true, 'price' => 250, 'cost_price' => 777777]);
-    $response = $this->get(route('products.show', $product->slug))->assertOk()
+    $response = $this->get(route('products.show', $product))->assertOk()
         ->assertSee('data-ga-events', false)
         ->assertSee('view_item', false);
     $response->assertDontSee('777777', false);

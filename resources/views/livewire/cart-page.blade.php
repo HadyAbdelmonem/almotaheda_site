@@ -47,7 +47,7 @@
                                     <div class="flex items-start justify-between gap-2">
                                         <h3 class="font-bold leading-snug text-ink">
                                             @if($product)
-                                                <a href="{{ route('products.show', $product->slug) }}" wire:navigate class="hover:text-link">{{ $product->name }}</a>
+                                                <a href="{{ route('products.show', $product) }}" wire:navigate class="hover:text-link">{{ $product->name }}</a>
                                             @else
                                                 {{ __('store.cart_warning_unavailable') }}
                                             @endif

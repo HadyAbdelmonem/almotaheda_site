@@ -1361,3 +1361,77 @@ body:has(.pdp-enq) [data-wa-float] { display: none !important; }
 @media (max-width: 767px) {
     .ds-slider--hero .ds-slider__slide { aspect-ratio: 4 / 3; }
 }
+
+/* ── Public content pages (21 Dec 2026) ───────────────────────────────────
+   The account, cart, checkout, auth, policy and error screens were still on
+   the pre-design utility soup: hairline 2px boxes, browser-default fields and
+   the old electric scenes. These rules give them the design's card, field,
+   state and table shapes so every public page reads as one site. They are
+   additive: no existing class changes meaning. */
+.ds-page { max-width: 1240px; margin-inline: auto; padding: 28px 16px 56px; }
+@media (min-width: 768px) { .ds-page { padding: 36px 24px 72px; } }
+.ds-page--narrow { max-width: 860px; }
+.ds-page--slim { max-width: 560px; }
+
+.ds-pagehead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.ds-pagehead h1 { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.25; letter-spacing: -0.4px; color: #0e2340; }
+.ds-pagehead p { margin: 6px 0 0; max-width: 620px; font-size: 14px; line-height: 1.9; color: #6b7280; }
+@media (min-width: 768px) { .ds-pagehead h1 { font-size: 34px; } .ds-pagehead p { font-size: 15px; } }
+
+.ds-panel { background: #fff; border: 1px solid #e5e6e2; border-radius: 16px; padding: 20px; }
+@media (min-width: 768px) { .ds-panel { padding: 26px; } }
+.ds-panel__title { margin: 0 0 14px; font-size: 17px; font-weight: 800; color: #0e2340; }
+.ds-panel--dark { background: #0e2340; border-color: #0e2340; color: #fff; }
+.ds-panel--dark .ds-panel__title { color: #e2b95f; }
+
+.ds-formgrid { display: grid; gap: 14px; }
+@media (min-width: 640px) { .ds-formgrid--2 { grid-template-columns: 1fr 1fr; } }
+.ds-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: #0e2340; }
+.ds-input { display: block; width: 100%; min-height: 54px; padding: 0 14px; border: 1px solid #d5d9d2;
+    border-radius: 2px; background: #fff; color: #0e2340; font-family: inherit; font-size: 14px; }
+textarea.ds-input { min-height: 132px; padding: 12px 14px; line-height: 1.9; resize: vertical; }
+select.ds-input { padding-inline-end: 12px; }
+.ds-input:focus { outline: 2px solid #c49a45; outline-offset: 1px; }
+.ds-input::placeholder { color: #98a2b3; }
+.ds-hint { margin-top: 6px; font-size: 12px; line-height: 1.7; color: #6b7280; }
+.ds-error { margin-top: 6px; font-size: 12px; font-weight: 700; color: #dc2626; }
+
+.ds-state { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 34px 18px; text-align: center; }
+.ds-state__ico { display: grid; place-items: center; width: 78px; height: 78px; border-radius: 50%;
+    background: #f6f4ee; color: #c49a45; margin-bottom: 4px; }
+.ds-state h1, .ds-state h2 { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.35; color: #0e2340; }
+.ds-state p { margin: 0; max-width: 430px; font-size: 14px; line-height: 1.9; color: #6b7280; }
+.ds-state__cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 8px; }
+
+.ds-pillrow { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.ds-pill { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #e5e6e2;
+    border-radius: 999px; font-size: 13px; font-weight: 600; color: #0e2340; transition: border-color .2s, color .2s; }
+.ds-pill:hover { border-color: #c49a45; color: #b98f3c; }
+
+.ds-table { width: 100%; border-collapse: collapse; }
+.ds-table th { padding: 10px 12px; border-bottom: 1px solid #e5e6e2; font-size: 12px; font-weight: 700;
+    color: #6b7280; text-align: start; white-space: nowrap; }
+.ds-table td { padding: 12px; border-bottom: 1px solid #f0f1ed; font-size: 14px; color: #1e293b; }
+.ds-table tr:last-child td { border-bottom: 0; }
+
+html[data-dark] .ds-pagehead h1 { color: #e8eef7; }
+html[data-dark] .ds-pagehead p { color: #a9b8c9; }
+html[data-dark] .ds-panel { background: #111d2b; border-color: #25384d; }
+html[data-dark] .ds-panel__title { color: #e8eef7; }
+html[data-dark] .ds-panel--dark { background: #0b1420; border-color: #25384d; }
+html[data-dark] .ds-label { color: #e8eef7; }
+html[data-dark] .ds-input { background: #0b1420; border-color: #22344a; color: #e8eef7; }
+html[data-dark] .ds-input::placeholder { color: #7d8ea3; }
+html[data-dark] .ds-hint { color: #a9b8c9; }
+html[data-dark] .ds-state__ico { background: #16273a; color: #e2b95f; }
+html[data-dark] .ds-state h1, html[data-dark] .ds-state h2 { color: #e8eef7; }
+html[data-dark] .ds-state p { color: #a9b8c9; }
+html[data-dark] .ds-pill { border-color: #25384d; color: #e8eef7; }
+html[data-dark] .ds-pill:hover { border-color: #e2b95f; color: #e2b95f; }
+html[data-dark] .ds-table th { color: #a9b8c9; border-bottom-color: #25384d; }
+html[data-dark] .ds-table td { color: #e8eef7; border-bottom-color: #1b2a3b; }
+
+/* Body copy and muted copy on the night theme: .text-ink was already mapped,
+   these two were left at their light values on every public page. */
+html[data-dark] .text-muted { color: #93a4bb; }
+html[data-dark] .text-body { color: #c3cfdd; }

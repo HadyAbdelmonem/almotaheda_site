@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
 @section('content')
-    <section class="mx-auto max-w-3xl px-4 py-8 md:px-6 md:py-10">
+    <section class="ds ds-page ds-page--narrow">
         <x-breadcrumbs :items="[['label' => 'الفرع', 'url' => null]]" />
-        <h1 class="mt-4 text-3xl font-extrabold text-ink">الفرع</h1>
-        <p class="mt-2 max-w-2xl text-muted">مكان الفرع وبيانات التواصل.</p>
+        <h1 class="mt-4 text-[26px] font-extrabold leading-tight text-ink md:text-[34px]">الفرع</h1>
+        <p class="mt-2 max-w-2xl text-sm leading-[1.9] text-muted md:text-[15px]">مكان الفرع وبيانات التواصل.</p>
 
-        <div class="mt-6 rounded-sm border border-wire bg-white p-5 md:p-6">
-            <h2 class="text-xl font-extrabold text-ink">العنوان</h2>
+        <div class="ds-panel mt-6">
+            <h2 class="ds-panel__title">العنوان</h2>
             @php $branchAddress = trim((string) setting('address', '')); @endphp
             <p class="mt-2 flex items-start gap-2 text-body">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="mt-1 shrink-0" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -16,8 +16,8 @@
             <p class="mt-3 text-sm text-muted">قبل ما تيجي، كلمنا على واتساب عشان نتأكد إن الفرع مفتوح ونجهّز طلبك.</p>
         </div>
 
-        <div class="mt-4 rounded-sm border border-wire bg-white p-5 md:p-6">
-            <h2 class="text-xl font-extrabold text-ink">التواصل</h2>
+        <div class="ds-panel mt-4">
+            <h2 class="ds-panel__title">التواصل</h2>
             @php
                 $branchPhones = \App\Support\StoreContact::phones();
                 $branchPhones = is_array($branchPhones) ? array_values(array_filter(array_map(fn ($p) => trim((string) $p), $branchPhones))) : [];
@@ -40,12 +40,12 @@
             <x-whatsapp-button :message="__('store.whatsapp_general_message')" class="mt-4" />
         </div>
 
-        <div class="mt-5 rounded-sm bg-ink p-5 text-white">
+        <div class="mt-5 rounded-[16px] bg-ink p-5 text-white">
             <p class="font-extrabold text-primary">محتاج توصيل؟</p>
             <p class="mt-1 text-sm text-white/80">بنوصل لـ٢٧ محافظة، والشحن بيظهر قبل تأكيد الطلب.</p>
             <div class="mt-3 flex flex-wrap gap-2">
-                <a href="{{ url('/pages/shipping-policy') }}" class="x-btn inline-flex items-center bg-primary font-extrabold text-ink">سياسة الشحن</a>
-                <a href="{{ url('/products') }}" class="inline-flex min-h-11 items-center rounded-lg border border-white/25 px-4 font-semibold hover:border-primary hover:text-primary">كل المنتجات</a>
+                <a href="{{ url('/pages/shipping-policy') }}" class="ds-btn ds-btn--gold">سياسة الشحن</a>
+                <a href="{{ url('/products') }}" class="inline-flex min-h-[54px] items-center rounded-[2px] border border-white/40 px-6 text-sm font-bold text-white hover:border-primary hover:text-primary">كل المنتجات</a>
             </div>
         </div>
     </section>

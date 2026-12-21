@@ -1,18 +1,23 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="ds mx-auto max-w-7xl px-4 pb-14 pt-7 md:px-6">
+<div class="ds ds-page">
     <x-breadcrumbs :items="[['label' => __('store.compare')]]" />
     <p class="ds-lbl mt-4">{{ __("store.compare") }}</p>
-    <h1 class="mt-2 text-[32px] font-extrabold leading-[1.2] text-ink">{{ __('store.compare') }}</h1>
+    <h1 class="mt-2 text-[26px] font-extrabold leading-[1.2] text-ink md:text-[34px]">{{ __('store.compare') }}</h1>
 
-    <div class="mt-4 border-b border-[#e5e6e2]"></div>
+    <div class="mt-4 border-b border-wire"></div>
 
     @if($products->isEmpty())
-        <div class="mt-8 border border-[#e5e6e2] bg-white px-6 py-14 text-center">
-            <p class="text-xl font-extrabold text-ink">{{ __('store.compare_empty') }}</p>
-            <p class="mt-1 text-[#6b7280]">{{ __('store.compare_empty_hint') }}</p>
-            <a href="{{ route('products.index') }}" wire:navigate class="ds-btn ds-btn--gold mt-6">{{ __('store.browse_catalog') }}</a>
+        <div class="ds-panel mt-8">
+            <div class="ds-state">
+                <span class="ds-state__ico"><x-icons.plug-socket :size="34" /></span>
+                <h2>{{ __('store.compare_empty') }}</h2>
+                <p>{{ __('store.compare_empty_hint') }}</p>
+                <div class="ds-state__cta">
+                    <a href="{{ route('products.index') }}" wire:navigate class="ds-btn ds-btn--gold">{{ __('store.browse_catalog') }}</a>
+                </div>
+            </div>
         </div>
     @else
         {{-- Arabic counts 1 and 2 differently; "1 منتجات" reads like a typo. --}}
@@ -24,7 +29,7 @@
         {{-- The wide table must scroll inside this box, never widen the page:
              on a phone an unbounded min-width widens the layout viewport
              itself (measured: 494px page on a 390px device). --}}
-        <div class="mt-6 w-full max-w-full overflow-x-auto border border-[#e5e6e2] bg-white"
+        <div class="mt-6 w-full max-w-full overflow-x-auto rounded-[16px] border border-wire bg-white"
              style="max-width: calc(100vw - 2rem)">
             <table class="ds-cmp w-full border-collapse text-start md:min-w-[640px]">
                 <thead>

@@ -1,18 +1,23 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="ds mx-auto max-w-6xl px-4 pb-16 pt-8">
-    <p class="ds-lbl mt-6">محفوظاتك</p>
-    <h1 class="mt-2 text-[32px] font-extrabold leading-[1.2] text-ink">{{ __('store.my_wishlist') }}</h1>
-    <div class="mt-4 border-b border-[#e5e6e2]"></div>
+<div class="ds ds-page">
+    <p class="ds-lbl mt-4">محفوظاتك</p>
+    <h1 class="mt-2 text-[26px] font-extrabold leading-[1.2] text-ink md:text-[34px]">{{ __('store.my_wishlist') }}</h1>
+    <div class="mt-4 border-b border-wire"></div>
 
     @if($products->isEmpty())
-        <div class="mt-8 border border-[#e5e6e2] bg-white p-10">
-            <x-electric.scene name="empty-wishlist">
-                <p class="text-xl font-extrabold text-ink">{{ __('store.empty_wishlist') }}</p>
-                <p class="text-[15px] text-[#6b7280]">{{ __('store.empty_wishlist_hint') }}</p>
-                <a href="{{ route('products.index') }}" wire:navigate class="ds-btn ds-btn--gold mt-1">{{ __('store.browse_catalog') }}</a>
-            </x-electric.scene>
+        <div class="ds-panel mt-8">
+            <div class="ds-state">
+                <span class="ds-state__ico">
+                    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-9.5A3.9 3.9 0 0 1 12 7a3.9 3.9 0 0 1 7 3.5C19 15.5 12 20 12 20z"/></svg>
+                </span>
+                <h2>{{ __('store.empty_wishlist') }}</h2>
+                <p>{{ __('store.empty_wishlist_hint') }}</p>
+                <div class="ds-state__cta">
+                    <a href="{{ route('products.index') }}" wire:navigate class="ds-btn ds-btn--gold">{{ __('store.browse_catalog') }}</a>
+                </div>
+            </div>
         </div>
     @else
         <p class="mt-4 text-sm text-body">

@@ -11,10 +11,10 @@
     @foreach($navItems as $item)
         <a href="{{ route($item['route']) }}" wire:navigate
            @if($item['active']) aria-current="page" @endif
-           class="inline-flex min-h-11 shrink-0 items-center border px-4 text-[13px] font-semibold transition-colors {{ $item['active'] ? 'border-[#c49a45] text-[#c49a45]' : 'border-[#e5e6e2] bg-white text-ink hover:border-[#c49a45] hover:text-[#c49a45]' }}">{{ $item['label'] }}</a>
+           class="ds-pill {{ $item['active'] ? '!border-[#c49a45] !text-[#c49a45]' : 'bg-white' }}">{{ $item['label'] }}</a>
     @endforeach
     <form method="POST" action="{{ route('logout') }}" class="ms-2 shrink-0">
         @csrf
-        <button type="submit" class="inline-flex min-h-11 items-center px-2 text-[13px] font-semibold text-[#6b7280] transition-colors hover:text-[#c49a45]">{{ __('store.logout') }}</button>
+        <button type="submit" class="inline-flex min-h-11 items-center px-2 text-[13px] font-semibold text-muted transition-colors hover:text-[#c49a45]">{{ __('store.logout') }}</button>
     </form>
 </nav>

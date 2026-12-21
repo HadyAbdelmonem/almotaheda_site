@@ -8,13 +8,17 @@
         /* Standalone document on purpose: it prints on its own, with no site
            chrome, and keeps the shop's look — navy band, gold rule, hairlines,
            Cairo, Latin digits in tabular figures. */
-        @font-face { font-family: 'Cairo'; font-weight: 400; font-display: swap; src: url('/fonts/cairo-400.woff2') format('woff2'); }
-        @font-face { font-family: 'Cairo'; font-weight: 500 700; font-display: swap; src: url('/fonts/cairo-700.woff2') format('woff2'); }
-        @font-face { font-family: 'Cairo'; font-weight: 800 900; font-display: swap; src: url('/fonts/cairo-800.woff2') format('woff2'); }
+        /* The shop's own faces since the design pass (21 Dec 2026): the sheet
+           and the site must not look like two different shops. Cairo stays as
+           the fallback so a slow font never changes the print metrics. */
+        @font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 400; font-display: swap; src: url('/fonts/ibm-plex-sans-arabic-400.woff2') format('woff2'); }
+        @font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 500; font-display: swap; src: url('/fonts/ibm-plex-sans-arabic-500.woff2') format('woff2'); }
+        @font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 600; font-display: swap; src: url('/fonts/ibm-plex-sans-arabic-600.woff2') format('woff2'); }
+        @font-face { font-family: 'IBM Plex Sans Arabic'; font-weight: 700; font-display: swap; src: url('/fonts/ibm-plex-sans-arabic-700.woff2') format('woff2'); }
 
         * { box-sizing: border-box; }
         body { margin: 0; background: #f6f9fd; color: #0e2340;
-            font-family: 'Cairo', system-ui, sans-serif; font-size: 13px; line-height: 1.7; }
+            font-family: 'IBM Plex Sans Arabic', 'Cairo', system-ui, sans-serif; font-size: 13px; line-height: 1.7; }
         .sheet { width: 210mm; min-height: 297mm; margin: 12px auto; background: #fff;
             box-shadow: 0 1px 3px rgba(14, 35, 64, .12); }
         .band { background: #0e2340; color: #fff; padding: 14mm 14mm 10mm; display: flex;
@@ -26,11 +30,11 @@
         .rule { height: 3px; background: #c49a45; }
         .body { padding: 10mm 14mm 14mm; }
         h1 { font-size: 17px; font-weight: 800; margin: 0 0 2px; }
-        h2 { font-size: 12px; font-weight: 800; color: #6b7684; margin: 0 0 6px;
+        h2 { font-size: 12px; font-weight: 800; color: #6b7280; margin: 0 0 6px;
             letter-spacing: .02em; text-transform: none; }
         .cols { display: flex; gap: 10mm; margin-bottom: 8mm; }
         .col { flex: 1 1 0; min-width: 0; }
-        .muted { color: #6b7684; font-size: 11.5px; }
+        .muted { color: #6b7280; font-size: 11.5px; }
         .num { font-variant-numeric: tabular-nums; unicode-bidi: isolate; direction: ltr; display: inline-block; }
         table { width: 100%; border-collapse: collapse; }
         thead th { background: #0e2340; color: #fff; font-size: 11.5px; font-weight: 700;
@@ -44,7 +48,7 @@
         .totals tr.grand th, .totals tr.grand td { border-top: 1px solid #0e2340; padding-top: 7px;
             font-size: 14px; font-weight: 800; color: #0e2340; }
         .foot { margin-top: 10mm; border-top: 1px solid #e5e6e2; padding-top: 5mm;
-            display: flex; justify-content: space-between; gap: 10mm; font-size: 11px; color: #6b7684; }
+            display: flex; justify-content: space-between; gap: 10mm; font-size: 11px; color: #6b7280; }
         .print { position: fixed; inset-block-start: 12px; inset-inline-start: 12px; padding: 8px 16px;
             border: 0; border-radius: 6px; background: #c49a45; color: #0b2545; font: inherit; font-weight: 800; cursor: pointer; }
         /* On a phone the A4 sheet does not fit: the on-screen version gets a
@@ -64,7 +68,7 @@
             .items tbody tr:last-child { border-bottom: 1px solid #0e2340; }
             .items tbody td { border: 0; padding: 2px 0; display: flex; align-items: baseline;
                 justify-content: space-between; gap: 12px; }
-            .items tbody td::before { content: attr(data-label); color: #6b7684;
+            .items tbody td::before { content: attr(data-label); color: #6b7280;
                 font-size: 11.5px; flex: 0 0 auto; }
             .items tbody td:first-child { font-weight: 700; display: block; padding-bottom: 6px; }
             .items tbody td:first-child::before { content: none; }

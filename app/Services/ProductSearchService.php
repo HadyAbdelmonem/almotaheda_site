@@ -100,15 +100,52 @@ class ProductSearchService
     }
 
     /**
+     * Ids of active products whose model code or variant SKU equals the query.
+     * Both columns are indexed, so this stays a cheap lookup even on a large
+     * catalogue; the typeahead uses it so an exact code hit is never lost when
+     * the candidate window is bounded.
+     *
+     * @return array<int>
+     */
+    public function exactMatchIds(string $search, int $limit = 10): array
+    {
+        $normalized = ArabicNormalizer::normalize($search);
+        if ($normalized === '') {
+            return [];
+        }
+
+        $variants = array_values(array_unique([$search, $normalized, mb_strtoupper($normalized)]));
+
+        return Product::query()
+            ->where('is_active', true)
+            ->where(function (Builder $q) use ($variants) {
+                $q->whereIn('model_code', $variants)
+                    ->orWhereHas('variants', fn (Builder $v) => $v->whereIn('sku', $variants));
+            })
+            ->orderBy('id')
+            ->limit($limit)
+            ->pluck('id')
+            ->all();
+    }
+
+    /**
      * Rank an already token-matched product id set: exact model code or
      * SKU first, then products whose search_text contains every token as
      * a whole word, then the rest. Returns ids in ranked order.
      *
+     * $limit caps how many of the given ids are scored, for callers that hold a
+     * large match set: ranking happens in PHP, so it is bounded to the rows
+     * that can actually appear on the page.
+     *
      * @param  array<int>  $productIds
      * @return array<int>
      */
-    public function rankIds(array $productIds, string $search): array
+    public function rankIds(array $productIds, string $search, ?int $limit = null): array
     {
+        if ($limit !== null && count($productIds) > $limit) {
+            $productIds = array_slice($productIds, 0, $limit);
+        }
+
         if ($productIds === []) {
             return [];
         }

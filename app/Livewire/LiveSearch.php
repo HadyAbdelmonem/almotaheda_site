@@ -17,6 +17,9 @@ use Livewire\Component;
  */
 class LiveSearch extends Component
 {
+    /** How many matches the typeahead pulls out of SQL before ranking. */
+    private const CANDIDATE_LIMIT = 200;
+
     #[Url(as: 'q', except: '')]
     public string $query = '';
 
@@ -26,10 +29,18 @@ class LiveSearch extends Component
         $query = trim($this->query);
         if (mb_strlen($query) >= 2) {
             $service = app(ProductSearchService::class);
+            // The typeahead shows six results, so it never needs every match: a
+            // common word matches thousands of products on a 15k catalogue.
+            // Candidates are bounded in SQL, and an exact model/SKU hit is
+            // looked up on its own (indexed) so it can never fall outside the
+            // window. Previously every matched product was loaded with its
+            // variants and sorted in PHP to pick six.
             $matchedIds = $service->applyToQuery(
                 Product::query()->where('is_active', true),
                 $query
-            )->pluck('id')->all();
+            )->orderByDesc('sales_count')->orderBy('id')
+                ->limit(self::CANDIDATE_LIMIT)
+                ->pluck('id')->all();
 
             // Same safety net as the listing page: a FULLTEXT miss falls back
             // to the substring search rather than showing "no results".
@@ -37,8 +48,12 @@ class LiveSearch extends Component
                 $matchedIds = $service->applyLike(
                     Product::query()->where('is_active', true),
                     $query
-                )->pluck('id')->all();
+                )->orderByDesc('sales_count')->orderBy('id')
+                    ->limit(self::CANDIDATE_LIMIT)
+                    ->pluck('id')->all();
             }
+
+            $matchedIds = array_values(array_unique([...$service->exactMatchIds($query), ...$matchedIds]));
 
             $rankedIds = array_slice($service->rankIds($matchedIds, $query), 0, 6);
             if ($rankedIds !== []) {

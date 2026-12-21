@@ -27,6 +27,9 @@ class ListingPage extends Component
 {
     use WithPagination;
 
+    /** How many matches relevance ranking looks at (search listing only). */
+    private const SEARCH_RANK_LIMIT = 500;
+
     /** 'category' | 'brand' | 'search' */
     public string $mode = 'category';
 
@@ -179,26 +182,37 @@ class ListingPage extends Component
         ];
 
         // Filterable technical attributes for this scope + their present values.
+        // One query for every filterable attribute: the product ids stay in the
+        // database as a subquery, and the attribute definition comes from the
+        // collection in hand. The previous per-attribute loop shipped every
+        // matching product id to PHP once per attribute and lazy-loaded the
+        // attribute row for every value (about 830 queries on a 500-product
+        // category page).
         $filterAttributes = $this->filterableAttributes($category, $scope);
         $attrOptions = [];
-        foreach ($filterAttributes as $attribute) {
-            $scopeProductIds = (clone $scope)->pluck('id');
-            $values = ProductAttributeValue::query()
-                ->where('category_attribute_id', $attribute->id)
+        if ($filterAttributes->isNotEmpty()) {
+            $scopeProductIds = (clone $scope)->select('id');
+            $valuesByAttribute = ProductAttributeValue::query()
+                ->whereIn('category_attribute_id', $filterAttributes->pluck('id')->all())
                 ->whereIn('product_id', $scopeProductIds)
                 ->get()
-                ->map(fn ($v) => $this->filterValueOf($v))
-                ->filter(fn ($v) => $v !== null && $v !== '')
-                ->unique()
-                ->sort()
-                ->values()
-                ->take((int) setting('catalog_filter_max_options', 12));
-            if ($values->isNotEmpty()) {
-                $attrOptions[$attribute->key] = [
-                    'attribute' => $attribute,
-                    'values' => $values,
-                    'labels' => $values->mapWithKeys(fn ($v) => [$v => $this->filterLabelOf($attribute, $v)]),
-                ];
+                ->groupBy('category_attribute_id');
+            $maxOptions = (int) setting('catalog_filter_max_options', 12);
+            foreach ($filterAttributes as $attribute) {
+                $values = ($valuesByAttribute[$attribute->id] ?? collect())
+                    ->map(fn ($v) => $this->filterValueOf($v, $attribute))
+                    ->filter(fn ($v) => $v !== null && $v !== '')
+                    ->unique()
+                    ->sort()
+                    ->values()
+                    ->take($maxOptions);
+                if ($values->isNotEmpty()) {
+                    $attrOptions[$attribute->key] = [
+                        'attribute' => $attribute,
+                        'values' => $values,
+                        'labels' => $values->mapWithKeys(fn ($v) => [$v => $this->filterLabelOf($attribute, $v)]),
+                    ];
+                }
             }
         }
 
@@ -260,11 +274,22 @@ class ListingPage extends Component
         // --- Sort with a stable secondary key. Search results default to
         // relevance ranking (exact model/SKU, then full-token, then partial).
         if ($this->mode === 'search' && $this->sort === 'latest') {
-            $rankedIds = app(ProductSearchService::class)
-                ->rankIds((clone $query)->pluck('id')->all(), $this->searchQuery);
+            // Rank a bounded candidate set. Relevance only reorders the first
+            // pages, and the match set can be thousands of rows on a 15k
+            // catalogue: ranking it meant loading every matched product into
+            // PHP and building a CASE with thousands of WHEN branches. The
+            // window is taken in SQL, and the trailing orderBy keeps paging
+            // stable for everything outside it.
+            $candidateIds = (clone $query)
+                ->orderByDesc('sales_count')
+                ->orderBy('id')
+                ->limit(self::SEARCH_RANK_LIMIT)
+                ->pluck('id')
+                ->all();
+            $rankedIds = app(ProductSearchService::class)->rankIds($candidateIds, $this->searchQuery);
             if ($rankedIds !== []) {
                 $cases = implode(' ', array_map(fn ($i) => 'WHEN ? THEN '.$i, array_keys($rankedIds)));
-                $query->orderByRaw("CASE id {$cases} ELSE 999999 END", $rankedIds);
+                $query->orderByRaw("CASE id {$cases} ELSE 999999 END", $rankedIds)->orderBy('id');
             }
         }
         $query = match ($this->sort) {
@@ -365,9 +390,11 @@ class ListingPage extends Component
             ->values();
     }
 
-    private function filterValueOf(ProductAttributeValue $value): ?string
+    private function filterValueOf(ProductAttributeValue $value, ?CategoryAttribute $attribute = null): ?string
     {
-        return match ($value->attribute?->data_type) {
+        $attribute ??= $value->attribute;
+
+        return match ($attribute?->data_type) {
             'number' => $value->value_number !== null ? rtrim(rtrim((string) $value->value_number, '0'), '.') : null,
             'boolean' => $value->value_boolean !== null ? ($value->value_boolean ? '1' : '0') : null,
             default => $value->value_text,

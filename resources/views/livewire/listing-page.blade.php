@@ -23,11 +23,18 @@
         </div>
     @endif
 
-    {{-- Mobile filter/sort bar (sticky under the header, §6.3) --}}
-    <div class="ds-bar sticky top-16 z-30 mt-4 flex gap-2 lg:hidden" x-data>
+    {{-- Mobile filter/sort bar (§6.3): pinned exactly under the header, with the
+         panel opening in the page's own flow right below it. It used to borrow
+         the header's .ds-bar class and open a bottom sheet over the results,
+         which read as a floating bar over the page (owner request, 22 Dec
+         2026). The offset comes from --hdr-h, measured on the live header. --}}
+    <div class="ds-filtwrap lg:hidden" x-data="{ filtersOpen: false }" wire:ignore.self>
+    <div class="ds-filtbar">
         <button type="button" class="ds-bar__btn"
-                x-on:click="document.getElementById('filter-sheet').showModal()">
-            {{ __('store.filters') }}
+                x-on:click="filtersOpen = !filtersOpen"
+                x-bind:aria-expanded="filtersOpen ? 'true' : 'false'"
+                aria-controls="filter-pane">
+            {{ __('store.filters') }}@if($hasActiveFilters)<span class="ds-filtbar__on" aria-hidden="true"></span>@endif
         </button>
         <label class="ds-bar__sort">
             <span class="font-bold">{{ __('store.sort') }}</span>
@@ -38,6 +45,17 @@
                 <option value="best_sellers">{{ __('store.sort_best_sellers') }}</option>
             </select>
         </label>
+    </div>
+
+        <div id="filter-pane" class="ds-filtpane" x-show="filtersOpen" x-cloak>
+            <div class="ds-filter__head">
+                <h2>{{ __('store.filters') }}</h2>
+                <button type="button" class="ds-filter__clear" x-on:click="filtersOpen = false">
+                    {{ __('store.close') }}
+                </button>
+            </div>
+            @include('livewire.partials.listing-filters', ['prefix' => 'm'])
+        </div>
     </div>
 
     <div class="mt-4 grid gap-6 lg:grid-cols-[260px_1fr]">
@@ -109,27 +127,4 @@
         </section>
     </div>
 
-    {{-- Mobile filter bottom-sheet: native <dialog> gives focus containment,
-         Escape-to-close and focus restoration without any package (M33). --}}
-    {{-- wire:ignore.self keeps the sheet's own open attribute across Livewire
-         morphs, so ticking a brand no longer slams the sheet shut; its
-         children still update with the new filter state. --}}
-    <dialog id="filter-sheet" wire:ignore.self
-            class="m-0 mt-auto max-h-[85vh] w-full max-w-none rounded-t-2xl p-0 shadow-md backdrop:bg-ink/50 lg:hidden"
-            x-data x-on:click="if ($event.target === $el) $el.close()">
-        <div class="sticky top-0 bg-surface px-4 pb-3 pt-2">
-            <div class="flex justify-center pb-2">
-                <span class="h-1.5 w-12 rounded-full bg-wire" aria-hidden="true"></span>
-            </div>
-            <div class="flex items-center justify-between">
-                <h2 class="font-extrabold text-ink">{{ __('store.filters') }}</h2>
-                <button type="button" class="min-h-11 min-w-11 text-xl font-bold leading-none"
-                        x-on:click="document.getElementById('filter-sheet').close()"
-                        aria-label="{{ __('store.close') }}">×</button>
-            </div>
-        </div>
-        <div class="overflow-y-auto px-4 pb-6">
-            @include('livewire.partials.listing-filters', ['prefix' => 'm'])
-        </div>
-    </dialog>
 </div>

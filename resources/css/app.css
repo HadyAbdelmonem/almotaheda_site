@@ -1470,3 +1470,20 @@ html[data-dark] .ds-table td { color: #e8eef7; border-bottom-color: #1b2a3b; }
    these two were left at their light values on every public page. */
 html[data-dark] .text-muted { color: #93a4bb; }
 html[data-dark] .text-body { color: #c3cfdd; }
+
+/* ── The floating WhatsApp button and the two fields it covered ────────────
+   The button is fixed to the corner, so whatever reaches that corner passes
+   under it as the page scrolls. Two cases were reported on 22 Dec 2026: the
+   notes box on checkout at desktop widths, and the branch and contact maps at
+   phone widths. Both keep a strip clear of the button instead of sitting
+   behind it; the button itself stays visible on every page. */
+@media (min-width: 1024px) {
+    /* 56px wide, 36px in from the right edge: the last 92px are the button's. */
+    #co-notes { max-width: calc(100% - 92px); }
+}
+@media (max-width: 1023.98px) {
+    /* 44px wide at right: 12px: the last 56px are the button's. */
+    #co-notes { max-width: calc(100% - 56px); }
+    /* The map fills its card, so the card keeps the strip. */
+    div:has(> iframe[src*="maps.google"]) { padding-right: 44px; }
+}

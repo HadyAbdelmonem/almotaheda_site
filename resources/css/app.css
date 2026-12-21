@@ -1562,3 +1562,12 @@ div:has(> #co-notes) { padding-right: 40px; }
     /* The map fills its card, so the card keeps the strip. */
     div:has(> iframe[src*="maps.google"]) { padding-right: 44px; }
 }
+
+/* The mobile filter bar's wrapper only exists to hold the bar and its panel,
+   so its box is exactly as tall as the closed bar and `position: sticky` had
+   no room to travel: the bar scrolled away with the results (measured at
+   360px, 22 Dec 2026). `display: contents` removes that box, so the bar sticks
+   against the results column instead. */
+@media (max-width: 1023.98px) {
+    .ds-filtwrap { display: contents; }
+}

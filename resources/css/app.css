@@ -1200,9 +1200,37 @@ html[data-dark] .ds-brands__track .ds-brand:not(.ds-brand--swap) { background: #
 html[data-dark] .ds-brands__track .ds-brand:not(.ds-brand--swap):has(> span) { background: #111d2b; border-color: #22344a; }
 html[data-dark] .ds-brand:not(.ds-brand--swap) .ds-brand__img { height: 42px; }
 
+/* Brands as a still grid (owner decision, 22 Dec 2026): the marquee is gone.
+   2 per row on a phone, 3 from 768px, 4-6 on desktop, every card at least
+   100px tall so no logo is squeezed. */
+.ds-brands__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+@media (min-width: 768px) { .ds-brands__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 1024px) { .ds-brands__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1440px) { .ds-brands__grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.ds-brands__grid .ds-brand { display: flex; align-items: center; justify-content: center;
+    min-height: 100px; margin: 0; padding: 16px; background: #fff;
+    border: 1px solid var(--color-wire); border-radius: 8px; }
+.ds-brands__grid .ds-brand__img { height: auto; max-height: 56px; width: auto; max-width: 100%; object-fit: contain; }
+.ds-brands__grid .ds-brand__swap-img { height: 44px; width: 100%; max-width: 100%; background-size: contain; }
+html[data-dark] .ds-brands__grid .ds-brand { background: #111d2b; border-color: #22344a; }
+/* A logo with no night file keeps its own ink on a neutral plate, not a
+   glaring white box in the middle of a dark page. */
+html[data-dark] .ds-brands__grid .ds-brand:not(.ds-brand--swap) { background: #f5f6f8; border-color: #e5e6e2; }
+html[data-dark] .ds-brands__grid .ds-brand:not(.ds-brand--swap):has(> span) { background: #111d2b; border-color: #22344a; }
+
 /* Compare table: a fixed label column, product columns share the rest. */
 .ds-cmp { table-layout: fixed; }
-.ds-cmp th:first-child, .ds-cmp td:first-child { width: 150px; }
+/* The table keeps its own minimum width and scrolls inside its box, so a
+   phone never widens the page; the label column stays put while the
+   products scroll under it. */
+.ds-cmpwrap { background: #fff; }
+html[data-dark] .ds-cmpwrap { background: #111d2b; border-color: #22344a; }
+.ds-cmp { min-width: calc(112px + var(--cmp-cols, 2) * 190px); }
+@media (min-width: 768px) { .ds-cmp { min-width: max(640px, calc(112px + var(--cmp-cols, 2) * 190px)); } }
+.ds-cmp th:first-child, .ds-cmp td:first-child { width: 112px; position: sticky; right: 0; z-index: 2;
+    background: #fff; box-shadow: -1px 0 0 var(--color-wire); }
+@media (min-width: 768px) { .ds-cmp th:first-child, .ds-cmp td:first-child { width: 150px; } }
+html[data-dark] .ds-cmp th:first-child, html[data-dark] .ds-cmp td:first-child { background: #111d2b; }
 .ds-cmp thead th { vertical-align: top; }
 
 /* Endless product rows: two identical halves, translated by exactly half.
@@ -1355,6 +1383,13 @@ body:has(.pdp-enq) [data-wa-float] { display: none !important; }
 .ds-cov__in { display: block; padding: 22px 24px 26px; }
 .ds-cov__in h3 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.3px; color: var(--color-ink); }
 .ds-cov__in p { margin: 8px 0 0; font-size: 14px; line-height: 1.7; color: #6b7684; }
+/* Catalogue cards had no night rules at all: white cards with light text. */
+html[data-dark] .ds-cov { background: #111d2b; border-color: #22344a; }
+html[data-dark] .ds-cov:hover { box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
+html[data-dark] .ds-cov__art { background: #0f1a27; border-bottom-color: #22344a; }
+html[data-dark] .ds-cov__art:has(img) { background: #f5f6f8; border-bottom-color: #e5e6e2; }
+html[data-dark] .ds-cov__in h3 { color: #e8eef7; }
+html[data-dark] .ds-cov__in p { color: #9aa7b6; }
 
 /* عرض سعر واحد لمشروعك كله (design .trade). */
 .ds-trade { background: #07111d; color: #fff; }

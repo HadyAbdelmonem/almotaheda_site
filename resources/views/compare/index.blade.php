@@ -29,9 +29,9 @@
         {{-- The wide table must scroll inside this box, never widen the page:
              on a phone an unbounded min-width widens the layout viewport
              itself (measured: 494px page on a 390px device). --}}
-        <div class="mt-6 w-full max-w-full overflow-x-auto rounded-[16px] border border-wire bg-white"
+        <div class="ds-cmpwrap mt-6 w-full max-w-full overflow-x-auto rounded-[16px] border border-wire"
              style="max-width: calc(100vw - 2rem)">
-            <table class="ds-cmp w-full border-collapse text-start md:min-w-[640px]">
+            <table class="ds-cmp w-full border-collapse text-start" style="--cmp-cols: {{ $products->count() }}">
                 <thead>
                     <tr>
                         <th class="w-32 border-b border-[#e5e6e2] p-3 text-start text-sm font-bold text-[#6b7280]">{{ __('store.product') }}</th>

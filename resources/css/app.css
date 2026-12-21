@@ -1168,17 +1168,24 @@ html[data-dark] .ds-bar__sort select { color: #e8eef7; background-color: transpa
 html[data-dark] .pw__eye { color: #93a4bb; }
 html[data-dark] .pw__eye:hover { color: #e2b95f; background: rgba(226, 185, 95, .12); }
 
-/* Brand strip: supplied logos, self-scrolling, sized by height only. */
-.ds-brands__view { overflow: hidden; position: relative; padding: 6px 0 10px; direction: ltr;
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0, #000 4%, #000 96%, transparent 100%); }
-.ds-brands__track { display: flex; align-items: center; gap: 0; width: max-content; direction: ltr; animation: ds-brand-scroll 34s linear infinite; }
-.ds-brands__view:hover .ds-brands__track { animation-play-state: paused !important; }
+/* Brand strip: supplied logos travelling in a slow endless loop.
+   Owner decision, 22 Dec 2026: the cards move for everyone all the time, at a
+   pace well below the product rows (110s per half against their 70s), the
+   cards are big enough to read on a phone, and the row is clipped by its own
+   container so the page never scrolls sideways. */
+.ds-brands__view { overflow: hidden; position: relative; padding: 6px 0 10px; direction: ltr; }
+.ds-brands__track { display: flex; align-items: stretch; width: max-content; direction: ltr;
+    animation: ds-brand-scroll 160s linear infinite; }
+.ds-brands__half { display: flex; align-items: stretch; }
 @keyframes ds-brand-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 /* Scoped to the strip: the same class name is used by the /brands page cards,
    and an unscoped rule here painted those white in dark mode. */
-.ds-brands__track .ds-brand { display: flex; align-items: center; justify-content: center; min-height: 64px; padding: 0 6px; margin-inline: 22px; }
+.ds-brands__track .ds-brand { display: flex; align-items: center; justify-content: center;
+    flex: 0 0 auto; width: clamp(190px, 44vw, 270px); min-height: clamp(120px, 32vw, 150px);
+    margin: 0 12px 0 0; padding: 16px; background: #fff;
+    border: 1px solid var(--color-wire); border-radius: 8px; }
 .ds-brand__img { height: 34px; width: auto; max-width: none; object-fit: contain; }
+.ds-brands__track .ds-brand__img { height: auto; max-height: 68px; width: auto; max-width: 100%; object-fit: contain; }
 .ds-brand--plate { background: #fff; border: 1px solid #e5e6e2; border-radius: 6px; padding: 6px 14px; }
 .ds-brand--plate .ds-brand__img { height: 42px; }
 .ds-brand__img--dark { display: none; }
@@ -1187,36 +1194,18 @@ html[data-dark] .pw__eye:hover { color: #e2b95f; background: rgba(226, 185, 95, 
    is not. */
 .ds-brand__swap-img { display: block; height: 34px; width: 203px; max-width: none;
     background-image: var(--brand-logo-light); background-size: contain; background-position: center; background-repeat: no-repeat; }
+.ds-brands__track .ds-brand__swap-img { height: 56px; width: 100%; max-width: 100%; }
 html[data-dark] .ds-brand__swap-img { background-image: var(--brand-logo-dark); }
 html[data-dark] .ds-brands__track .ds-brand--swap .ds-brand__img { display: none; }
 html[data-dark] .ds-brands__track .ds-brand--swap .ds-brand__img--dark { display: block; }
-/* Only one brand ships a night file; every other supplied logo is the light
-   one, so in night mode it sits on the same white plate MK already uses
-   instead of being hidden. */
-html[data-dark] .ds-brands__track .ds-brand:not(.ds-brand--swap) { background: #fff; border: 1px solid #e5e6e2; border-radius: 6px; padding: 6px 14px; }
+/* Every supplied logo but one is the light file, so in night mode it sits on a
+   neutral light plate instead of being hidden. */
+html[data-dark] .ds-brands__track .ds-brand:not(.ds-brand--swap) { background: #f5f6f8; border: 1px solid #e5e6e2; border-radius: 8px; padding: 16px; }
 /* A brand with no logo file shows its name in the theme's ink colour: near
-   white on the white plate above, which made it invisible. It keeps the
-   dark plate instead. */
+   white on the light plate above, which made it invisible. It keeps the dark
+   plate instead. */
 html[data-dark] .ds-brands__track .ds-brand:not(.ds-brand--swap):has(> span) { background: #111d2b; border-color: #22344a; }
-html[data-dark] .ds-brand:not(.ds-brand--swap) .ds-brand__img { height: 42px; }
-
-/* Brands as a still grid (owner decision, 22 Dec 2026): the marquee is gone.
-   2 per row on a phone, 3 from 768px, 4-6 on desktop, every card at least
-   100px tall so no logo is squeezed. */
-.ds-brands__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
-@media (min-width: 768px) { .ds-brands__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
-@media (min-width: 1024px) { .ds-brands__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (min-width: 1440px) { .ds-brands__grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-.ds-brands__grid .ds-brand { display: flex; align-items: center; justify-content: center;
-    min-height: 100px; margin: 0; padding: 16px; background: #fff;
-    border: 1px solid var(--color-wire); border-radius: 8px; }
-.ds-brands__grid .ds-brand__img { height: auto; max-height: 56px; width: auto; max-width: 100%; object-fit: contain; }
-.ds-brands__grid .ds-brand__swap-img { height: 44px; width: 100%; max-width: 100%; background-size: contain; }
-html[data-dark] .ds-brands__grid .ds-brand { background: #111d2b; border-color: #22344a; }
-/* A logo with no night file keeps its own ink on a neutral plate, not a
-   glaring white box in the middle of a dark page. */
-html[data-dark] .ds-brands__grid .ds-brand:not(.ds-brand--swap) { background: #f5f6f8; border-color: #e5e6e2; }
-html[data-dark] .ds-brands__grid .ds-brand:not(.ds-brand--swap):has(> span) { background: #111d2b; border-color: #22344a; }
+html[data-dark] .ds-brands__track .ds-brand:not(.ds-brand--swap) .ds-brand__img { height: auto; max-height: 68px; }
 
 /* Compare table: a fixed label column, product columns share the rest. */
 .ds-cmp { table-layout: fixed; }
@@ -1260,7 +1249,7 @@ html[data-dark] .ds-cmp th:first-child, html[data-dark] .ds-cmp td:first-child {
    shorthand, so the pauses above still apply. */
 html .ds-brands__track {
     animation-name: ds-brand-scroll !important;
-    animation-duration: 34s !important;
+    animation-duration: 160s !important;
     animation-timing-function: linear !important;
     animation-iteration-count: infinite !important;
 }

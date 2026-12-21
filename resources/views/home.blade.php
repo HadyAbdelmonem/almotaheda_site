@@ -227,29 +227,38 @@
                 <x-section-title :title="__('store.brands_we_deal_with')"
                                  :href="route('brands.index')" :link-text="__('store.all_brands')" />
                 <x-electric.wire orientation="h" :pulse="true" class="mb-1 opacity-70" />
-                <div class="ds-brands__grid">
-                    @foreach($stripBrands as $brand)
-                        @php
-                            $files = $brandLogos[strtoupper(trim($brand->name))] ?? [];
-                            $uploaded = $brand->hasMedia('logo') ? $brand->getFirstMediaUrl('logo') : null;
-                            $logoUrl = $uploaded ?: (empty($files['light']) ? null : asset('img/brands/'.$files['light']));
-                            $darkUrl = (! $uploaded && ! empty($files['dark'])) ? asset('img/brands/'.$files['dark']) : null;
-                        @endphp
-                        <a href="{{ route('brands.show', $brand->slug) }}" wire:navigate
-                           class="ds-brand {{ strtoupper(trim($brand->name)) === 'MK' ? 'ds-brand--plate' : '' }} {{ $darkUrl ? 'ds-brand--swap' : '' }}">
-                            @if($logoUrl && $darkUrl)
-                                {{-- Two inks for two themes, painted as a background so the
-                                     browser only fetches the one on screen. --}}
-                                <span class="ds-brand__swap-img" role="img" aria-label="{{ $brand->name }}"
-                                      style="--brand-logo-light: url('{{ $logoUrl }}'); --brand-logo-dark: url('{{ $darkUrl }}');"></span>
-                            @elseif($logoUrl)
-                                <img src="{{ $logoUrl }}" alt="{{ $brand->name }}"
-                                     class="ds-brand__img" loading="lazy" decoding="async">
-                            @else
-                                <span class="text-[15px] font-extrabold tracking-wide text-ink">{{ $brand->name }}</span>
-                            @endif
-                        </a>
-                    @endforeach
+                <div class="ds-brands__view">
+                    <div class="ds-brands__track">
+                        @foreach([0, 1] as $half)
+                            {{-- Two identical halves: the track slides by exactly
+                                 half its width, so the loop has no seam. --}}
+                            <div class="ds-brands__half" @if($half === 1) aria-hidden="true" @endif>
+                                @foreach($stripBrands as $brand)
+                                    @php
+                                        $files = $brandLogos[strtoupper(trim($brand->name))] ?? [];
+                                        $uploaded = $brand->hasMedia('logo') ? $brand->getFirstMediaUrl('logo') : null;
+                                        $logoUrl = $uploaded ?: (empty($files['light']) ? null : asset('img/brands/'.$files['light']));
+                                        $darkUrl = (! $uploaded && ! empty($files['dark'])) ? asset('img/brands/'.$files['dark']) : null;
+                                    @endphp
+                                    <a href="{{ route('brands.show', $brand->slug) }}" wire:navigate
+                                       class="ds-brand {{ strtoupper(trim($brand->name)) === 'MK' ? 'ds-brand--plate' : '' }} {{ $darkUrl ? 'ds-brand--swap' : '' }}"
+                                       @if($half === 1) tabindex="-1" @endif>
+                                        @if($logoUrl && $darkUrl)
+                                            {{-- Two inks for two themes, painted as a background
+                                                 so the browser only fetches the one on screen. --}}
+                                            <span class="ds-brand__swap-img" role="img" aria-label="{{ $half === 0 ? $brand->name : '' }}"
+                                                  style="--brand-logo-light: url('{{ $logoUrl }}'); --brand-logo-dark: url('{{ $darkUrl }}');"></span>
+                                        @elseif($logoUrl)
+                                            <img src="{{ $logoUrl }}" alt="{{ $half === 0 ? $brand->name : '' }}"
+                                                 class="ds-brand__img" loading="lazy" decoding="async">
+                                        @else
+                                            <span class="text-[15px] font-extrabold tracking-wide text-ink">{{ $brand->name }}</span>
+                                        @endif
+                                    </a>
+                                @endforeach
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
             </section>
         @endif

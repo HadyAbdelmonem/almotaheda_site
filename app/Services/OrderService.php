@@ -591,9 +591,10 @@ class OrderService
     }
 
     /**
-     * Customer email for the two statuses the shopper needs to hear about:
-     * shipped (with the courier and tracking number when they are filled in)
-     * and delivered. Sent after the response is flushed, only when the order
+     * Customer email for the four statuses the shopper needs to hear about:
+     * shipped (with the courier and tracking number when they are filled in),
+     * delivered, cancelled (with a refund line when money was already sent)
+     * and returned. Sent after the response is flushed, only when the order
      * carries a customer email, and only the first time the order reaches
      * that status, so a status set back and forth never mails twice. Every
      * failure is logged; the status change is already committed by then and
@@ -602,7 +603,7 @@ class OrderService
     private function sendStatusCustomerEmail(Order $order, OrderStatus $to): void
     {
         try {
-            if (! in_array($to, [OrderStatus::Shipped, OrderStatus::Delivered], true)) {
+            if (! in_array($to, [OrderStatus::Shipped, OrderStatus::Delivered, OrderStatus::Cancelled, OrderStatus::Returned], true)) {
                 return;
             }
 
@@ -622,9 +623,12 @@ class OrderService
                 return;
             }
 
-            $mailable = $to === OrderStatus::Shipped
-                ? new \App\Mail\OrderShippedCustomerMail($order)
-                : new \App\Mail\OrderDeliveredCustomerMail($order);
+            $mailable = match ($to) {
+                OrderStatus::Shipped => new \App\Mail\OrderShippedCustomerMail($order),
+                OrderStatus::Delivered => new \App\Mail\OrderDeliveredCustomerMail($order),
+                OrderStatus::Cancelled => new \App\Mail\OrderCancelledCustomerMail($order),
+                OrderStatus::Returned => new \App\Mail\OrderReturnedCustomerMail($order),
+            };
 
             dispatch(function () use ($order, $mailable, $to): void {
                 try {

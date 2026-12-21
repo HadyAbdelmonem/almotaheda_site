@@ -134,3 +134,15 @@ test('contact form is throttled after repeated attempts', function () {
     }
     $component->call('submit')->assertHasErrors('message');
 });
+
+test('footer links only social entries that are real web addresses', function () {
+    setSetting('social_links', [
+        'facebook' => 'https://facebook.com/alsafa',
+        'bad' => 'javascript:alert(1)',
+    ]);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('https://facebook.com/alsafa')
+        ->assertDontSee('javascript:alert(1)');
+});

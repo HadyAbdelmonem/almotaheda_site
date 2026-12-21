@@ -6,11 +6,15 @@
     $address = trim((string) setting('address', ''));
     $social = setting('social_links', []);
     $socialLinks = [];
+    // Only a real web address becomes a link: a javascript: or data: value
+    // saved by mistake would run the moment a visitor clicked it (audit,
+    // 22 Dec 2026).
+    $isWebUrl = fn (string $url): bool => preg_match('#^https?://#i', trim($url)) === 1;
     if (is_array($social)) {
         foreach ($social as $key => $value) {
-            if (is_array($value) && ! empty($value['url'])) {
-                $socialLinks[(string) ($value['platform'] ?? $key)] = (string) $value['url'];
-            } elseif (is_string($value) && trim($value) !== '') {
+            if (is_array($value) && ! empty($value['url']) && $isWebUrl((string) $value['url'])) {
+                $socialLinks[(string) ($value['platform'] ?? $key)] = trim((string) $value['url']);
+            } elseif (is_string($value) && $isWebUrl($value)) {
                 $socialLinks[(string) $key] = trim($value);
             }
         }

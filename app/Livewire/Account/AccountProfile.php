@@ -6,6 +6,8 @@ use App\Support\Phone;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
@@ -88,16 +90,37 @@ class AccountProfile extends Component
 
     public function changePassword(): void
     {
+        $user = Auth::user();
+
+        // A signed-in session is not a licence to guess the current password:
+        // five tries a minute per account, then the form stops answering
+        // (audit, 22 Dec 2026).
+        $key = 'account-password:'.$user->getKey();
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            throw ValidationException::withMessages(['currentPassword' => __('store.password_change_throttled')]);
+        }
+
         $this->validate([
             'currentPassword' => ['required'],
             'newPassword' => ['required', 'string', 'min:8'],
             'newPasswordConfirmation' => ['required', 'same:newPassword'],
         ]);
-        $user = Auth::user();
+
         if (! Hash::check($this->currentPassword, $user->password)) {
+            RateLimiter::hit($key, 60);
+
             throw ValidationException::withMessages(['currentPassword' => __('store.wrong_current_password')]);
         }
-        $user->update(['password' => $this->newPassword]); // hashed cast
+
+        RateLimiter::clear($key);
+
+        // The remember-me token is rotated with the password, so a browser that
+        // stayed signed in on the old password is signed out (audit, 22 Dec 2026).
+        $user->forceFill([
+            'password' => $this->newPassword, // hashed cast
+            'remember_token' => Str::random(60),
+        ])->save();
+
         $this->reset(['currentPassword', 'newPassword', 'newPasswordConfirmation']);
         $this->dispatch('toast', message: __('store.saved_successfully'), type: 'success');
     }

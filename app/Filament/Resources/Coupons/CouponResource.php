@@ -49,6 +49,12 @@ class CouponResource extends Resource
         return $schema->components([
             TextInput::make('code')->label('الكود')->required()->maxLength(50)
                 ->mutateStateForValidationUsing(fn ($state) => app(CouponService::class)->normalizeCode((string) $state))
+                // The column is unique: without this rule a duplicate ended the
+                // form in a raw SQL error page instead of a message under the
+                // field. On a resource form Filament ignores the edited record
+                // by default, so an existing coupon keeps its own code.
+                ->unique(ignoreRecord: true)
+                ->validationMessages(['unique' => 'الكود ده مستخدم بالفعل — اختار كود تاني.'])
                 ->helperText('يُحفظ بالأحرف الكبيرة؛ المقارنة غير حساسة لحالة الأحرف.'),
             Select::make('type')->label('النوع')
                 ->options(collect(CouponType::cases())->mapWithKeys(fn (CouponType $t) => [$t->value => $t->label()])->all())

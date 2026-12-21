@@ -30,6 +30,10 @@ class ReviewForm extends Component
 
     public function submit(ReviewService $reviews): void
     {
+        // The view hides the form from a guest, but a crafted component call
+        // would still reach the service: refuse it here (audit, 22 Dec 2026).
+        abort_unless(Auth::check(), 403);
+
         // Rate limit review submissions per user + IP (spec §9).
         $key = 'review-submit:'.Auth::id().':'.request()->ip();
         if (RateLimiter::tooManyAttempts($key, 5)) {

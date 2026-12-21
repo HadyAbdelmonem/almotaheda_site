@@ -16,6 +16,7 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
+use Livewire\Attributes\Locked;
 use Livewire\WithFileUploads;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -52,6 +53,7 @@ class CatalogImport extends Page
     /** @var array<int, mixed> Uploaded product images. */
     public array $imageFiles = [];
 
+    #[Locked]
     public ?string $importToken = null;
 
     /** What the single-file import would create (shown before it writes). */
@@ -78,6 +80,7 @@ class CatalogImport extends Page
     public array $failedRows = [];
 
     /** @var array<int, array{path: string, name: string}> */
+    #[Locked]
     public array $pendingImages = [];
 
     /** @var array{attached: int, unmatched: array<int, string>, ambiguous: array<int, string>} */
@@ -299,6 +302,7 @@ class CatalogImport extends Page
     /** @var mixed Combined-flow image archive upload. */
     public $combinedZip = null;
 
+    #[Locked]
     public ?string $combinedToken = null;
 
     /** @var array{create: int, update: int, error: int} */
@@ -629,6 +633,7 @@ class CatalogImport extends Page
     /** @var mixed Uploaded price review sheet. */
     public $priceFile = null;
 
+    #[Locked]
     public ?string $priceToken = null;
 
     /** @var array<int, array<string, mixed>> */

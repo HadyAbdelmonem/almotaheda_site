@@ -340,3 +340,61 @@ test('order totals keep their piastres on the tracking and account pages', funct
         ->call('track')
         ->assertSee('1,299.5 ج.م');
 });
+
+test('changing the password rotates the remember-me token', function () {
+    $user = p7User();
+    $user->forceFill(['remember_token' => 'old-token'])->save();
+    $this->actingAs($user);
+
+    Livewire::test(AccountProfile::class)
+        ->set('currentPassword', 'wrong-password')
+        ->set('newPassword', 'a-new-password')
+        ->set('newPasswordConfirmation', 'a-new-password')
+        ->call('changePassword')
+        ->assertHasErrors('currentPassword');
+    expect($user->fresh()->remember_token)->toBe('old-token');
+
+    Livewire::test(AccountProfile::class)
+        ->set('currentPassword', 'secret-password')
+        ->set('newPassword', 'a-new-password')
+        ->set('newPasswordConfirmation', 'a-new-password')
+        ->call('changePassword')
+        ->assertHasNoErrors();
+
+    expect($user->fresh()->remember_token)->not->toBe('old-token')
+        ->and($user->fresh()->password)->not->toBe('secret-password');
+});
+
+test('guessing the current password is rate limited', function () {
+    $user = p7User();
+    $this->actingAs($user);
+
+    for ($attempt = 1; $attempt <= 5; $attempt++) {
+        Livewire::test(AccountProfile::class)
+            ->set('currentPassword', 'wrong-password')
+            ->set('newPassword', 'a-new-password')
+            ->set('newPasswordConfirmation', 'a-new-password')
+            ->call('changePassword')
+            ->assertHasErrors('currentPassword');
+    }
+
+    // Even the right password is refused once the window is closed.
+    Livewire::test(AccountProfile::class)
+        ->set('currentPassword', 'secret-password')
+        ->set('newPassword', 'a-new-password')
+        ->set('newPasswordConfirmation', 'a-new-password')
+        ->call('changePassword')
+        ->assertHasErrors(['currentPassword' => __('store.password_change_throttled')]);
+});
+
+test('a guest cannot submit a review through the component', function () {
+    $product = Product::factory()->create();
+
+    Livewire::test(ReviewForm::class, ['productId' => $product->id])
+        ->set('rating', 5)
+        ->set('comment', 'من غير حساب')
+        ->call('submit')
+        ->assertStatus(403);
+
+    expect(Review::count())->toBe(0);
+});

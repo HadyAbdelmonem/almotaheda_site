@@ -761,6 +761,11 @@ html[data-dark] .pcard__btn:disabled { border-color: #33475e; color: #6f7d8e; }
    The design's navy in both themes. */
 body [data-site-footer] { background: #07111d; }
 html[data-dark] [data-site-footer] { background: #0d1927; }
+/* Floats reserve their own height at the end of the page (owner decision,
+   21 Dec 2026) so the WhatsApp and back-to-top buttons never cover a card's
+   button: 12+44+12+44 and 20+56+12+56, plus breathing room. */
+body { padding-bottom: 128px; }
+@media (min-width: 768px) { body { padding-bottom: 168px; } }
 @media (max-width: 640px) {
     .pcard { padding: 12px; }
     .pcard__ph { height: 150px; }

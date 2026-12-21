@@ -83,32 +83,15 @@
         @yield('content')
     </main>
 
-    {{-- Floats. On a phone they sit in the page flow just above the footer so
-         they never cover a card's price (measured 25px horizontal overlap at
-         390/400/500); from md up they float in the corner as before.
-         The WhatsApp one is persisted so it does not replay per navigation. --}}
+    {{-- Floats. Owner decision, 21 Dec 2026: both buttons float in the same
+         right-hand column at every width (back-to-top above, WhatsApp below,
+         12px apart), and the page reserves their height at the bottom so they
+         never cover a card's button. --}}
     <style>
-        /* Floats (owner report, 21 Dec 2026): the fixed corner buttons covered
-           a product card's price by 25px at 390/400/500. On a phone they now
-           sit in the page flow just above the footer; from 768px up the wrapper
-           disappears (display:contents) and the buttons float as before. */
-        @media (max-width: 767.98px) {
-            .ds-floatbar { display: flex; align-items: center; justify-content: center; gap: .75rem; padding: 1.5rem 1rem 2rem; }
-            /* relative, not static: the WhatsApp button's ring is absolutely
-               positioned inside it, and with no positioned ancestor the ring
-               stretched across the whole page. */
-            .ds-floatbar [data-back-to-top] { position: relative !important; }
-            /* Owner decision, 21 Dec 2026: the WhatsApp button is the shop's
-               main sales button, so it keeps floating on a phone — on the left,
-               where an RTL product card's price is not. */
-            .ds-floatbar [data-wa-float] {
-                position: fixed !important;
-                left: .75rem;
-                right: auto !important;
-                bottom: 5rem;
-            }
-        }
-        @media (min-width: 768px) { .ds-floatbar { display: contents; } }
+        /* The wrapper is layout-free at every width: the two buttons position
+           themselves (fixed, right edge) and the body padding in app.css keeps
+           the end of the page clear of them. */
+        .ds-floatbar { display: contents; }
     </style>
     <div class="ds-floatbar">
         @persist('whatsapp-float')

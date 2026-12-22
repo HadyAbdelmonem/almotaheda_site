@@ -45,4 +45,6 @@
             <a href="{{ route('login') }}" wire:navigate class="font-semibold text-[#c49a45] hover:underline">{{ __('store.login') }}</a>
         </p>
     </form>
+
+    @include('partials.google-button')
 </div>

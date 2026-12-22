@@ -112,6 +112,17 @@ Route::middleware('guest')->group(function () {
     Route::get('/forgot-password', ForgotPasswordPage::class)->name('password.request');
     Route::get('/reset-password/{token}', ResetPasswordPage::class)->name('password.reset');
 });
+// "Sign in with Google" (owner request, 22 Dec 2026). The two routes exist
+// only when both credentials are in the environment, so an install without
+// them has no such surface at all; the button on the login and register pages
+// asks GoogleOAuth::enabled() for the same reason.
+if (\App\Support\GoogleOAuth::enabled()) {
+    Route::get('/auth/google', [\App\Http\Controllers\GoogleAuthController::class, 'redirect'])
+        ->middleware('guest')->name('auth.google');
+    Route::get('/auth/google/callback', [\App\Http\Controllers\GoogleAuthController::class, 'callback'])
+        ->middleware(['guest', 'throttle:12,1'])->name('auth.google.callback');
+}
+
 // Email confirmation for a customer account: the link mailed at registration
 // and the resend button on the account page. Signed, so it cannot be forged.
 Route::get('/account/verify/{id}/{hash}', [\App\Http\Controllers\EmailVerificationController::class, 'verify'])

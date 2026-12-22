@@ -39,6 +39,8 @@
         </p>
     </form>
 
+    @include('partials.google-button')
+
     <p class="mt-4 text-center text-sm text-[#6b7280]">أو اطلب من غير حساب على واتساب:
         <a href="{{ \App\Support\StoreContact::whatsappUrl() }}" class="font-semibold text-[#c49a45] hover:underline" dir="ltr">{{ \App\Support\StoreContact::phone() }}</a>
     </p>

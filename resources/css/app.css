@@ -1598,3 +1598,20 @@ div:has(> #co-notes) { padding-right: 40px; }
        height (67px: 6px padding, the 54px button, the border). */
     .ds-filtpane { position: sticky; top: calc(var(--hdr-h, 64px) + 67px); z-index: 29; }
 }
+
+/* ── "Sign in with Google" (owner request, 22 Dec 2026) ────────────────────
+   Only the customer login and register pages carry this block. The button is
+   a fixed 48px row so the panel does not shift while the icon paints, and the
+   theme variants are scoped to these classes only. */
+.ds-oauth { display: grid; gap: 12px; margin-top: 18px; }
+.ds-oauth__or { display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 700; color: #6b7280; }
+.ds-oauth__or::before, .ds-oauth__or::after { content: ""; flex: 1 1 auto; height: 1px; background: #e5e6e2; }
+.ds-oauth__btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px;
+    padding: 0 14px; border: 1px solid #e5e6e2; border-radius: 2px; background: #fff;
+    color: #0e2340; font-size: 14px; font-weight: 700; line-height: 1; text-decoration: none; }
+.ds-oauth__btn:hover { border-color: #c49a45; color: #0e2340; }
+.ds-oauth__icon { flex: 0 0 auto; width: 18px; height: 18px; }
+html[data-dark] .ds-oauth__or { color: #93a4bb; }
+html[data-dark] .ds-oauth__or::before, html[data-dark] .ds-oauth__or::after { background: #22344a; }
+html[data-dark] .ds-oauth__btn { background: #17273a; border-color: #25384d; color: #e8eef7; }
+html[data-dark] .ds-oauth__btn:hover { border-color: #c49a45; color: #e8eef7; }

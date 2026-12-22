@@ -1223,8 +1223,12 @@ html[data-dark] .pw__eye:hover { color: #e2b95f; background: rgba(226, 185, 95, 
 @keyframes ds-brand-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 /* Scoped to the strip: the same class name is used by the /brands page cards,
    and an unscoped rule here painted those white in dark mode. */
+/* Owner report, 22 Dec 2026: the cards read too large on the homepage, so the
+   whole card is 20% smaller (190-270 x 120-150 became 152-216 x 96-120). The
+   padding, the radius and the white surface stay as they were, and the logo
+   box shrinks with the card so it keeps the same breathing room. */
 .ds-brands__track .ds-brand { display: flex; align-items: center; justify-content: center;
-    flex: 0 0 auto; width: clamp(190px, 44vw, 270px); min-height: clamp(120px, 32vw, 150px);
+    flex: 0 0 auto; width: clamp(152px, 35.2vw, 216px); min-height: clamp(96px, 25.6vw, 120px);
     margin: 0 12px 0 0; padding: 16px; background: #fff;
     border: 1px solid var(--color-wire); border-radius: 8px; }
 .ds-brand__img { height: 34px; width: auto; max-width: none; object-fit: contain; }
@@ -1234,7 +1238,7 @@ html[data-dark] .pw__eye:hover { color: #e2b95f; background: rgba(226, 185, 95, 
 .ds-brand__word { font-size: 15px; font-weight: 800; letter-spacing: .04em; color: var(--color-ink); }
 .ds-brands__track .ds-brand__word { font-size: clamp(18px, 5vw, 26px); letter-spacing: .02em; }
 html[data-dark] .ds-brands__track .ds-brand__word { color: #e8eef7; }
-.ds-brands__track .ds-brand__img { height: auto; max-height: 68px; width: auto; max-width: 100%; object-fit: contain; }
+.ds-brands__track .ds-brand__img { height: auto; max-height: 54px; width: auto; max-width: 100%; object-fit: contain; }
 .ds-brand--plate { background: #fff; border: 1px solid #e5e6e2; border-radius: 6px; padding: 6px 14px; }
 .ds-brand--plate .ds-brand__img { height: 42px; }
 .ds-brand__img--dark { display: none; }
@@ -1243,7 +1247,7 @@ html[data-dark] .ds-brands__track .ds-brand__word { color: #e8eef7; }
    is not. */
 .ds-brand__swap-img { display: block; height: 34px; width: 203px; max-width: none;
     background-image: var(--brand-logo-light); background-size: contain; background-position: center; background-repeat: no-repeat; }
-.ds-brands__track .ds-brand__swap-img { height: 56px; width: 100%; max-width: 100%; }
+.ds-brands__track .ds-brand__swap-img { height: 45px; width: 100%; max-width: 100%; }
 html[data-dark] .ds-brand__swap-img { background-image: var(--brand-logo-dark); }
 html[data-dark] .ds-brands__track .ds-brand--swap .ds-brand__img { display: none; }
 html[data-dark] .ds-brands__track .ds-brand--swap .ds-brand__img--dark { display: block; }

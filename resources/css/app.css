@@ -1227,27 +1227,36 @@ html[data-dark] .pw__eye:hover { color: #e2b95f; background: rgba(226, 185, 95, 
    whole card is 20% smaller (190-270 x 120-150 became 152-216 x 96-120). The
    padding, the radius and the white surface stay as they were, and the logo
    box shrinks with the card so it keeps the same breathing room. */
+/* Owner change, 22 Dec 2026 (voice note + crop): the cards are a fixed box
+   with a ~3:1 shape, wider and shorter than before - 165x55 on a phone and
+   216x72 on a desktop. Fixed on both axes, so every card in the strip is the
+   same rectangle whatever the logo inside it. Padding, radius, surface and
+   the 30px/s travel are unchanged. */
 .ds-brands__track .ds-brand { display: flex; align-items: center; justify-content: center;
-    flex: 0 0 auto; width: clamp(152px, 35.2vw, 216px); min-height: clamp(96px, 25.6vw, 120px);
+    flex: 0 0 auto; width: 165px; height: 55px;
     margin: 0 12px 0 0; padding: 16px; background: #fff;
     border: 1px solid var(--color-wire); border-radius: 8px; }
+@media (min-width: 768px) {
+    .ds-brands__track .ds-brand { width: 216px; height: 72px; }
+}
 .ds-brand__img { height: 34px; width: auto; max-width: none; object-fit: contain; }
 /* A brand with no logo file shows its name. The card grew to 190-270px wide
    and 120-150px tall, so the name scales with it instead of sitting at the
    old 15px and reading as a caption (owner report, 22 Dec 2026). */
 .ds-brand__word { font-size: 15px; font-weight: 800; letter-spacing: .04em; color: var(--color-ink); }
-.ds-brands__track .ds-brand__word { font-size: clamp(18px, 5vw, 26px); letter-spacing: .02em; }
+.ds-brands__track .ds-brand__word { font-size: clamp(15px, 4.2vw, 19px); letter-spacing: .02em; white-space: nowrap; }
 html[data-dark] .ds-brands__track .ds-brand__word { color: #e8eef7; }
-.ds-brands__track .ds-brand__img { height: auto; max-height: 54px; width: auto; max-width: 100%; object-fit: contain; }
+.ds-brands__track .ds-brand__img { height: auto; max-height: 100%; width: auto; max-width: 100%; object-fit: contain; }
 .ds-brand--plate { background: #fff; border: 1px solid #e5e6e2; border-radius: 6px; padding: 6px 14px; }
 .ds-brand--plate .ds-brand__img { height: 42px; }
+.ds-brands__track .ds-brand--plate .ds-brand__img { height: auto; max-height: 100%; }
 .ds-brand__img--dark { display: none; }
 /* A brand whose logo changes ink with the theme: one element, one download.
    A display:none <img> is still fetched; a background on the visible element
    is not. */
 .ds-brand__swap-img { display: block; height: 34px; width: 203px; max-width: none;
     background-image: var(--brand-logo-light); background-size: contain; background-position: center; background-repeat: no-repeat; }
-.ds-brands__track .ds-brand__swap-img { height: 45px; width: 100%; max-width: 100%; }
+.ds-brands__track .ds-brand__swap-img { height: 100%; width: 100%; max-width: 100%; }
 html[data-dark] .ds-brand__swap-img { background-image: var(--brand-logo-dark); }
 html[data-dark] .ds-brands__track .ds-brand--swap .ds-brand__img { display: none; }
 html[data-dark] .ds-brands__track .ds-brand--swap .ds-brand__img--dark { display: block; }
@@ -1258,7 +1267,7 @@ html[data-dark] .ds-brands__track .ds-brand:not(.ds-brand--swap) { background: #
    white on the light plate above, which made it invisible. It keeps the dark
    plate instead. */
 html[data-dark] .ds-brands__track .ds-brand:not(.ds-brand--swap):has(> span) { background: #111d2b; border-color: #22344a; }
-html[data-dark] .ds-brands__track .ds-brand:not(.ds-brand--swap) .ds-brand__img { height: auto; max-height: 68px; }
+html[data-dark] .ds-brands__track .ds-brand:not(.ds-brand--swap) .ds-brand__img { height: auto; max-height: 100%; }
 
 /* Compare table: a fixed label column, product columns share the rest. */
 .ds-cmp { table-layout: fixed; }

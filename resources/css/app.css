@@ -1386,7 +1386,12 @@ body:has(.pdp-enq) [data-wa-float] { display: none !important; }
        screen, the photo window shrank to 74x150, the card grew to 458px tall;
        owner report, 22 Dec 2026). Owner rule, 22 Dec 2026: scope every change
        to the element it targets, never a broad selector. */
-    .ds-cards { padding-right: 68px; }
+    /* Owner decision, 22 Dec 2026: the grid keeps the full width on a phone,
+       so the cards are 156px instead of 122px. The WhatsApp button still sits
+       at right:12px and now covers the corner of the right-hand card; that is
+       the trade the owner chose, and the travelling rows still reserve their
+       own strip. */
+    .ds-cards { padding-right: 0; }
     /* Both floats take the same inset wherever that strip is reserved. The
        WhatsApp button was pulled to 12px here while the back-to-top button
        kept its 36px desktop inset from 768px up, so on a card page between

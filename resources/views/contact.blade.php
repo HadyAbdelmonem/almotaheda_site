@@ -1,18 +1,16 @@
 @extends('layouts.app')
 
 @section('content')
-    <section class="ds ds-page">
-        <x-breadcrumbs :items="[['label' => __('store.contact_us'), 'url' => null]]" />
-        <h1 class="mt-4 text-[26px] font-extrabold leading-tight text-ink md:text-[34px]">{{ __('store.contact_us') }}</h1>
-        <p class="mt-2 max-w-2xl text-sm leading-[1.9] text-muted md:text-[15px]">{{ __('store.contact_hint') }}</p>
+    <x-doc-shell :narrow="false" :title="__('store.contact_us')" :lede="__('store.contact_hint')"
+                 :breadcrumbs="[['label' => __('store.contact_us'), 'url' => null]]">
 
         <div class="mt-6 grid gap-5 lg:grid-cols-[1fr_320px]">
             <div class="ds-panel">
                 <livewire:contact-form />
             </div>
 
-            <aside class="h-fit rounded-[16px] bg-ink p-5 text-white">
-                <h2 class="text-lg font-extrabold text-primary">{{ __('store.contact_details') }}</h2>
+            <aside class="h-fit ds-doc__cta ds-doc__cta--side">
+                <h2>{{ __('store.contact_details') }}</h2>
                 @php
                     $contactPhones = \App\Support\StoreContact::phones();
                     $contactPhones = is_array($contactPhones) ? array_values(array_filter(array_map(fn ($p) => trim((string) $p), $contactPhones))) : [];
@@ -56,12 +54,12 @@
         </div>
 
         @if($contactMap)
-            <div class="mt-5 overflow-hidden rounded-[16px] border border-wire">
+            <div class="mt-5 overflow-hidden rounded-[8px] border border-wire">
                 <iframe src="{{ $contactMap }}"
                         title="خريطة الفرع — {{ $contactAddress }}"
                         width="100%" height="340" style="border:0" loading="lazy"
                         referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
             </div>
         @endif
-    </section>
+    </x-doc-shell>
 @endsection

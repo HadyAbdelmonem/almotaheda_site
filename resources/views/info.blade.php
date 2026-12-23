@@ -1,10 +1,8 @@
 @extends('layouts.app')
 
 @section('content')
-    <section class="ds ds-page ds-page--narrow">
-        <x-breadcrumbs :items="[['label' => 'الطلبات والدفع', 'url' => null]]" />
-        <h1 class="mt-4 text-[26px] font-extrabold leading-tight text-ink md:text-[34px]">الطلبات والدفع</h1>
-        <p class="mt-2 max-w-2xl text-sm leading-[1.9] text-muted md:text-[15px]">كل اللي محتاج تعرفه عن الطلب والدفع واستلام الطلب.</p>
+    <x-doc-shell title="الطلبات والدفع" lede="كل اللي محتاج تعرفه عن الطلب والدفع واستلام الطلب."
+                 :breadcrumbs="[['label' => 'الطلبات والدفع', 'url' => null]]">
 
         <div class="mt-6 space-y-4">
             <div class="ds-panel">
@@ -32,13 +30,13 @@
             </div>
         </div>
 
-        <div class="mt-5 rounded-[16px] bg-ink p-5 text-white">
-            <p class="font-extrabold text-primary">عندك سؤال عن طلبك؟</p>
-            <p class="mt-1 text-sm text-white/80">تابع طلبك برقم الطلب ورقم الموبايل، أو كلمنا على واتساب.</p>
-            <div class="mt-3 flex flex-wrap gap-2">
+        <div class="ds-doc__cta">
+            <p class="ds-doc__cta-t">عندك سؤال عن طلبك؟</p>
+            <p>تابع طلبك برقم الطلب ورقم الموبايل، أو كلمنا على واتساب.</p>
+            <div class="ds-doc__cta-row">
                 <a href="{{ url('/track-order') }}" class="ds-btn ds-btn--gold">تتبع طلبك</a>
-                <a href="{{ url('/contact') }}" class="inline-flex min-h-[54px] items-center rounded-[2px] border border-white/40 px-6 text-sm font-bold text-white hover:border-primary hover:text-primary">{{ __('store.contact_us') }}</a>
+                <a href="{{ url('/contact') }}" class="ds-btn ds-btn--line">{{ __('store.contact_us') }}</a>
             </div>
         </div>
-    </section>
+    </x-doc-shell>
 @endsection

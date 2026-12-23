@@ -1,10 +1,8 @@
 @extends('layouts.app')
 
 @section('content')
-    <section class="ds ds-page ds-page--narrow">
-        <x-breadcrumbs :items="[['label' => 'الفرع', 'url' => null]]" />
-        <h1 class="mt-4 text-[26px] font-extrabold leading-tight text-ink md:text-[34px]">الفرع</h1>
-        <p class="mt-2 max-w-2xl text-sm leading-[1.9] text-muted md:text-[15px]">مكان الفرع وبيانات التواصل.</p>
+    <x-doc-shell title="الفرع" lede="مكان الفرع وبيانات التواصل."
+                 :breadcrumbs="[['label' => 'الفرع', 'url' => null]]">
 
         <div class="ds-panel mt-6">
             <h2 class="ds-panel__title">العنوان</h2>
@@ -60,13 +58,13 @@
             <x-whatsapp-button :message="__('store.whatsapp_general_message')" class="mt-4" />
         </div>
 
-        <div class="mt-5 rounded-[16px] bg-ink p-5 text-white">
-            <p class="font-extrabold text-primary">محتاج توصيل؟</p>
-            <p class="mt-1 text-sm text-white/80">بنوصل لـ٢٧ محافظة، والشحن بيظهر قبل تأكيد الطلب.</p>
-            <div class="mt-3 flex flex-wrap gap-2">
+        <div class="ds-doc__cta">
+            <p class="ds-doc__cta-t">محتاج توصيل؟</p>
+            <p>بنوصل لـ٢٧ محافظة، والشحن بيظهر قبل تأكيد الطلب.</p>
+            <div class="ds-doc__cta-row">
                 <a href="{{ url('/pages/shipping-policy') }}" class="ds-btn ds-btn--gold">سياسة الشحن</a>
-                <a href="{{ url('/products') }}" class="inline-flex min-h-[54px] items-center rounded-[2px] border border-white/40 px-6 text-sm font-bold text-white hover:border-primary hover:text-primary">كل المنتجات</a>
+                <a href="{{ url('/products') }}" class="ds-btn ds-btn--line">كل المنتجات</a>
             </div>
         </div>
-    </section>
+    </x-doc-shell>
 @endsection
